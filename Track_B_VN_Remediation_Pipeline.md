@@ -56,8 +56,9 @@ artifact tạo ra ở R1 chỉ là test artifact. Model VN thật chỉ được
 
 # R0 — Repository and claim stabilization
 
-> **Execution status:** `IN_PROGRESS`. Claim migration, tests, secret audit và
-> inventory đã PASS; `clean_worktree` còn pending quyết định commit/cleanup scope.
+> **Execution status:** `PASS`. Claim migration, tests, secret audit, inventory
+> và clean-worktree commit scope đã hoàn tất. BTC remains an explicitly frozen
+> exploratory engineering prototype.
 
 ## Lỗi cần sửa
 
