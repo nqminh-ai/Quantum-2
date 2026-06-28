@@ -102,9 +102,9 @@ class CrisisFingerprinter:
             .std(ddof=0)
             .to_numpy()
         )
-        finite_volatility = rolling_volatility[np.isfinite(rolling_volatility)]
-        positive = finite_volatility[finite_volatility > 0.0]
-        baseline = float(np.median(positive)) if len(positive) else 1.0
+        volatility_baseline = self.rc.causal_volatility_baseline(
+            rolling_volatility
+        )
         eligible = np.arange(qrw_window - 1, len(frame))
         if not len(eligible):
             raise ValueError("crisis_df does not contain a complete QRW window")
@@ -130,7 +130,11 @@ class CrisisFingerprinter:
             amplitude = np.sqrt(probability).astype(np.complex128)
             feature = self.rc.extract_qrw_features([amplitude])[0]
             volatility_ratio = float(
-                np.clip(rolling_volatility[index] / baseline, 0.25, 4.0)
+                np.clip(
+                    rolling_volatility[index] / volatility_baseline[index],
+                    0.25,
+                    4.0,
+                )
             )
             feature[0] *= volatility_ratio**2
             feature[4] = obi[index]

@@ -8,6 +8,7 @@ paths:
   processed: data/track_b/processed/crisis_windows.parquet
   manifest: data/track_b/metadata/import_manifest.json
   features: data/track_b/features/regime_observations.parquet
+  feature_provenance: data/track_b/features/regime_observations.provenance.json
   labels: data/track_b/features/regime_labels.parquet
   fingerprints: data/track_b/crisis_fingerprints
   model: results/track_b/regime_classifier.pkl
@@ -50,6 +51,7 @@ derived_controls:
   days_per_event: 1
 
 phase1:
+  feature_schema_version: track_b_qrw_features_v2_causal
   qrw_window_minutes: 30
   coin_sensitivity: 1.5
   fit_stride_minutes: 5

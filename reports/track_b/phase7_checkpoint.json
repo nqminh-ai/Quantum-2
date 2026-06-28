@@ -3,15 +3,16 @@
   "claim_level": "EXPLORATORY_RESEARCH",
   "predictive_validation": false,
   "validation_scope": "exploratory_in_sample_historical_replay",
-  "win_condition": "recall >= 75%, average lead > 15 minutes, and control false-positive rate < 10% with 3-minute persistence",
+  "exploratory_target": "recall >= 75%, average lead > 15 minutes, and control false-positive rate < 10% with 3-minute persistence",
+  "exploratory_target_met": false,
   "events": [
     {
       "name": "china_ban_2021",
       "crisis_date": "2021-05-19T12:39:00+00:00",
-      "alert_time": "2021-05-19T12:07:00+00:00",
-      "lead_minutes": 32.0,
-      "recalled": true,
-      "peak_cps": 98.96113048904445,
+      "alert_time": null,
+      "lead_minutes": null,
+      "recalled": false,
+      "peak_cps": 99.66119866904735,
       "window_rows": 180
     },
     {
@@ -20,44 +21,46 @@
       "alert_time": null,
       "lead_minutes": null,
       "recalled": false,
-      "peak_cps": 81.39348698361349,
+      "peak_cps": 97.3121951777703,
       "window_rows": 180
     },
     {
       "name": "ftx_collapse_2022",
       "crisis_date": "2022-11-08T19:02:00+00:00",
-      "alert_time": "2022-11-08T16:48:00+00:00",
-      "lead_minutes": 134.0,
-      "recalled": true,
-      "peak_cps": 98.72827475283768,
+      "alert_time": null,
+      "lead_minutes": null,
+      "recalled": false,
+      "peak_cps": 97.27432562620467,
       "window_rows": 180
     },
     {
       "name": "luna_collapse_2022",
       "crisis_date": "2022-05-11T12:27:00+00:00",
-      "alert_time": "2022-05-11T10:39:00+00:00",
-      "lead_minutes": 108.0,
+      "alert_time": "2022-05-11T10:17:00+00:00",
+      "lead_minutes": 130.0,
       "recalled": true,
-      "peak_cps": 80.03914381802953,
+      "peak_cps": 97.74612882755176,
       "window_rows": 180
     }
   ],
-  "avg_lead_minutes": 91.33333333333333,
-  "median_lead_minutes": 108.0,
-  "recall_rate": 0.75,
+  "avg_lead_minutes": 130.0,
+  "median_lead_minutes": 130.0,
+  "recall_rate": 0.25,
   "n_events": 4,
-  "n_recalled": 3,
+  "n_recalled": 1,
   "alert_threshold": 70.0,
   "lookback_minutes": 180,
+  "inference_mode": "causal_forward_filter",
   "control_windows": {
     "rows": 2764,
-    "alerts": 100,
-    "false_positive_rate": 0.0361794500723589,
-    "median_cps": 9.086583931656214,
-    "p95_cps": 85.82564824292946,
+    "alerts": 86,
+    "false_positive_rate": 0.031114327062228653,
+    "median_cps": 9.069415432991699,
+    "p95_cps": 85.48143852874306,
+    "inference_mode": "causal_forward_filter",
     "calibration_rows": 2880,
     "evaluation_rows": 2764
   },
   "alert_persistence_minutes": 3,
-  "methodology": "Exploratory in-sample historical replay; onset is the start of each event's worst forward 30-minute drawdown."
+  "methodology": "Exploratory in-sample historical replay with causal forward-filter regimes; onset is the start of each event's worst forward 30-minute drawdown."
 }

@@ -114,6 +114,10 @@ artifact tạo ra ở R1 chỉ là test artifact. Model VN thật chỉ được
 
 # R1 — Causal engine remediation
 
+> **Execution status:** `PASS`. Causal feature and forward-filter prefix
+> invariance, sequence reset, frozen scaler, offline-schema rejection and
+> provenance-aware cache are verified in `reports/vn/r1_causal_engine.json`.
+
 ## Lỗi cần sửa
 
 - Feature scale dùng median của toàn event nên thay đổi khi nối future rows.

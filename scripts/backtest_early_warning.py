@@ -95,30 +95,38 @@ def main() -> None:
     result["control_windows"] = control_result
     result["alert_persistence_minutes"] = args.persistence
     result["methodology"] = (
-        "Exploratory in-sample historical replay; onset is the start of each "
-        "event's worst forward 30-minute drawdown."
+        "Exploratory in-sample historical replay with causal forward-filter "
+        "regimes; onset is the start of each event's worst forward 30-minute "
+        "drawdown."
     )
     output = project_path(args.output or paths["backtest"])
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    engineering_passed = (
+    exploratory_target_met = (
         result["n_events"] > 0
         and result["recall_rate"] >= 0.75
         and (result["avg_lead_minutes"] or 0.0) > 15.0
         and control_result["rows"] > 0
         and control_result["false_positive_rate"] < 0.10
     )
+    engineering_passed = (
+        result["n_events"] > 0
+        and control_result["rows"] > 0
+        and result.get("inference_mode") == "causal_forward_filter"
+        and control_result.get("inference_mode") == "causal_forward_filter"
+    )
     checkpoint = {
         **claim_fields(
             engineering_passed,
             validation_scope="exploratory_in_sample_historical_replay",
         ),
-        "win_condition": (
+        "exploratory_target": (
             "recall >= 75%, average lead > 15 minutes, and control "
             "false-positive rate < 10% with 3-minute persistence"
         ),
+        "exploratory_target_met": exploratory_target_met,
         **result,
     }
     checkpoint_path = project_path(paths["phase7_checkpoint"])

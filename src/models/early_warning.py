@@ -15,6 +15,7 @@ from .regime_classifier import QRWRegimeClassifier
 REGIME_WEIGHTS = {"NORMAL": 0.5, "PRE_CRISIS": 1.0, "CRISIS": 1.5}
 CPS_ALERT_THRESHOLD = 70.0
 CPS_PERCENTILE_EXPONENT = float(np.log(0.70) / np.log(0.90))
+CAUSAL_INFERENCE_MODE = "causal_forward_filter"
 
 
 class QRWEarlyWarningSystem:
@@ -40,6 +41,37 @@ class QRWEarlyWarningSystem:
         self.regime_history: list[dict[str, Any]] = []
         self.control_calibration_scores: dict[str, np.ndarray] = {}
         self._alert_streak = 0
+        self._filter_posterior: np.ndarray | None = None
+
+    @staticmethod
+    def _reject_offline_schema(frame: pd.DataFrame) -> None:
+        if "inference_mode" not in frame:
+            return
+        modes = set(frame["inference_mode"].dropna().astype(str).unique())
+        unsupported = sorted(modes.difference({CAUSAL_INFERENCE_MODE}))
+        if unsupported:
+            raise ValueError(
+                "EWS rejects offline/smoothed regime schemas: "
+                f"{unsupported}; expected {CAUSAL_INFERENCE_MODE}"
+            )
+
+    def _filter_regime(self, vector: np.ndarray) -> str:
+        if not getattr(self.rc, "_fitted", False):
+            return "NORMAL"
+        filter_step = getattr(self.rc, "filter_step_features", None)
+        if filter_step is None:
+            raise RuntimeError(
+                "regime classifier must implement causal filter_step_features"
+            )
+        regime, _, self._filter_posterior = filter_step(
+            vector,
+            self._filter_posterior,
+        )
+        return str(regime)
+
+    def _reset_sequence_state(self) -> None:
+        self._alert_streak = 0
+        self._filter_posterior = None
 
     @staticmethod
     def raw_risk_score(similarity: float, regime: str) -> float:
@@ -75,19 +107,36 @@ class QRWEarlyWarningSystem:
         missing = sorted(required.difference(control_features.columns))
         if missing:
             raise ValueError(f"control_features is missing columns: {missing}")
+        self._reject_offline_schema(control_features)
         scores: dict[str, list[float]] = {}
-        for _, row in control_features.iterrows():
-            vector = row[list(self.rc.FEATURE_NAMES)].to_numpy(dtype=np.float64)
-            regime = (
-                str(row["regime"])
-                if "regime" in row
-                else self.rc.predict_features(vector.reshape(1, -1))[0]
+        groups = (
+            control_features.groupby("event", sort=False)
+            if "event" in control_features
+            else [("control", control_features)]
+        )
+        for _, group in groups:
+            previous: np.ndarray | None = None
+            ordered = (
+                group.sort_values("timestamp", kind="stable")
+                if "timestamp" in group
+                else group
             )
-            analogs = self.fp.get_top_similar_crisis(vector, n=1)
-            similarity = analogs[0]["similarity"] if analogs else 0.0
-            scores.setdefault(regime, []).append(
-                self.raw_risk_score(similarity, regime)
-            )
+            for _, row in ordered.iterrows():
+                vector = row[list(self.rc.FEATURE_NAMES)].to_numpy(dtype=np.float64)
+                if getattr(self.rc, "_fitted", False):
+                    filter_step = getattr(self.rc, "filter_step_features", None)
+                    if filter_step is None:
+                        raise RuntimeError(
+                            "regime classifier must implement causal filter_step_features"
+                        )
+                    regime, _, previous = filter_step(vector, previous)
+                else:
+                    regime = "NORMAL"
+                analogs = self.fp.get_top_similar_crisis(vector, n=1)
+                similarity = analogs[0]["similarity"] if analogs else 0.0
+                scores.setdefault(str(regime), []).append(
+                    self.raw_risk_score(similarity, str(regime))
+                )
         if sum(len(values) for values in scores.values()) < 20:
             raise ValueError("control calibration requires at least 20 rows")
         self.control_calibration_scores = {
@@ -123,15 +172,18 @@ class QRWEarlyWarningSystem:
         *,
         timestamp: Any | None = None,
         regime: str | None = None,
+        regime_source: str | None = None,
     ) -> dict[str, Any]:
         features = np.asarray(feature_vector, dtype=np.float64).reshape(-1)
         if features.shape != (5,) or not np.isfinite(features).all():
             raise ValueError("feature_vector must contain five finite values")
         if regime is None:
-            regime = (
-                self.rc.predict_features(features.reshape(1, -1))[0]
-                if self.rc._fitted
-                else "NORMAL"
+            regime = self._filter_regime(features)
+            regime_source = CAUSAL_INFERENCE_MODE
+        elif regime_source != CAUSAL_INFERENCE_MODE:
+            raise ValueError(
+                "explicit regime requires regime_source='causal_forward_filter'; "
+                "offline/smoothed labels are forbidden"
             )
         top_analogs = self.fp.get_top_similar_crisis(features, n=3)
         max_similarity = top_analogs[0]["similarity"] if top_analogs else 0.0
@@ -163,6 +215,7 @@ class QRWEarlyWarningSystem:
             "recommendation": recommendation,
             "timestamp": time_label,
             "max_similarity": float(max_similarity),
+            "regime_source": regime_source,
         }
 
     def update(
@@ -180,7 +233,7 @@ class QRWEarlyWarningSystem:
         self.cps_history.clear()
         self.alert_history.clear()
         self.regime_history.clear()
-        self._alert_streak = 0
+        self._reset_sequence_state()
 
     def backtest_features(
         self,
@@ -193,9 +246,10 @@ class QRWEarlyWarningSystem:
         missing = sorted(required.difference(historical_features.columns))
         if missing:
             raise ValueError(f"historical_features is missing columns: {missing}")
+        self._reject_offline_schema(historical_features)
         events: list[dict[str, Any]] = []
         for event in crisis_events:
-            self._alert_streak = 0
+            self._reset_sequence_state()
             crisis_time = pd.Timestamp(event["crisis_timestamp"])
             if crisis_time.tzinfo is None:
                 crisis_time = crisis_time.tz_localize("UTC")
@@ -211,9 +265,9 @@ class QRWEarlyWarningSystem:
             peak_cps = 0.0
             for _, row in window.iterrows():
                 vector = row[list(self.rc.FEATURE_NAMES)].to_numpy(dtype=np.float64)
-                regime = str(row["regime"]) if "regime" in row else None
                 result = self.update_features(
-                    vector, timestamp=row["timestamp"], regime=regime
+                    vector,
+                    timestamp=row["timestamp"],
                 )
                 peak_cps = max(peak_cps, float(result["cps"]))
                 if result["alert"] and first_alert is None:
@@ -245,6 +299,7 @@ class QRWEarlyWarningSystem:
             "n_recalled": len(recalled),
             "alert_threshold": self.alert_threshold,
             "lookback_minutes": lookback_minutes,
+            "inference_mode": CAUSAL_INFERENCE_MODE,
         }
 
     def control_false_positive_rate(
@@ -256,6 +311,7 @@ class QRWEarlyWarningSystem:
         missing = sorted(required.difference(control_features.columns))
         if missing:
             raise ValueError(f"control_features is missing columns: {missing}")
+        self._reject_offline_schema(control_features)
         alert_count = 0
         scores: list[float] = []
         groups = (
@@ -264,14 +320,12 @@ class QRWEarlyWarningSystem:
             else [("control", control_features)]
         )
         for _, group in groups:
-            self._alert_streak = 0
+            self._reset_sequence_state()
             for _, row in group.sort_values("timestamp", kind="stable").iterrows() if "timestamp" in group else group.iterrows():
                 vector = row[list(self.rc.FEATURE_NAMES)].to_numpy(dtype=np.float64)
-                regime = str(row["regime"]) if "regime" in row else None
                 result = self.update_features(
                     vector,
                     timestamp=row.get("timestamp"),
-                    regime=regime,
                 )
                 scores.append(float(result["cps"]))
                 alert_count += int(result["alert"])
@@ -282,4 +336,5 @@ class QRWEarlyWarningSystem:
             "false_positive_rate": alert_count / n_rows if n_rows else 0.0,
             "median_cps": float(np.median(scores)) if scores else 0.0,
             "p95_cps": float(np.percentile(scores, 95.0)) if scores else 0.0,
+            "inference_mode": CAUSAL_INFERENCE_MODE,
         }

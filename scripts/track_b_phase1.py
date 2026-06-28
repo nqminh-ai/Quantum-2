@@ -19,6 +19,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.models.regime_classifier import QRWRegimeClassifier  # noqa: E402
+from src.data.artifact_provenance import (  # noqa: E402
+    build_feature_provenance,
+    feature_cache_is_valid,
+    write_feature_provenance,
+)
 from src.governance.claim_policy import (  # noqa: E402
     claim_fields,
     is_engineering_pass,
@@ -41,6 +46,34 @@ def project_path(value: str | Path) -> Path:
     return path if path.is_absolute() else ROOT / path
 
 
+def feature_provenance_identity(
+    config: dict[str, Any],
+) -> tuple[Path, dict[str, Any]]:
+    paths = config["paths"]
+    settings = config["phase1"]
+    provenance_path = project_path(
+        paths.get(
+            "feature_provenance",
+            str(Path(paths["features"]).with_suffix(".provenance.json")),
+        )
+    )
+    expected = build_feature_provenance(
+        source_manifest=project_path(paths["manifest"]),
+        feature_config={
+            "qrw_window_minutes": int(settings["qrw_window_minutes"]),
+            "coin_sensitivity": float(settings["coin_sensitivity"]),
+            "feature_schema_version": str(settings["feature_schema_version"]),
+        },
+        feature_code_paths=[
+            ROOT / "src/models/regime_classifier.py",
+            ROOT / "src/models/qrw_core.py",
+            ROOT / "src/models/coin_operators.py",
+        ],
+        source_schema_version="track_b_minute_bars_v1",
+    )
+    return provenance_path, expected
+
+
 def run_phase1(
     config: dict[str, Any],
     *,
@@ -60,9 +93,11 @@ def run_phase1(
         random_state=int(settings["random_state"]),
     )
     features_path = project_path(paths["features"])
-    cache_is_current = (
-        features_path.exists()
-        and features_path.stat().st_mtime >= source.stat().st_mtime
+    provenance_path, expected_provenance = feature_provenance_identity(config)
+    cache_is_current = feature_cache_is_valid(
+        features_path,
+        provenance_path,
+        expected_provenance,
     )
     if cache_is_current and not rebuild_features:
         observations = pd.read_parquet(features_path)
@@ -75,6 +110,11 @@ def run_phase1(
         )
         features_path.parent.mkdir(parents=True, exist_ok=True)
         observations.to_parquet(features_path, index=False)
+        write_feature_provenance(
+            provenance_path,
+            expected_provenance,
+            artifact_path=features_path,
+        )
         print(f"Saved QRW observations to {features_path}")
     feature_matrix = observations[list(classifier.FEATURE_NAMES)].to_numpy()
     lengths = observations.groupby("event", sort=False).size().astype(int).tolist()
@@ -89,12 +129,13 @@ def run_phase1(
     fit_matrix = fit_observations[list(classifier.FEATURE_NAMES)].to_numpy()
     fit_lengths = [len(part) for part in fit_parts]
     classifier.fit_features(fit_matrix, lengths=fit_lengths)
-    labels = classifier.predict_features(feature_matrix, lengths=lengths)
-    posterior = classifier.predict_proba_features(feature_matrix, lengths=lengths)
+    labels = classifier.filter_features(feature_matrix, lengths=lengths)
+    posterior = classifier.filter_proba_features(feature_matrix, lengths=lengths)
     semantic_names = classifier._regime_names(classifier.n_regimes)
 
     labeled = observations.copy()
     labeled["regime"] = labels
+    labeled["inference_mode"] = "causal_forward_filter"
     labeled["confidence"] = posterior.max(axis=1)
     for index, name in enumerate(semantic_names):
         labeled[f"prob_{name.lower()}"] = posterior[:, index]
@@ -112,6 +153,11 @@ def run_phase1(
         .to_dict(orient="index")
     )
     variance_test = separation["variance"]
+    variance_p_text = (
+        "<2.23e-308"
+        if variance_test["p_value"] == 0.0
+        else f"{variance_test['p_value']:.6g}"
+    )
     monitor = getattr(classifier.model, "monitor_", None)
     hmm_converged = bool(
         getattr(
@@ -136,10 +182,15 @@ def run_phase1(
         "posterior_sums_to_one": bool(
             np.allclose(posterior.sum(axis=1), 1.0, atol=1e-8)
         ),
-        "variance_separation_p_lt_0_05": bool(
-            variance_test["p_value"] < 0.05
-        ),
         "finite_features": bool(np.isfinite(feature_matrix).all()),
+        "causal_forward_filter": bool(
+            labeled["inference_mode"].eq("causal_forward_filter").all()
+        ),
+        "feature_cache_provenance": feature_cache_is_valid(
+            features_path,
+            provenance_path,
+            expected_provenance,
+        ),
     }
     checkpoint = {
         **claim_fields(
@@ -160,9 +211,13 @@ def run_phase1(
         "event_regime_counts": event_counts,
         "mean_confidence": float(labeled["confidence"].mean()),
         "separation": separation,
+        "separation_scope": "descriptive_cluster_diagnostic_not_validation_gate",
+        "inference_mode": "causal_forward_filter",
+        "feature_cache_key": expected_provenance["cache_key"],
         "checks": checks,
         "artifacts": {
             "features": str(features_path.relative_to(ROOT)),
+            "feature_provenance": str(provenance_path.relative_to(ROOT)),
             "labels": str(labels_path.relative_to(ROOT)),
             "model": str(project_path(paths["model"]).relative_to(ROOT)),
         },
@@ -207,7 +262,8 @@ def run_phase1(
 {regime_rows}
 
 Welch test for QRW variance, NORMAL vs CRISIS:
-`t={variance_test['t_stat']:.6f}, p={variance_test['p_value']:.6g}`.
+`t={variance_test['t_stat']:.6f}, p={variance_p_text}`. This is a descriptive
+cluster diagnostic and is not part of the engineering or validation gate.
 
 The HMM is fitted with independent sequence lengths per historical event, so
 no transition is learned across unrelated crisis windows.

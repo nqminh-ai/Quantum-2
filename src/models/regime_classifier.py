@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy import stats
+from scipy.special import logsumexp
 from sklearn.preprocessing import StandardScaler
 
 from .coin_operators import obi_adaptive_coin
@@ -185,12 +186,105 @@ class QRWRegimeClassifier:
         if not self._fitted:
             raise RuntimeError("Call fit() or fit_features() first")
 
+    def _native_filter_step(
+        self,
+        normalized_feature: np.ndarray,
+        previous_posterior: np.ndarray | None = None,
+    ) -> np.ndarray:
+        """Backend-independent diagonal-Gaussian forward-filter step."""
+        value = np.asarray(normalized_feature, dtype=np.float64).reshape(1, -1)
+        means = np.asarray(self.model.means_, dtype=np.float64)
+        variance = np.asarray(self.model.covars_, dtype=np.float64)
+        if variance.ndim == 3:
+            variance = np.diagonal(variance, axis1=1, axis2=2)
+        variance = np.maximum(variance, 1e-6)
+        difference = value[:, None, :] - means[None, :, :]
+        emission = -0.5 * (
+            np.sum(np.log(2.0 * np.pi * variance), axis=1)[None, :]
+            + np.sum(difference**2 / variance[None, :, :], axis=2)
+        )[0]
+        if previous_posterior is None:
+            log_prior = np.log(np.maximum(self.model.startprob_, 1e-300))
+        else:
+            previous = np.asarray(previous_posterior, dtype=np.float64).reshape(-1)
+            if previous.shape != (self.n_regimes,) or not np.isfinite(previous).all():
+                raise ValueError(
+                    "previous_posterior must contain one finite value per regime"
+                )
+            previous = np.clip(previous, 0.0, None)
+            previous /= max(float(previous.sum()), 1e-300)
+            log_prior = logsumexp(
+                np.log(np.maximum(previous, 1e-300))[:, None]
+                + np.log(np.maximum(self.model.transmat_, 1e-300)),
+                axis=0,
+            )
+        log_posterior = log_prior + emission
+        log_posterior -= float(logsumexp(log_posterior))
+        return np.exp(log_posterior)
+
+    def filter_proba_features(
+        self,
+        feature_matrix: np.ndarray,
+        *,
+        lengths: Sequence[int] | None = None,
+    ) -> np.ndarray:
+        """Causal forward-filter probabilities ordered by semantic risk."""
+        self._require_fitted()
+        features = self._validate_features(feature_matrix)
+        normalized = self.scaler.transform(features)
+        slices = DiagonalGaussianHMM._sequence_slices(len(normalized), lengths)
+        native = np.empty((len(normalized), self.n_regimes), dtype=np.float64)
+        for sequence in slices:
+            previous: np.ndarray | None = None
+            for index in range(sequence.start, sequence.stop):
+                previous = self._native_filter_step(normalized[index], previous)
+                native[index] = previous
+        return native[:, self._ordered_states]
+
+    def filter_features(
+        self,
+        feature_matrix: np.ndarray,
+        *,
+        lengths: Sequence[int] | None = None,
+    ) -> list[str]:
+        """Causal regime labels from maximum forward-filter probability."""
+        posterior = self.filter_proba_features(feature_matrix, lengths=lengths)
+        names = self._regime_names(self.n_regimes)
+        return [names[int(index)] for index in np.argmax(posterior, axis=1)]
+
+    def filter_step_features(
+        self,
+        feature_vector: np.ndarray,
+        previous_posterior: np.ndarray | None = None,
+    ) -> tuple[str, np.ndarray, np.ndarray]:
+        """Filter one observation and return label, semantic and native posterior."""
+        self._require_fitted()
+        features = self._validate_features(
+            np.asarray(feature_vector, dtype=np.float64).reshape(1, -1)
+        )
+        normalized = self.scaler.transform(features)[0]
+        native = self._native_filter_step(normalized, previous_posterior)
+        semantic = native[self._ordered_states]
+        names = self._regime_names(self.n_regimes)
+        label = names[int(np.argmax(semantic))]
+        return label, semantic, native
+
     def predict_features(
         self,
         feature_matrix: np.ndarray,
         *,
         lengths: Sequence[int] | None = None,
     ) -> list[str]:
+        """Backward-compatible alias for causal forward filtering."""
+        return self.filter_features(feature_matrix, lengths=lengths)
+
+    def smooth_features_offline(
+        self,
+        feature_matrix: np.ndarray,
+        *,
+        lengths: Sequence[int] | None = None,
+    ) -> list[str]:
+        """Offline Viterbi labels; forbidden in backtest and live schemas."""
         self._require_fitted()
         features = self._validate_features(feature_matrix)
         states = self.model.predict(
@@ -216,6 +310,16 @@ class QRWRegimeClassifier:
         *,
         lengths: Sequence[int] | None = None,
     ) -> np.ndarray:
+        """Backward-compatible alias for causal forward filtering."""
+        return self.filter_proba_features(feature_matrix, lengths=lengths)
+
+    def smooth_proba_features_offline(
+        self,
+        feature_matrix: np.ndarray,
+        *,
+        lengths: Sequence[int] | None = None,
+    ) -> np.ndarray:
+        """Offline forward-backward posterior; descriptive analysis only."""
         self._require_fitted()
         features = self._validate_features(feature_matrix)
         posterior = self.model.predict_proba(
@@ -272,11 +376,8 @@ class QRWRegimeClassifier:
                 .std(ddof=0)
                 .to_numpy()
             )
-            finite_volatility = rolling_volatility[np.isfinite(rolling_volatility)]
-            baseline = (
-                float(np.median(finite_volatility[finite_volatility > 0.0]))
-                if np.any(finite_volatility > 0.0)
-                else 1.0
+            volatility_baseline = self.causal_volatility_baseline(
+                rolling_volatility
             )
 
             for index in range(qrw_window - 1, len(group)):
@@ -301,7 +402,11 @@ class QRWRegimeClassifier:
                 amplitude = np.sqrt(probability).astype(np.complex128)
                 feature = self.extract_qrw_features([amplitude])[0]
                 volatility_ratio = float(
-                    np.clip(rolling_volatility[index] / baseline, 0.25, 4.0)
+                    np.clip(
+                        rolling_volatility[index] / volatility_baseline[index],
+                        0.25,
+                        4.0,
+                    )
                 )
                 feature[0] *= volatility_ratio**2
                 feature[4] = obi[index]
@@ -326,6 +431,18 @@ class QRWRegimeClassifier:
         if result.empty:
             raise ValueError("market_data does not contain a complete QRW window")
         return result
+
+    @staticmethod
+    def causal_volatility_baseline(rolling_volatility: np.ndarray) -> np.ndarray:
+        """Trailing median scale using only values strictly before each row."""
+        volatility = pd.Series(
+            np.asarray(rolling_volatility, dtype=np.float64), dtype="float64"
+        )
+        positive = volatility.where(np.isfinite(volatility) & (volatility > 0.0))
+        previous_median = positive.shift(1).expanding(min_periods=1).median()
+        fallback = positive.fillna(1.0)
+        baseline = previous_median.fillna(fallback).fillna(1.0)
+        return np.maximum(baseline.to_numpy(dtype=np.float64), 1e-12)
 
     def validate_regime_separation(
         self,

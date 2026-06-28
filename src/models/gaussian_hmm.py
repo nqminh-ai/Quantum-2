@@ -216,11 +216,63 @@ class DiagonalGaussianHMM:
         if not hasattr(self, "means_"):
             raise RuntimeError("fit the HMM before prediction")
 
+    def filter_step(
+        self,
+        observation: np.ndarray,
+        previous_posterior: np.ndarray | None = None,
+    ) -> np.ndarray:
+        """Return ``P(state_t | x_1:t)`` without backward information."""
+        self._check_fitted()
+        value = np.asarray(observation, dtype=np.float64).reshape(1, -1)
+        value = self._validate_observations(value)
+        emission = self._log_emissions(value)[0]
+        if previous_posterior is None:
+            prior = self.startprob_.copy()
+        else:
+            previous = np.asarray(previous_posterior, dtype=np.float64).reshape(-1)
+            if previous.shape != (self.n_components,) or not np.isfinite(previous).all():
+                raise ValueError(
+                    "previous_posterior must contain one finite value per state"
+                )
+            previous = self._normalize(np.clip(previous, 0.0, None))
+            prior = previous @ self.transmat_
+        shifted = emission - float(np.max(emission))
+        posterior = prior * np.exp(shifted)
+        return self._normalize(posterior)
+
+    def filter_proba(
+        self,
+        X: np.ndarray,
+        lengths: Sequence[int] | None = None,
+    ) -> np.ndarray:
+        """Forward-filter state probabilities, resetting at every sequence."""
+        self._check_fitted()
+        observations = self._validate_observations(X)
+        sequences = self._sequence_slices(len(observations), lengths)
+        posterior = np.empty((len(observations), self.n_components), dtype=np.float64)
+        for sequence in sequences:
+            previous: np.ndarray | None = None
+            for index in range(sequence.start, sequence.stop):
+                previous = self.filter_step(observations[index], previous)
+                posterior[index] = previous
+        return posterior
+
+    def filter_states(
+        self,
+        X: np.ndarray,
+        lengths: Sequence[int] | None = None,
+    ) -> np.ndarray:
+        """Return causal maximum-filter-posterior state labels."""
+        return np.argmax(self.filter_proba(X, lengths=lengths), axis=1).astype(
+            np.int64
+        )
+
     def predict(
         self,
         X: np.ndarray,
         lengths: Sequence[int] | None = None,
     ) -> np.ndarray:
+        """Offline Viterbi decoding; this method uses future sequence values."""
         self._check_fitted()
         observations = self._validate_observations(X)
         sequences = self._sequence_slices(len(observations), lengths)
@@ -252,6 +304,7 @@ class DiagonalGaussianHMM:
         X: np.ndarray,
         lengths: Sequence[int] | None = None,
     ) -> np.ndarray:
+        """Offline forward-backward smoothing; not valid for live inference."""
         self._check_fitted()
         observations = self._validate_observations(X)
         sequences = self._sequence_slices(len(observations), lengths)

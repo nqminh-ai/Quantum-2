@@ -305,7 +305,7 @@ def prepare_demo_state(
     for _, row in history.iterrows():
         vector = row[list(classifier.FEATURE_NAMES)].to_numpy(dtype=float)
         results.append(
-            system.update_features(vector, timestamp=row["timestamp"], regime=str(row["regime"]))
+            system.update_features(vector, timestamp=row["timestamp"])
         )
     current = results[-1]
     top = current["top_analogs"]

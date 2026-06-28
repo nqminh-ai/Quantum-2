@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from src.models.regime_classifier import QRWRegimeClassifier
@@ -98,3 +99,69 @@ def test_obi_integration() -> None:
     enriched = classifier.add_obi(features, obi)
     assert np.allclose(enriched[:, 4], obi)
     assert np.allclose(features[:, 4], 0.0)
+
+
+def test_feature_prefix_invariance() -> None:
+    rng = np.random.default_rng(2026)
+    count = 480
+    returns = rng.normal(0.0, 0.0005, count)
+    returns[320:] += rng.normal(0.0, 0.01, count - 320)
+    frame = pd.DataFrame(
+        {
+            "timestamp": pd.date_range("2022-01-01", periods=count, freq="min", tz="UTC"),
+            "event": "prefix_test",
+            "event_kind": "test",
+            "log_return": returns,
+            "obi": np.tanh(returns * 100.0),
+        }
+    )
+    classifier = QRWRegimeClassifier()
+    full = classifier.extract_market_features(frame, qrw_window=20)
+    prefix = classifier.extract_market_features(frame.iloc[:300], qrw_window=20)
+    comparable = full[full["timestamp"].isin(prefix["timestamp"])].reset_index(drop=True)
+    columns = list(classifier.FEATURE_NAMES) + ["realized_volatility"]
+    assert np.allclose(
+        prefix[columns].to_numpy(),
+        comparable[columns].to_numpy(),
+        rtol=1e-12,
+        atol=1e-12,
+    )
+
+
+def test_online_filter_prefix_invariance() -> None:
+    amplitudes = training_amplitudes()
+    classifier = QRWRegimeClassifier(n_iter=30).fit(amplitudes)
+    features = classifier.extract_qrw_features(amplitudes)
+    full = classifier.filter_proba_features(features)
+    for end in range(1, len(features) + 1, 7):
+        prefix = classifier.filter_proba_features(features[:end])
+        assert prefix[-1] == pytest.approx(full[end - 1], abs=1e-12)
+
+
+def test_train_scaler_not_refit_on_validation() -> None:
+    amplitudes = training_amplitudes()
+    classifier = QRWRegimeClassifier(n_iter=30).fit(amplitudes)
+    mean_before = classifier.scaler.mean_.copy()
+    validation = classifier.extract_qrw_features(
+        [make_amplitude(bias=0.95), make_amplitude(bias=0.0)]
+    )
+    classifier.filter_proba_features(validation)
+    assert classifier.scaler.mean_ == pytest.approx(mean_before)
+
+
+def test_sequence_boundary_resets_filter_state() -> None:
+    amplitudes = training_amplitudes()
+    classifier = QRWRegimeClassifier(n_iter=30).fit(amplitudes)
+    features = classifier.extract_qrw_features(amplitudes)
+    first = features[:20]
+    second = features[20:40]
+    combined = classifier.filter_proba_features(
+        np.vstack([first, second]), lengths=[len(first), len(second)]
+    )
+    separate = np.vstack(
+        [
+            classifier.filter_proba_features(first),
+            classifier.filter_proba_features(second),
+        ]
+    )
+    assert combined == pytest.approx(separate, abs=1e-12)
