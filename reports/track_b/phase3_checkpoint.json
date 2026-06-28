@@ -1,0 +1,33 @@
+{
+  "status": "ENGINEERING_PASS",
+  "claim_level": "EXPLORATORY_RESEARCH",
+  "predictive_validation": false,
+  "validation_scope": "in_sample_historical_fingerprint_build",
+  "fingerprint_count": 4,
+  "fingerprints": {
+    "covid_dump_2020": {
+      "synthetic": false,
+      "crisis_timestamp": "2020-03-12T10:17:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180
+    },
+    "china_ban_2021": {
+      "synthetic": false,
+      "crisis_timestamp": "2021-05-19T12:39:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180
+    },
+    "luna_collapse_2022": {
+      "synthetic": false,
+      "crisis_timestamp": "2022-05-11T12:27:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180
+    },
+    "ftx_collapse_2022": {
+      "synthetic": false,
+      "crisis_timestamp": "2022-11-08T19:02:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180
+    }
+  }
+}

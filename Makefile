@@ -1,7 +1,25 @@
-.PHONY: all data simulate test report clean rebuild_data
+.PHONY: all track_b_data track_b_phase1 track_b_fingerprints track_b_simulator track_b_backtest track_b_finalize data simulate test report clean rebuild_data
 
-# Default target
-all: test report
+# Track B is the active pipeline.
+all: track_b_finalize
+
+track_b_data:
+	python scripts/track_b_import_data.py
+
+track_b_phase1: track_b_data
+	python scripts/track_b_phase1.py
+
+track_b_fingerprints: track_b_phase1
+	python scripts/build_crisis_library.py
+
+track_b_simulator: track_b_fingerprints
+	python scripts/calibrate_crisis_library.py
+
+track_b_backtest: track_b_simulator
+	python scripts/backtest_early_warning.py
+
+track_b_finalize: track_b_backtest
+	python scripts/track_b_finalize.py
 
 # Phase 2: Data processing and feature engineering
 data:
@@ -16,7 +34,7 @@ simulate:
 
 # Run all automated tests
 test:
-	python -m pytest
+	python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-full
 
 # Phase 6: Visualization and reporting
 report:

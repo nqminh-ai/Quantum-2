@@ -1,0 +1,32 @@
+{
+  "status": "ENGINEERING_PASS",
+  "claim_level": "EXPLORATORY_RESEARCH",
+  "predictive_validation": false,
+  "validation_scope": "exploratory_in_sample_end_to_end_demo",
+  "checks": {
+    "phase1_pass": true,
+    "phase3_pass": true,
+    "phase5_pass": true,
+    "phase7_pass": true,
+    "four_real_fingerprints": true,
+    "demo_state_created": true,
+    "dashboard_present": true,
+    "dashboard_http_smoke": true,
+    "all_tests_pass": true
+  },
+  "test_count": 127,
+  "test_output_tail": "127 passed, 1 warning in 17.45s",
+  "label_rows": 37208,
+  "demo_rows": 37208,
+  "fingerprint_count": 4,
+  "phase7": {
+    "avg_lead_minutes": 91.33333333333333,
+    "recall_rate": 0.75,
+    "control_false_positive_rate": 0.0361794500723589
+  },
+  "artifacts": {
+    "dashboard": "src/dashboard/crisis_monitor.py",
+    "demo_state": "results\\track_b\\demo\\crisis_monitor_state.parquet",
+    "backtest": "results/track_b/ews_backtest.json"
+  }
+}

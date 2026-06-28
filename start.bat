@@ -1,7 +1,7 @@
 @echo off
-title QRW Market Microstructure Dashboard
+title QRW Crisis Intelligence - Track B
 echo ========================================================
-echo   Starting QRW Market Microstructure Dashboard...
+echo   Starting QRW Crisis Intelligence - Track B...
 echo ========================================================
 
 REM Check and activate virtual environment if it exists
@@ -16,6 +16,6 @@ IF EXIST "venv\Scripts\activate.bat" (
 )
 
 echo [Info] Launching Streamlit App...
-python -m streamlit run src/dashboard/app.py
+python -m streamlit run src/dashboard/crisis_monitor.py --server.headless true
 
 pause

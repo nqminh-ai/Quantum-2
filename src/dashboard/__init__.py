@@ -1,1 +1,1 @@
-"""Optional Streamlit dashboard for exploratory QRW controls."""
+"""Streamlit dashboards, including the integrated Track B crisis monitor."""
