@@ -5,6 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
+import yaml
 from streamlit.testing.v1 import AppTest
 
 from src.dashboard.crisis_monitor import (
@@ -21,6 +23,15 @@ from src.dashboard.crisis_monitor import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _pipeline_artifacts_present() -> bool:
+    """Artifact của pipeline bị gitignore; checkout sạch sẽ không có chúng."""
+    config_path = ROOT / "config/track_b_data.yaml"
+    if not config_path.exists():
+        return False
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    return (ROOT / config["paths"]["model"]).exists()
 
 
 def test_regime_gauge_has_three_zones() -> None:
@@ -55,6 +66,10 @@ def test_obi_and_fan_figures_render() -> None:
     assert len(build_fan_figure(np.zeros((10, 20))).data) >= 3
 
 
+@pytest.mark.skipif(
+    not _pipeline_artifacts_present(),
+    reason="cần artifact sinh từ pipeline (make track_b_phase1); vắng mặt trong checkout sạch",
+)
 def test_dashboard_resources_load() -> None:
     config, classifier, fingerprinter = load_resources()
     labels = load_demo_labels(str(ROOT / config["paths"]["labels"]))
