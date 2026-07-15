@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.models.adaptive_market_qrw import AdaptiveDecoherenceQRW
+from src.qrw.adaptive_market_qrw import AdaptiveDecoherenceQRW
 
 
 MARKET_COLUMNS = [

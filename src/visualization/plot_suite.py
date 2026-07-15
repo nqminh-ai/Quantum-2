@@ -15,8 +15,8 @@ import pandas as pd
 from matplotlib.animation import FuncAnimation, PillowWriter
 from scipy.stats import binom, gaussian_kde
 
-from src.models.coin_operators import obi_adaptive_coin
-from src.models.qrw_core import QuantumRandomWalk
+from src.qrw.coin_operators import obi_adaptive_coin
+from src.qrw.qrw_core import QuantumRandomWalk
 
 FIGSIZE = (10.0, 6.0)
 DPI = 300

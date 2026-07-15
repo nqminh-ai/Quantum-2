@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from typing import Any
 from scipy.optimize import minimize
-from src.models.adaptive_market_qrw import AdaptiveDecoherenceQRW
+from .adaptive_market_qrw import AdaptiveDecoherenceQRW
 
 class HeavyTailAdaptiveQRW(AdaptiveDecoherenceQRW):
     """Adaptive QRW extended with Pareto-distributed heavy-tailed jumps."""

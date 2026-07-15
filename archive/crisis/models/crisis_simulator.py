@@ -8,7 +8,7 @@ import numpy as np
 from scipy.optimize import minimize
 from scipy.stats import wasserstein_distance
 
-from src.models.qrw_core import QuantumRandomWalk
+from src.qrw.qrw_core import QuantumRandomWalk
 
 
 SCENARIOS: dict[str, dict[str, float | str]] = {

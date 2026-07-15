@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.models.qrw_market_sim import MarketQRW
+from src.qrw.qrw_market_sim import MarketQRW
 
 
 def extract_events(
