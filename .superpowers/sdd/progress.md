@@ -18,3 +18,9 @@ Quyết định của người dùng: phương án (a) — xoá src/models/__ini
 - Task 2: complete (commits f73f237..79dfee4, review clean sau 1 vòng fix)
   - Fix: implementer dùng git add -A nên cuốn .claude/settings.json vào commit.
     Đã gỡ. BÀI HỌC: mọi dispatch sau phải cấm git add -A, dùng đường dẫn tường minh.
+- Task 3: complete (commits cc718b1..6d128f2, review clean sau 1 vòng fix)
+  - Fix Critical: hardcode ".test-tmp-plan" phá `make test` (Makefile dùng .test-tmp-full).
+  - Fix Important (gốc): SKIP_DIRS so khớp path tuyệt đối -> false-negative nếu tổ tiên
+    tên venv. Sửa bằng relative_to(root).parts. Controller đã tự xác minh lại.
+  - Sổ đếm test: Task 3 giờ ra 222 passed (5 test mới, không phải 4).
+  - GHI NHẬN cho Task 7: `make` KHÔNG có trên máy này -> không verify bằng `make check` được.

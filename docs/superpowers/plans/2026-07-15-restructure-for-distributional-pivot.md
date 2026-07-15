@@ -135,8 +135,8 @@ Expected: `217 passed, 1 skipped` — **0 failed**.
 |---|---|---|
 | Task 1 | `217 passed, 1 skipped` | mốc xanh chuẩn |
 | Task 2 | `217 passed, 1 skipped` | xoá shim, không đụng test |
-| Task 3 | `221 passed, 1 skipped` | **+4** test của `test_archive_isolation.py` |
-| Task 4–7 | `221 passed, 1 skipped` | chỉ move, không thêm/bớt test |
+| Task 3 | `222 passed, 1 skipped` | **+5** test của `test_archive_isolation.py` |
+| Task 4–7 | `222 passed, 1 skipped` | chỉ move, không thêm/bớt test |
 
 Move **không được** làm đổi số test — test archive vẫn chạy từ vị trí mới (Global Constraints).
 Nếu tổng giảm sau một lần move → pytest không collect được test đã move; dừng và sửa.
@@ -400,7 +400,7 @@ Run:
 ```bash
 python -m pytest tests/test_archive_isolation.py -q -p no:cacheprovider --basetemp=.test-tmp-plan
 ```
-Expected: `4 passed`
+Expected: `5 passed`
 
 - [ ] **Step 5: Chạy công cụ trên repo thật**
 
@@ -514,7 +514,7 @@ Run:
 ```bash
 python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-plan 2>&1 | tail -3
 ```
-Expected: `221 passed, 1 skipped` — không đổi. Nếu số tụt → việc chuyển conftest làm gãy
+Expected: `222 passed, 1 skipped` — không đổi. Nếu số tụt → việc chuyển conftest làm gãy
 đường import của test hiện có; dừng và sửa trước khi move bất cứ thứ gì.
 
 - [ ] **Step 2: Move model của lane crisis**
@@ -648,7 +648,7 @@ Run:
 ```bash
 python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-plan 2>&1 | tail -3
 ```
-Expected: `221 passed, 1 skipped` — tổng không đổi so với Task 3. Test archive vẫn chạy từ vị trí mới.
+Expected: `222 passed, 1 skipped` — tổng không đổi so với Task 3. Test archive vẫn chạy từ vị trí mới.
 
 - [ ] **Step 9: Commit**
 
@@ -814,7 +814,7 @@ Run:
 ```bash
 python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-plan 2>&1 | tail -3
 ```
-Expected: `221 passed, 1 skipped`
+Expected: `222 passed, 1 skipped`
 
 - [ ] **Step 10: Commit**
 
@@ -973,7 +973,7 @@ Run:
 ```bash
 python scripts/check_archive_isolation.py && python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-plan 2>&1 | tail -3
 ```
-Expected: `OK: ...` rồi `221 passed, 1 skipped`
+Expected: `OK: ...` rồi `222 passed, 1 skipped`
 
 - [ ] **Step 9: Commit**
 
@@ -1071,7 +1071,7 @@ Run:
 ```bash
 make check 2>&1 | tail -4
 ```
-Expected: `OK: không module active nào import archive.*` rồi `221 passed, 1 skipped`
+Expected: `OK: không module active nào import archive.*` rồi `222 passed, 1 skipped`
 
 - [ ] **Step 6: Commit**
 
@@ -1096,7 +1096,7 @@ EOF
 ## Tiêu chí hoàn thành plan
 
 - [ ] `python scripts/check_archive_isolation.py` → `OK`
-- [ ] `make check` → `221 passed, 1 skipped`, **0 failed**
+- [ ] `make check` → `222 passed, 1 skipped`, **0 failed**
 - [ ] `grep -rn "src\.models" --include=*.py . | grep -v "^./.git"` → rỗng
 - [ ] `git log --oneline` cho thấy 7 commit riêng biệt, mỗi task một cái
 - [ ] Đúng 3 file bị xoá trong toàn đợt; xác minh:
