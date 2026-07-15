@@ -173,6 +173,15 @@ cho mọi test prefix `t`, ngoại trừ fields được ghi rõ là offline des
 
 # R2 — SSI/VN data feasibility gate
 
+> **Execution status:** evidence gate remains `NO_GO`, but SSI legacy auth is
+> now verified. A rate-paced probe parses valid 1-minute samples for 2019,
+> COVID 2020 and 2022; it still does not prove a complete 2018-current route.
+> The gate is now source-neutral: a validated FiinQuant/HNX/FireAnt licensed
+> archive can supply the historical core without SSI live streaming. FiinQuant
+> collection, promotion and VN2/VN3 checkpoint builders are implemented. See
+> `reports/vn/phase0_data_feasibility.json` and
+> `docs/vn/r2_alternative_route.md`.
+
 ## Objective
 
 Chứng minh SSI thực sự cung cấp historical coverage cần thiết trước khi xây model
@@ -190,8 +199,8 @@ VN. Streaming chạy được nhưng thiếu historical data vẫn là `NO-GO`.
 4. Ghi earliest retrievable date, pagination, rate limit, timezone, missing
    fields và license/retention rights.
 5. Import sample năm ngày: normal, high-volatility và expiry/roll day.
-6. Capture một live session `X + MI` để audit Top-10, reconnect, duplicate và
-   timestamp behavior.
+6. Capture một live session `X + MI` trước R8 để audit Top-10, reconnect,
+   duplicate và timestamp behavior; live shadow không chặn historical R3.
 7. Chốt data tiers:
    - `HISTORICAL_1M_CORE`;
    - `LIVE_DEPTH10_SHADOW`;
@@ -207,18 +216,83 @@ VN. Streaming chạy được nhưng thiếu historical data vẫn là `NO-GO`.
 
 ## Exit gate R2
 
-- [ ] Auth và required endpoints PASS, output redact.
+- [x] SSI legacy auth PASS, output redact.
+- [ ] Required core datasets PASS từ SSI hoặc một licensed archive hợp lệ.
 - [ ] Có route tới tối thiểu 5 năm/1.000 sessions historical core.
 - [ ] Contract, expiry và index alignment có source rõ.
-- [ ] License/use case được xác nhận.
+- [ ] License/use case được xác nhận cho selected core provider.
 - [ ] Sample parse tự động, không chỉnh tay.
 
 Kết quả hợp lệ: `GO`, `CONDITIONAL_GO` hoặc `NO_GO`. Chỉ `GO` được sang R3;
 `CONDITIONAL_GO` phải đóng toàn bộ blocking gaps trước khi model training.
 
+## R2B — VN budget pilot lane
+
+> **Scope status:** `ENGINEERING_ONLY`. The affordable FiinQuant tier has
+> one-month real-time history and one-year daily history, so it cannot satisfy
+> the R2 historical 1-minute research gate. The lane is documented in
+> `docs/vn/budget_pilot.md`.
+
+This lane exists so the project can keep building VN connector, parser,
+dashboard and live-shadow ergonomics while R2 remains `NO_GO`.
+
+Allowed:
+
+- SSI/FiinQuant connector smoke tests and redacted probes;
+- partial SSI 1-minute sample parsing;
+- FiinQuant recent 1-minute pilot data if credentials allow it;
+- one-year daily FiinQuant context/metadata;
+- dashboard/demo outputs that display `ENGINEERING_ONLY`.
+
+Forbidden:
+
+- real VN2/VN3 quality checkpoints;
+- frozen event catalog or split manifest;
+- event-level backtest or validated research claim;
+- any R3/R4 unlock.
+
+Checkpoint:
+
+```text
+python scripts/vn_budget_pilot_checkpoint.py
+```
+
+Pilot run artifacts:
+
+```text
+python scripts/vn_budget_pilot_run.py
+```
+
+This writes only to `data/vn/pilot/` and `reports/vn/pilot/`; it is not a VN2
+or VN3 checkpoint and cannot unlock R3/R4.
+
+Competition integrity audit:
+
+```text
+python scripts/vn_competition_integrity_audit.py
+```
+
+This must return `ENGINEERING_DEMO_ONLY` before any VN pilot output is used in a
+competition/demo setting.
+
+Competition brief:
+
+```text
+python scripts/vn_competition_brief.py
+```
+
+This generates `reports/vn/pilot/competition_brief.md` and `.json` from audited
+evidence only.
+
 ---
 
 # R3 — Immutable VN import, cleaning and feature store
+
+> **Readiness status:** `ENGINEERING_READY_WAITING_R2`. Canonical schemas,
+> append-only content-addressed storage, versioned sessions, point-in-time
+> membership, prior-session futures roll, causal core features and gate-lock
+> tests are implemented. No real VN artifact has been imported and R3 is not
+> marked PASS while R2 remains `NO_GO`. See `reports/vn/r3_readiness.json`.
 
 ## Implementation
 
@@ -261,14 +335,22 @@ Kết quả hợp lệ: `GO`, `CONDITIONAL_GO` hoặc `NO_GO`. Chỉ `GO` đư�
 
 # R4 — Deterministic event mining and frozen splits
 
+> **Readiness status:** `ENGINEERING_READY_UPSTREAM_GATES_CLOSED`. The
+> deterministic miner, OHLCV-safe taxonomy, matched controls, chronological
+> whole-event splits, purge/embargo checks and write-once catalog/manifest are
+> implemented. Actual mining is still forbidden because R2 is `NO_GO` and no
+> real VN2/VN3 `PASS` checkpoints exist. See `reports/vn/r4_readiness.json`.
+
 ## Implementation
 
-1. Estimate event thresholds chỉ trên development period.
+1. Estimate event thresholds chỉ trên explicit development-train interval.
 2. Mine `FAST_CRASH`, `GRADUAL_SELLOFF`, `LIQUIDITY_STRESS`,
    `BASIS_DISLOCATION`, `LIMIT_PRESSURE` bằng policy versioned.
 3. Onset phải là first causal threshold crossing; peak có thể là ex-post field
    nhưng không được đưa vào online inputs.
 4. Merge timestamps thành independent event clusters.
+   Khoảng cách được tính theo observed trading minutes, không tính giờ đóng cửa
+   qua đêm như dữ liệu thị trường mới.
 5. Controls nằm ngoài event plus purge/embargo windows và match theo time-of-day,
    market era, liquidity regime.
 6. Split nguyên event cluster theo chronology:
@@ -278,6 +360,8 @@ development train → development validation → untouched final test
 ```
 
 7. Freeze event catalog, split manifest và policy hash trước R5.
+8. Không gán `LIQUIDITY_STRESS` từ OHLCV/volume đơn thuần; tag này chỉ mở khi
+   có trade-flow, spread hoặc depth feature hợp lệ cho data tier.
 
 ## Required tests
 

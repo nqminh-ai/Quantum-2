@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -290,12 +291,15 @@ def prepare_demo_state(
     fingerprinter: CrisisFingerprinter,
     event: str,
     position: int,
+    *,
+    history_window: int = 180,
 ) -> None:
     event_frame = labels[labels["event"] == event].sort_values("timestamp", kind="stable")
     if event_frame.empty:
         return
     position = int(np.clip(position, 0, len(event_frame) - 1))
-    history = event_frame.iloc[max(0, position - 179) : position + 1]
+    history_window = max(int(history_window), 1)
+    history = event_frame.iloc[max(0, position - history_window + 1) : position + 1]
     system = QRWEarlyWarningSystem(classifier, fingerprinter, alert_persistence=3)
     if "event_kind" in labels:
         controls = labels[labels["event_kind"] == "control"]
@@ -470,6 +474,9 @@ def main() -> None:
     st.set_page_config(page_title="QRW Crisis Intelligence", page_icon="⚛", layout="wide", initial_sidebar_state="collapsed")
     st.markdown(GLOBAL_CSS, unsafe_allow_html=True)
     initialize_session_state()
+    if os.environ.get("QRW_DASHBOARD_SMOKE") == "1":
+        st.markdown("QRW Crisis Intelligence smoke check ready.")
+        return
     try:
         config, classifier, fingerprinter = load_resources()
         labels_path = ROOT / config["paths"]["labels"]
@@ -489,7 +496,14 @@ def main() -> None:
         if auto_refresh:
             st.markdown('<meta http-equiv="refresh" content="60">', unsafe_allow_html=True)
 
-    prepare_demo_state(labels, classifier, fingerprinter, event, position)
+    prepare_demo_state(
+        labels,
+        classifier,
+        fingerprinter,
+        event,
+        position,
+        history_window=180,
+    )
     st.markdown(cps_css(st.session_state.cps), unsafe_allow_html=True)
     backtest_path = ROOT / config["paths"]["backtest"]
     backtest = json.loads(backtest_path.read_text(encoding="utf-8")) if backtest_path.exists() else None

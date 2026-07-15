@@ -14,6 +14,9 @@ from src.dashboard.crisis_monitor import (
     build_radar_figure,
     build_regime_gauge,
     build_regime_timeline,
+    load_demo_labels,
+    load_resources,
+    prepare_demo_state,
 )
 
 
@@ -52,7 +55,52 @@ def test_obi_and_fan_figures_render() -> None:
     assert len(build_fan_figure(np.zeros((10, 20))).data) >= 3
 
 
-def test_dashboard_smoke() -> None:
+def test_dashboard_resources_load() -> None:
+    config, classifier, fingerprinter = load_resources()
+    labels = load_demo_labels(str(ROOT / config["paths"]["labels"]))
+    assert not labels.empty
+    assert classifier.FEATURE_NAMES
+    assert fingerprinter.fingerprints
+
+
+def test_prepare_demo_state_respects_smoke_history_window(monkeypatch) -> None:
+    import pandas as pd
+
+    class Classifier:
+        FEATURE_NAMES = ["variance", "skew", "kurtosis", "entropy", "obi"]
+
+    class Fingerprinter:
+        fingerprints = {}
+
+    class System:
+        def __init__(self, *_args, **_kwargs):
+            self.regime_history = []
+            self.alert_history = []
+
+        def update_features(self, _vector, *, timestamp):
+            self.regime_history.append({"timestamp": timestamp, "regime": "NORMAL", "cps": 1.0})
+            return {"cps": 1.0, "regime": "NORMAL", "top_analogs": []}
+
+    frame = pd.DataFrame({
+        "event": ["demo"] * 20,
+        "timestamp": pd.date_range("2024-01-01", periods=20, freq="min"),
+        "variance": 1.0,
+        "skew": 0.0,
+        "kurtosis": 3.0,
+        "entropy": 1.0,
+        "obi": 0.0,
+    })
+    monkeypatch.setattr("src.dashboard.crisis_monitor.QRWEarlyWarningSystem", System)
+
+    prepare_demo_state(frame, Classifier(), Fingerprinter(), "demo", 19, history_window=3)
+
+    import streamlit as st
+
+    assert len(st.session_state.regime_history) == 3
+
+
+def test_dashboard_smoke(monkeypatch) -> None:
+    monkeypatch.setenv("QRW_DASHBOARD_SMOKE", "1")
     app = AppTest.from_file(str(ROOT / "src/dashboard/crisis_monitor.py"), default_timeout=30)
     app.run()
     assert not app.exception

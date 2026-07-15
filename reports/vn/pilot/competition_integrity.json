@@ -1,0 +1,74 @@
+{
+  "schema_version": "vn_competition_integrity_v1",
+  "generated_at_utc": "2026-07-09T03:54:49.063195Z",
+  "status": "PASS",
+  "presentation_scope": "ENGINEERING_DEMO_ONLY",
+  "competition_claim": "Connector, parser and governance demo only; no validated forecasting accuracy, no VN crisis backtest claim and no production claim.",
+  "r2_decision": "NO_GO",
+  "r3_allowed": false,
+  "r4_allowed": false,
+  "checks": {
+    "pilot_checkpoint_passed": true,
+    "pilot_run_passed": true,
+    "claim_level_engineering_only": true,
+    "predictive_validation_false": true,
+    "r2_remains_closed": true,
+    "r3_r4_not_unlocked": true,
+    "budget_tier_limits_explicit": true,
+    "pilot_csv_schema_is_summary_only": true,
+    "pilot_csv_sha256_matches_manifest": true,
+    "forbidden_research_outputs_absent": true,
+    "pilot_outputs_have_no_sensitive_text": true
+  },
+  "evidence": [
+    {
+      "path": "reports/vn/phase0_data_feasibility.json",
+      "exists": true,
+      "sha256": "ff2c7fb7a526fb9231f8579ae88d33313c9c0f98cbe9c6aae86ec056929ec90e"
+    },
+    {
+      "path": "reports/vn/budget_pilot_checkpoint.json",
+      "exists": true,
+      "sha256": "d2d45e4f6f374e620969ed499baa56f1a6cc86b783491e3361c6a99733c31e06"
+    },
+    {
+      "path": "reports/vn/pilot/pilot_run.json",
+      "exists": true,
+      "sha256": "dc8a66f23a419c901b38368a90c8ab5b58a1a0134b7660ff075050c4c5ee3901"
+    },
+    {
+      "path": "data/vn/pilot/ssi_history_probe_summary.csv",
+      "exists": true,
+      "sha256": "5e3b233edf9fdd07d5b07052f13a35f416f6b4c8f232eb4ad11a5fcf88f69a14"
+    },
+    {
+      "path": "reports/vn/r3_readiness.json",
+      "exists": true,
+      "sha256": "2f21ea6f5e0fff1295ef4d9bef583ad2253172965f2ad46ce92dff7bf3bdf296"
+    },
+    {
+      "path": "reports/vn/r4_readiness.json",
+      "exists": true,
+      "sha256": "09fcca0422b2667a37aac834b02e8670367f46dd7696eac09dc0599734babb1a"
+    }
+  ],
+  "blocking_gaps": [
+    "required_core_datasets",
+    "historical_route_5y_1000_sessions",
+    "five_day_sample_parse",
+    "license_and_retention_confirmed"
+  ],
+  "forbidden_outputs": [
+    "reports/vn/phase2_quality_checkpoint.json",
+    "reports/vn/phase3_feature_checkpoint.json",
+    "data/vn/events/event_catalog.json",
+    "data/vn/splits/split_manifest.json",
+    "results/vn/frozen_policy.json"
+  ],
+  "next_actions": [
+    "Label every VN demo screen and report as ENGINEERING_DEMO_ONLY.",
+    "Do not show performance metrics as predictive accuracy until R2/R3/R4 and final-test gates pass.",
+    "Upgrade to a licensed 1-minute historical route before claiming validated research."
+  ],
+  "credentials": "<redacted>"
+}

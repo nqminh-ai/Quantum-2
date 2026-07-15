@@ -12,6 +12,7 @@ requests>=2.34
 scikit-learn>=1.6
 scipy>=1.14
 ssi-fc-data>=2.2.2,<3
+ssi-sdk>=3.0.3,<4
 streamlit>=1.45
 sympy>=1.13
 websocket-client>=1.9

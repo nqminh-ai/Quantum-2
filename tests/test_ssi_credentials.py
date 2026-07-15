@@ -9,10 +9,13 @@ import pytest
 from src.data.ssi_credentials import (
     SSICredentialError,
     SSICredentials,
+    SSIV3Credentials,
     build_ssi_client_config,
     load_ssi_credentials,
+    load_ssi_v3_credentials,
     parse_ssi_credentials_text,
     write_ssi_credentials,
+    write_ssi_v3_credentials,
 )
 
 
@@ -93,3 +96,22 @@ def test_sdk_config_exposes_required_aliases() -> None:
     assert config.auth_type == "Bearer"
     assert "fc-data.ssi.com.vn" in config.url
     assert FAKE_ID not in repr(config)
+
+
+def test_v3_profile_is_separate_and_redacted(tmp_path: Path) -> None:
+    path = tmp_path / "ssi-v3.env"
+    credentials = SSIV3Credentials(FAKE_ID, "test-api-key-123", FAKE_SECRET, "test")
+    write_ssi_v3_credentials(credentials, path)
+    loaded = load_ssi_v3_credentials(secret_file=path, environ={})
+    rendered = repr(loaded) + str(loaded.safe_summary())
+    assert loaded.api_key == "test-api-key-123"
+    assert FAKE_SECRET not in rendered
+    assert "test-api-key-123" not in rendered
+
+
+def test_v3_does_not_fall_back_to_legacy_environment() -> None:
+    with pytest.raises(SSICredentialError, match="v3 credentials are not configured"):
+        load_ssi_v3_credentials(
+            environ={"SSI_CONSUMER_ID": FAKE_ID, "SSI_CONSUMER_SECRET": FAKE_SECRET},
+            secret_file=Path("definitely-missing-v3-file"),
+        )

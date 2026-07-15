@@ -36,17 +36,36 @@ CHECKPOINT_PATHS = (
 
 ACTIVE_VN_PREFIXES = (
     "Track_B_VN_",
+    "config/fiinquant_",
     "config/ssi_",
+    "config/vn_",
+    "data/vn/README.md",
     "docs/vn/",
     "reports/vn/",
+    "scripts/configure_fiinquant.py",
     "scripts/configure_ssi.py",
+    "scripts/promote_vn_history_route.py",
+    "scripts/r3_",
+    "scripts/r4_",
+    "scripts/run_ssi_r2_local.ps1",
     "scripts/ssi_",
     "scripts/r0_",
+    "scripts/validate_vn_history_route.py",
+    "scripts/vn_",
+    "src/data/fiinquant_",
+    "src/data/futures_roll.py",
     "src/data/ssi_",
+    "src/data/vn_",
     "src/governance/",
+    "src/models/vn_",
+    "tests/test_fiinquant_",
+    "tests/test_futures_roll.py",
+    "tests/test_r3_",
+    "tests/test_r4_",
     "tests/test_ssi_",
     "tests/test_claim_policy.py",
     "tests/test_r0_",
+    "tests/test_vn_",
 )
 FROZEN_PROTOTYPE_PREFIXES = (
     "Track_B_Detailed_Plan.md",
@@ -93,6 +112,19 @@ LEGACY_CLEANUP_PREFIXES = (
     "reports/feature_",
     "results/",
 )
+LEGACY_CLEANUP_FILES = {
+    "CHI_TIET_BAI_TOAN.md",
+    "GIAI_THICH_DU_AN.md",
+    "KICH_BAN_THUYET_TRINH.md",
+    "docs/bao_cao_toan_dien.md",
+    "docs/final_report.md",
+    "docs/final_report.pdf",
+    "docs/ke_hoach_QRW_market_microstructure.md",
+    "docs/literature_review.md",
+    "docs/paper_draft.md",
+    "docs/presentation_slides.md",
+    "docs/presentation_slides.pdf",
+}
 
 
 def _run_git(*args: str, text: bool = True) -> subprocess.CompletedProcess[Any]:
@@ -153,7 +185,7 @@ def classify_entry(status: str, path: str) -> str:
         return "repository_infrastructure"
     if "D" in status and (
         normalized.startswith(LEGACY_CLEANUP_PREFIXES)
-        or normalized == "KICH_BAN_THUYET_TRINH.md"
+        or normalized in LEGACY_CLEANUP_FILES
     ):
         return "legacy_cleanup_candidate"
     return "review_required"

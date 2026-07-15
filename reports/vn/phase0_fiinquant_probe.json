@@ -1,0 +1,6 @@
+{
+  "schema_version": "vn_fiinquant_probe_v1",
+  "result": "blocked",
+  "reason": "FiinQuant credential file does not exist",
+  "credentials": "<redacted>"
+}

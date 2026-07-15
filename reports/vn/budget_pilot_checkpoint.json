@@ -1,0 +1,60 @@
+{
+  "schema_version": "vn_budget_pilot_checkpoint_v1",
+  "generated_at_utc": "2026-07-09T03:45:26.494592Z",
+  "status": "PASS",
+  "mode": "VN_BUDGET_PILOT",
+  "claim_level": "ENGINEERING_ONLY",
+  "predictive_validation": false,
+  "validation_scope": "budget_pilot_engineering_demo_only",
+  "r2_decision": "NO_GO",
+  "r2_r3_allowed": false,
+  "pilot_allowed": true,
+  "r3_allowed": false,
+  "r4_allowed": false,
+  "checks": {
+    "pilot_enabled": true,
+    "r2_research_gate_closed": true,
+    "budget_tier_not_r2_capable": true,
+    "no_r3_or_r4_unlock": true,
+    "no_predictive_claim": true,
+    "allowed_outputs_scoped": true
+  },
+  "allowed_inputs": [
+    "ssi_partial_1m_samples",
+    "ssi_live_shadow_when_audited",
+    "fiinquant_recent_1m_realtime_window",
+    "fiinquant_1y_daily_history",
+    "manually_attested_metadata"
+  ],
+  "allowed_outputs": [
+    "reports/vn/budget_pilot_checkpoint.json",
+    "data/vn/pilot/",
+    "reports/vn/pilot/"
+  ],
+  "prohibited_outputs": [
+    "reports/vn/phase2_quality_checkpoint.json",
+    "reports/vn/phase3_feature_checkpoint.json",
+    "data/vn/events/event_catalog.json",
+    "data/vn/splits/split_manifest.json",
+    "results/vn/frozen_policy.json"
+  ],
+  "limitations": [
+    "no_event_level_final_test",
+    "no_validated_research_claim",
+    "no_r3_or_r4_unlock",
+    "no_historical_crisis_backtest",
+    "no_liquidity_stress_from_ohlcv_only_data"
+  ],
+  "fiinquant_budget_tier": {
+    "r2_decision_for_budget_tier": "NO_GO",
+    "historical_timeframe": "1D",
+    "historical_max_depth": "1_year",
+    "probe_result": "blocked"
+  },
+  "next_actions": [
+    "Build pilot ingestion/demo only under data/vn/pilot and reports/vn/pilot.",
+    "Keep reports/vn/phase2_quality_checkpoint.json absent until R2 GO.",
+    "Ask provider for 1-minute 5-year historical add-on if validated research is required."
+  ],
+  "credentials": "<redacted>"
+}
