@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scripts.phase3_overfitting_audit import (
+from scripts.audits.phase3_overfitting_audit import (
     fit_linear_market_probability,
     fit_linear_probability,
     market_events,
