@@ -37,3 +37,9 @@ Quyết định của người dùng: phương án (a) — xoá src/models/__ini
     bằng chứng: test_r3_readiness assert engineering_ready=True -> không sửa thì test đỏ.
   - futures_roll.py -> lane VN (đúng: VN30 futures roll, import vn_schema).
   - CÒN NỢ: docs/vn/*.md + config/ssi_credentials.example.env còn path cũ (tài liệu, non-code).
+- Task 6: complete (commit 938a965, review clean ngay vòng đầu)
+  - src/models/ tách thành src/qrw/ + src/baselines/, rename detection giữ nguyên.
+  - API surface KHÔNG bị nới rộng (hàm coin vẫn không export, đúng như bản cũ).
+  - qrw_heavy_tail hết mồ côi: import tương đối + được export.
+  - NGUYÊN TẮC reviewer rút ra (dùng cho các quyết định sau): ranh giới không phải
+    "có phải chuỗi path không" mà là "có test đang pass phụ thuộc giá trị đúng của nó không".
