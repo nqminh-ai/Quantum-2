@@ -490,6 +490,24 @@ mới phủ cả `tests/` lẫn `archive/`, nên không mất gì:
 git mv tests/conftest.py conftest.py
 ```
 
+**Bắt buộc sửa kèm — nếu không sẽ hỏng ngầm.** `conftest.py` tính root theo độ sâu file:
+
+```python
+ROOT = Path(__file__).resolve().parents[1]
+```
+
+Ở `tests/conftest.py` thì `parents[1]` = repo root (đúng). Ở `conftest.py` **tại root** thì
+`parents[0]` mới là repo root — `parents[1]` sẽ trỏ ra **thư mục cha của repo** và đẩy nhầm
+đường dẫn đó vào `sys.path`. Sửa trong `conftest.py` sau khi move:
+
+```python
+# cũ (đúng khi file ở tests/):
+ROOT = Path(__file__).resolve().parents[1]
+
+# mới (đúng khi file ở root):
+ROOT = Path(__file__).resolve().parents[0]
+```
+
 - [ ] **Step 1b: Xác nhận hai thay đổi trên có tác dụng, TRƯỚC khi move**
 
 Run:
@@ -517,6 +535,57 @@ git mv scripts/backtest_early_warning.py scripts/build_crisis_library.py scripts
 ```bash
 git mv tests/test_crisis_dashboard.py tests/test_crisis_fingerprinter.py tests/test_crisis_simulator.py tests/test_early_warning.py tests/test_regime_classifier.py tests/test_r0_stabilization.py archive/crisis/tests/
 ```
+
+- [ ] **Step 4b: Sửa `ROOT` trong test vừa move — BẮT BUỘC, chống hỏng ngầm**
+
+`archive/crisis/tests/test_crisis_dashboard.py` tính root theo độ sâu file:
+
+```python
+ROOT = Path(__file__).resolve().parents[1]
+```
+
+Ở `tests/` (1 cấp dưới root) thì `parents[1]` = root. Ở `archive/crisis/tests/` (3 cấp) thì
+`parents[1]` = `archive/crisis`. Sửa:
+
+```python
+ROOT = Path(__file__).resolve().parents[3]
+```
+
+**Vì sao đây là lỗi nguy hiểm nhất trong plan:** guard `_pipeline_artifacts_present()` trả
+`False` khi không thấy config → test **skip vĩnh viễn kể cả khi artifact có mặt**. Và sổ đếm
+test **không bắt được**, vì `1 skipped` vẫn là `1 skipped`. Bài test chết lặng lẽ.
+
+Sửa luôn guard để lỗi này không bao giờ ẩn được nữa. `config/track_b_data.yaml` được track
+trong git nên **luôn tồn tại** ở mọi checkout; nếu không thấy nó thì `ROOT` sai, chứ không
+phải "thiếu artifact". Đổi từ trả `False` sang báo lỗi to:
+
+```python
+def _pipeline_artifacts_present() -> bool:
+    """Artifact của pipeline bị gitignore; checkout sạch sẽ không có chúng."""
+    config_path = ROOT / "config/track_b_data.yaml"
+    if not config_path.exists():
+        raise RuntimeError(
+            f"ROOT tính sai: không thấy config đã track git tại {config_path}. "
+            f"Kiểm tra số cấp trong Path(__file__).resolve().parents[N]."
+        )
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    return (ROOT / config["paths"]["model"]).exists()
+```
+
+- [ ] **Step 4c: Xác minh `ROOT` thật sự trỏ đúng root**
+
+Run:
+```bash
+python -c "
+from pathlib import Path
+f = Path('archive/crisis/tests/test_crisis_dashboard.py').resolve()
+root = f.parents[3]
+print('ROOT =', root)
+assert (root / 'pyproject.toml').exists(), f'SAI: {root} không phải repo root'
+print('OK: ROOT trỏ đúng repo root')
+"
+```
+Expected: `OK: ROOT trỏ đúng repo root`
 
 - [ ] **Step 5: Bỏ re-export crisis khỏi `src/models/__init__.py`**
 
@@ -666,6 +735,39 @@ git mv scripts/vn_*.py scripts/ssi_*.py scripts/configure_ssi.py scripts/configu
 ```bash
 git mv tests/test_vn_*.py tests/test_ssi_*.py tests/test_fiinquant_*.py tests/test_r3_readiness.py tests/test_r4_readiness.py archive/vn/tests/
 ```
+
+- [ ] **Step 5b: Sửa `ROOT` trong test VN vừa move — BẮT BUỘC**
+
+Ba file dưới đây dùng `ROOT = Path(__file__).resolve().parents[1]`, đúng khi ở `tests/`
+(1 cấp) nhưng sai khi ở `archive/vn/tests/` (3 cấp) — sẽ trỏ vào `archive/vn`:
+
+- `archive/vn/tests/test_vn_calendar.py`
+- `archive/vn/tests/test_vn_cleaner.py`
+- `archive/vn/tests/test_vn_importer.py`
+
+Trong cả ba, đổi `parents[1]` thành `parents[3]`.
+
+Đây cùng loại lỗi với Task 4 Step 4b: nếu `ROOT` sai, test có thể lặng lẽ skip hoặc đọc
+nhầm đường dẫn mà sổ đếm test không phát hiện được.
+
+- [ ] **Step 5c: Xác minh cả ba trỏ đúng root**
+
+Run:
+```bash
+python -c "
+from pathlib import Path
+files = [
+    'archive/vn/tests/test_vn_calendar.py',
+    'archive/vn/tests/test_vn_cleaner.py',
+    'archive/vn/tests/test_vn_importer.py',
+]
+for name in files:
+    root = Path(name).resolve().parents[3]
+    assert (root / 'pyproject.toml').exists(), f'SAI cho {name}: {root}'
+    print(f'OK {name} -> {root.name}')
+"
+```
+Expected: 3 dòng `OK ... -> Quantum-2-main`
 
 - [ ] **Step 6: Dọn re-export trong `__init__.py` của package bị ảnh hưởng**
 
