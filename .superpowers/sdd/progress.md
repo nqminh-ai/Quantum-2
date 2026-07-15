@@ -15,3 +15,6 @@ Quyết định của người dùng: phương án (a) — xoá src/models/__ini
   - Phát hiện thêm: conftest.py move lên root cũng cần parents[1] -> parents[0].
   - Minor bỏ qua: vị trí import theo isort thay vì literal brief; brief ghi nhầm
     "4 passed" cho file (thực tế 8 test).
+- Task 2: complete (commits f73f237..79dfee4, review clean sau 1 vòng fix)
+  - Fix: implementer dùng git add -A nên cuốn .claude/settings.json vào commit.
+    Đã gỡ. BÀI HỌC: mọi dispatch sau phải cấm git add -A, dùng đường dẫn tường minh.
