@@ -10,10 +10,20 @@
 
 ## Global Constraints
 
-- **Không xoá file nào ngoài 3 shim liệt kê ở Task 2.** Mọi thứ khác là `git mv`. (spec §4)
+- **Không xoá file chứa logic nào.** Đúng hai ngoại lệ, cả hai đều là file rỗng nghĩa:
+  (1) 3 shim ở Task 2 — chúng chỉ `import *` từ nơi khác;
+  (2) `src/models/__init__.py` ở Task 6 — sau khi mọi module đã chuyển đi thì nó rỗng,
+  và được **thay thế** bởi `src/qrw/__init__.py` + `src/baselines/__init__.py`.
+  Mọi thứ khác là `git mv`. (spec §4)
 - **Dùng `git mv`, không dùng `mv`/`rm` + tạo lại** — giữ history để `git log --follow` còn dùng được.
 - **Sau mỗi task, toàn bộ suite phải xanh.** Lệnh chuẩn: `python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-plan`
-- **Test đã archive VẪN chạy trong suite mặc định.** Chúng là bằng chứng cho negative-result paper; để mục ruỗng thì bằng chứng vô giá trị. `archive/` phải importable (có `__init__.py`).
+- **Test đã archive VẪN chạy trong suite mặc định.** Chúng là bằng chứng cho negative-result paper; để mục ruỗng thì bằng chứng vô giá trị.
+  Điều này **không tự nhiên xảy ra** — cần hai thay đổi ở Task 4 Step 1, làm trước khi move test:
+  (1) `pyproject.toml` hiện có `testpaths = ["tests"]` → pytest sẽ **không collect** `archive/`.
+  Phải đổi thành `testpaths = ["tests", "archive"]`.
+  (2) `tests/conftest.py` (thêm ROOT vào `sys.path`) chỉ áp cho subtree `tests/` → test đã move
+  sẽ mất thiết lập đó và không `import src.*` được. Phải chuyển nó lên root.
+  `archive/` cũng phải importable (có `__init__.py`).
 - **Mỗi task một commit riêng**, revert được độc lập.
 - **Không sửa logic** của bất cứ module nào trong plan này. Chỉ di chuyển và sửa đường import. Sửa logic thuộc plan sau.
 - Ngôn ngữ commit message: tiếng Việt, kèm `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
@@ -35,6 +45,8 @@
 | `archive/crisis/` | Lane crisis/EWS nguyên trạng + test của nó |
 | `archive/vn/` | Lane VN nguyên trạng + test của nó |
 | `scripts/check_archive_isolation.py` | **Mới.** Khẳng định không module active nào import `archive.*` |
+| `conftest.py` (root) | Chuyển từ `tests/conftest.py` — `sys.path` setup phải phủ cả `archive/` |
+| `pyproject.toml` | `testpaths = ["tests", "archive"]` để test đã archive vẫn được collect |
 | `docs/plans/` | 4 file `Track_B_*.md` chuyển từ root vào |
 
 **Không tạo `src/forecast/` và `src/scoring/` trong plan này** — chúng thuộc Plan 2.
@@ -442,7 +454,10 @@ thuộc vào `crisis_*` hay `regime_classifier`. Chỉ `src/models/__init__.py` 
 thuần (chỉ dùng `hashlib`/`zipfile`, không import crisis) và là nguồn dữ liệu cho lane mới.
 `tests/test_r3_readiness.py` và `test_r4_readiness.py` thuộc lane VN (Task 5), không phải đây.
 
-- [ ] **Step 1: Tạo khung archive**
+- [ ] **Step 1: Tạo khung archive VÀ làm cho test archive chạy được**
+
+Hai thay đổi hạ tầng dưới đây phải làm **trước** khi move test ở Step 4, nếu không test đã move
+sẽ lặng lẽ biến mất khỏi suite (pytest không collect) hoặc gãy import.
 
 ```bash
 mkdir -p archive/crisis/models archive/crisis/dashboard archive/crisis/scripts archive/crisis/tests
@@ -450,6 +465,39 @@ printf '"""Lane đã cách ly. Không code active nào được import từ đâ
 printf '"""Lane crisis/EWS, đóng băng nguyên trạng làm bằng chứng cho negative-result paper.\n\nXem docs/superpowers/specs/2026-07-15-distributional-forecasting-design.md §1.\n"""\n' > archive/crisis/__init__.py
 touch archive/crisis/models/__init__.py archive/crisis/dashboard/__init__.py archive/crisis/scripts/__init__.py
 ```
+
+**(1) Cho pytest collect `archive/`.** Trong `pyproject.toml`, đổi:
+
+```toml
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--tb=short"
+```
+
+thành:
+
+```toml
+[tool.pytest.ini_options]
+testpaths = ["tests", "archive"]
+addopts = "--tb=short"
+```
+
+**(2) Đưa `sys.path` setup lên root.** `tests/conftest.py` chỉ áp cho subtree `tests/`; test
+sau khi move sang `archive/` sẽ mất nó và không `import src.*` được. Chuyển lên root — vị trí
+mới phủ cả `tests/` lẫn `archive/`, nên không mất gì:
+
+```bash
+git mv tests/conftest.py conftest.py
+```
+
+- [ ] **Step 1b: Xác nhận hai thay đổi trên có tác dụng, TRƯỚC khi move**
+
+Run:
+```bash
+python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-plan 2>&1 | tail -3
+```
+Expected: `221 passed, 1 skipped` — không đổi. Nếu số tụt → việc chuyển conftest làm gãy
+đường import của test hiện có; dừng và sửa trước khi move bất cứ thứ gì.
 
 - [ ] **Step 2: Move model của lane crisis**
 
@@ -952,8 +1000,20 @@ EOF
 - [ ] Đúng 3 file bị xoá trong toàn đợt; xác minh:
       `git diff --diff-filter=D --name-only master..HEAD` → đúng 3 shim
       (cộng `src/models/__init__.py` bị thay bằng `src/qrw/__init__.py` + `src/baselines/__init__.py`)
-- [ ] Không file nào trong `archive/` bị sửa logic; xác minh:
-      `git diff master..HEAD -- archive/ | grep -E "^\+" | grep -vE "^\+\+\+|^\+from|^\+import"` → chỉ có dòng import
+- [ ] Không file nào trong `archive/` bị sửa logic. **Không** dùng pathspec `-- archive/` để
+      kiểm tra: pathspec chặn git thấy đường dẫn nguồn nên rename detection tắt, và mọi dòng
+      sẽ hiện là `+` — cho ra kết quả vô nghĩa. Dùng rename detection trên toàn diff:
+
+      ```bash
+      git diff -M --find-renames=50% --stat master..HEAD | grep -E "=>" | head -40
+      ```
+      Mỗi file đã archive phải hiện dưới dạng rename (`src/... => archive/...`). Xem mức độ
+      thay đổi kèm theo:
+      ```bash
+      git diff -M --find-renames=50% master..HEAD -- 'src/**' 'archive/**' | grep -E "^[-+]" | grep -vE "^(\+\+\+|---)" | grep -vE "^[-+]\s*(from|import)\b" | head -20
+      ```
+      Expected: rỗng, hoặc chỉ còn dòng `__all__`/docstring của `__init__.py`. Bất kỳ dòng
+      logic nào xuất hiện → có người sửa code trong lúc move, vi phạm Global Constraints.
 
 ## Sau plan này
 
