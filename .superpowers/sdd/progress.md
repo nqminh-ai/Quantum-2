@@ -24,3 +24,10 @@ Quyết định của người dùng: phương án (a) — xoá src/models/__ini
     tên venv. Sửa bằng relative_to(root).parts. Controller đã tự xác minh lại.
   - Sổ đếm test: Task 3 giờ ra 222 passed (5 test mới, không phải 4).
   - GHI NHẬN cho Task 7: `make` KHÔNG có trên máy này -> không verify bằng `make check` được.
+- Task 4: complete (commits 3fbba2a..7a4c3b8, review clean sau 1 vòng fix)
+  - Implementer bắt được thứ brief bỏ sót: monkeypatch.setattr("src.dashboard...")
+    là tham chiếu CHUỖI, grep import không thấy.
+  - Reviewer bắt 2 Important: (1) start.bat gãy - plan tôi bỏ sót, gộp vào Task 7;
+    (2) 8 file ROOT parents[N] sai độ sâu. Người dùng chốt: SỬA. Đã sửa + verify máy 8/8.
+  - Ràng buộc "không sửa logic" đã được làm rõ trong plan: logic nghiệp vụ != path plumbing.
+  - CÒN NỢ Task 7: Makefile VÀ start.bat đều trỏ path cũ.

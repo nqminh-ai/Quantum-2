@@ -25,7 +25,16 @@
   sẽ mất thiết lập đó và không `import src.*` được. Phải chuyển nó lên root.
   `archive/` cũng phải importable (có `__init__.py`).
 - **Mỗi task một commit riêng**, revert được độc lập.
-- **Không sửa logic** của bất cứ module nào trong plan này. Chỉ di chuyển và sửa đường import. Sửa logic thuộc plan sau.
+- **Không sửa logic** của bất cứ module nào trong plan này. Sửa logic thuộc plan sau.
+  **"Logic" ở đây nghĩa là logic nghiệp vụ** — thuật toán, ngưỡng, tham số thống kê.
+  Nó **không** bao gồm *dây dẫn đường dẫn* (path plumbing) mà chính việc move gây ra:
+  đường import, và `ROOT = Path(__file__).resolve().parents[N]`. Cả hai **bắt buộc phải
+  sửa** để giữ đúng **hành vi** gốc.
+  Lý do: mục đích của `archive/` là bằng chứng **tái lập được** cho paper kết quả âm tính.
+  Trước move, ROOT tính đúng; để nó sai sau move không phải "bảo tồn nguyên trạng" mà là
+  để lọt một hồi quy do chính việc move gây ra. Giữ nguyên con số `parents[N]` chính là
+  **thay đổi** hành vi.
+  Mọi lần sửa `parents[N]` phải kèm kiểm tra máy: `(ROOT / "pyproject.toml").exists()`.
 - Ngôn ngữ commit message: tiếng Việt, kèm `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
 
 ---
