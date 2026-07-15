@@ -31,3 +31,9 @@ Quyết định của người dùng: phương án (a) — xoá src/models/__ini
     (2) 8 file ROOT parents[N] sai độ sâu. Người dùng chốt: SỬA. Đã sửa + verify máy 8/8.
   - Ràng buộc "không sửa logic" đã được làm rõ trong plan: logic nghiệp vụ != path plumbing.
   - CÒN NỢ Task 7: Makefile VÀ start.bat đều trỏ path cũ.
+- Task 5: complete (commit c8bfd45, review clean ngay vòng đầu)
+  - Implementer mở rộng đúng đắn: 25 file ROOT (brief chỉ nêu 3) + path list trong
+    r3/r4_readiness_audit + run_ssi_r2_local.ps1. Reviewer xác nhận là path plumbing,
+    bằng chứng: test_r3_readiness assert engineering_ready=True -> không sửa thì test đỏ.
+  - futures_roll.py -> lane VN (đúng: VN30 futures roll, import vn_schema).
+  - CÒN NỢ: docs/vn/*.md + config/ssi_credentials.example.env còn path cũ (tài liệu, non-code).
