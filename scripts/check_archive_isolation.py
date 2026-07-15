@@ -2,6 +2,15 @@
 
 Archive là lane bị cách ly: test của nó vẫn chạy (chúng là bằng chứng cho
 negative-result paper), nhưng không code active nào được import từ nó.
+
+Giới hạn: đây là kiểm tra bằng regex một dòng, KHÔNG phải AST parser, nên
+"OK" không phải bảo đảm tuyệt đối. Các dạng import sau đây không được phát
+hiện:
+  - import nhiều module trên một dòng mà archive không phải tên đầu tiên,
+    ví dụ: `import os, archive.crisis.x`
+  - import động, ví dụ: `importlib.import_module("archive.x")` hay
+    `__import__("archive")`
+  - import tương đối dạng `from .archive import x`
 """
 
 from __future__ import annotations
@@ -12,23 +21,23 @@ from pathlib import Path
 
 IMPORT_PATTERN = re.compile(r"^\s*(?:from|import)\s+archive(?:[.\s]|$)")
 SKIP_DIRS = {".git", "__pycache__", ".venv", "venv", "node_modules"}
+TMP_DIR_PREFIX = ".test-tmp-"
 
 
 def find_archive_imports(root: Path) -> list[tuple[Path, int, str]]:
     """Trả về (file, lineno, dòng) cho mọi module ngoài archive/ import archive.*"""
     violations: list[tuple[Path, int, str]] = []
-    archive_root = (root / "archive").resolve()
-
-    # Only skip .test-tmp-plan if root is NOT inside it
-    skip_dirs = SKIP_DIRS.copy()
-    root_parts = root.resolve().parts
-    if ".test-tmp-plan" not in root_parts:
-        skip_dirs.add(".test-tmp-plan")
+    resolved_root = root.resolve()
+    archive_root = (resolved_root / "archive").resolve()
 
     for path in sorted(root.rglob("*.py")):
-        if any(part in skip_dirs for part in path.parts):
-            continue
         resolved = path.resolve()
+        rel_parts = resolved.relative_to(resolved_root).parts
+        if any(
+            part in SKIP_DIRS or part.startswith(TMP_DIR_PREFIX)
+            for part in rel_parts
+        ):
+            continue
         if resolved.is_relative_to(archive_root):
             continue
         try:
