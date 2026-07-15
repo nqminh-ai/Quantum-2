@@ -1,0 +1,63 @@
+{
+  "schema_version": "ssi_r2_remediation_v1",
+  "decision": "NO_GO",
+  "r3_allowed": false,
+  "credential_profiles": {
+    "legacy_v2": {
+      "configured": true,
+      "source": "local_secret_file",
+      "consumer_id": "<redacted>",
+      "consumer_secret": "<redacted>"
+    },
+    "current_v3": {
+      "configured": false,
+      "profile": "current_v3"
+    }
+  },
+  "authentication_evidence": {
+    "failure_class": "none",
+    "credential_validity": "verified"
+  },
+  "blocking_gaps": [
+    "required_core_datasets",
+    "historical_route_5y_1000_sessions",
+    "five_day_sample_parse",
+    "license_and_retention_confirmed"
+  ],
+  "source_constraints": {
+    "current_v3_intraday_years": 1,
+    "current_v3_alone_satisfies_core": false,
+    "legacy_v2_history": "verified_partial_samples",
+    "legacy_v2_passed_dates": [
+      "05/06/2019",
+      "11/05/2022",
+      "12/03/2020",
+      "19/05/2022"
+    ],
+    "hnx_archive": "candidate_requires_contract_and_sample",
+    "validated_archive_route": false
+  },
+  "actions": [
+    {
+      "code": "ACTIVATE_FIINQUANT_OR_LICENSED_ARCHIVE",
+      "action": "Use a higher-tier FiinQuant/licensed-archive route for 2018-current; the affordable FiinQuant tier is pilot-only.",
+      "owner": "data_procurement"
+    },
+    {
+      "code": "RUN_VN_BUDGET_PILOT",
+      "action": "Run scripts/vn_budget_pilot_checkpoint.py for an ENGINEERING_ONLY VN pilot while R2 remains closed.",
+      "owner": "project"
+    },
+    {
+      "code": "CONFIRM_DATA_RIGHTS",
+      "action": "Attach provider evidence for storage, retention, internal research and derived outputs.",
+      "owner": "data_provider_account"
+    },
+    {
+      "code": "CAPTURE_LIVE_SESSION",
+      "action": "Before R8 live shadow, run one scheduled X+MI session and archive the redacted audit.",
+      "owner": "project"
+    }
+  ],
+  "credentials": "<redacted>"
+}

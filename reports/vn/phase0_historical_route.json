@@ -1,0 +1,36 @@
+{
+  "schema_version": "vn_history_route_validation_v1",
+  "result": "fail",
+  "route_ready": false,
+  "provider": "<licensed-provider>",
+  "dataset_id": "<contract-or-offer-id>",
+  "coverage_years": 8.49,
+  "estimated_sessions": 0,
+  "checks": {
+    "coverage_years": true,
+    "minimum_sessions": false,
+    "granularity_1m": true,
+    "rights": false,
+    "futures_1m_declared_schema": true,
+    "futures_1m_sample_parse": false,
+    "index_1m_declared_schema": true,
+    "index_1m_sample_parse": false,
+    "contract_metadata_declared_schema": true,
+    "contract_metadata_sample_parse": false,
+    "vn30_membership_declared_schema": true,
+    "vn30_membership_sample_parse": false,
+    "five_futures_sample_days": false,
+    "sample_regime_mix": false
+  },
+  "failed_checks": [
+    "minimum_sessions",
+    "rights",
+    "futures_1m_sample_parse",
+    "index_1m_sample_parse",
+    "contract_metadata_sample_parse",
+    "vn30_membership_sample_parse",
+    "five_futures_sample_days",
+    "sample_regime_mix"
+  ],
+  "sample_values_persisted": false
+}

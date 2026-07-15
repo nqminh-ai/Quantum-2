@@ -1,0 +1,24 @@
+{
+  "schema_version": "vn_r3_readiness_v1",
+  "status": "ENGINEERING_READY_WAITING_R2",
+  "engineering_ready": true,
+  "r2_decision": "NO_GO",
+  "actual_import_allowed": false,
+  "claim_level": "ENGINEERING_EVIDENCE",
+  "checks": {
+    "r2_gate_enforced": true,
+    "foundation_sources_present": true,
+    "feature_registry_all_causal": true,
+    "feature_registry_has_availability": true,
+    "futures_session_minutes_versioned": true,
+    "cash_session_minutes_versioned": true,
+    "generated_vn_data_not_tracked_as_readiness": true
+  },
+  "required_tests": [
+    "test_raw_checksum_rebuild_is_deterministic",
+    "test_point_in_time_membership",
+    "test_roll_policy_no_lookahead",
+    "test_feature_availability_timestamp",
+    "test_vn_feature_prefix_invariance"
+  ]
+}

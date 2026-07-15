@@ -1,0 +1,60 @@
+symbol: BTCUSDT
+interval: 1m
+source: Binance Vision spot daily klines
+base_url: https://data.binance.vision/data/spot/daily/klines
+
+paths:
+  raw: data/track_b/raw
+  processed: data/track_b/processed/crisis_windows.parquet
+  manifest: data/track_b/metadata/import_manifest.json
+  features: data/track_b/features/regime_observations.parquet
+  feature_provenance: data/track_b/features/regime_observations.provenance.json
+  labels: data/track_b/features/regime_labels.parquet
+  fingerprints: data/track_b/crisis_fingerprints
+  model: results/track_b/regime_classifier.pkl
+  backtest: results/track_b/ews_backtest.json
+  demo_state: results/track_b/demo/crisis_monitor_state.parquet
+  checkpoint: reports/track_b/phase1_checkpoint.md
+  checkpoint_json: reports/track_b/phase1_checkpoint.json
+  phase3_checkpoint: reports/track_b/phase3_checkpoint.json
+  phase5_checkpoint: reports/track_b/phase5_checkpoint.json
+  phase7_checkpoint: reports/track_b/phase7_checkpoint.json
+  final_checkpoint: reports/track_b/final_checkpoint.json
+  final_checkpoint_markdown: reports/track_b/final_checkpoint.md
+
+# Independent windows keep the HMM from learning transitions across unrelated
+# historical events. All timestamps are UTC and the end date is inclusive.
+events:
+  - name: covid_dump_2020
+    kind: crisis
+    start_date: "2020-03-09"
+    end_date: "2020-03-20"
+  - name: china_ban_2021
+    kind: crisis
+    start_date: "2021-05-18"
+    end_date: "2021-05-20"
+  - name: luna_collapse_2022
+    kind: crisis
+    start_date: "2022-05-08"
+    end_date: "2022-05-13"
+  - name: ftx_collapse_2022
+    kind: crisis
+    start_date: "2022-11-07"
+    end_date: "2022-11-11"
+
+# Network-independent negative controls: for each event, the importer moves the
+# lowest-volatility day that does not contain the worst 30-minute drawdown into
+# a disjoint control sequence. These are real but derived controls, not a
+# prospective out-of-sample validation set.
+derived_controls:
+  enabled: true
+  days_per_event: 1
+
+phase1:
+  feature_schema_version: track_b_qrw_features_v2_causal
+  qrw_window_minutes: 30
+  coin_sensitivity: 1.5
+  fit_stride_minutes: 5
+  n_regimes: 3
+  n_iter: 100
+  random_state: 42

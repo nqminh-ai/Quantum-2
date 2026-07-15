@@ -1,0 +1,30 @@
+schema_version: vn_history_route_offer_v1
+core_profile: VENDOR_CONTINUOUS_1M
+provider: FiinQuant
+dataset_id: <fiinquant-subscription-or-offer-id>
+coverage_start: 2018-01-01
+coverage_end: 2026-06-30
+estimated_sessions: 0
+granularity: 1m
+
+rights:
+  evidence_reference: <contract-or-written-confirmation>
+  storage_allowed: false
+  internal_research_allowed: false
+  derived_output_allowed: false
+  retention_allowed: false
+
+continuous_methodology:
+  vendor_managed: true
+  causal_roll_confirmed: false
+  evidence_reference: <provider-confirmation-for-vn30f1m-roll>
+
+datasets:
+  futures_1m:
+    fields: [timestamp, contract, open, high, low, close, volume]
+    timestamp_semantics: <bar_start-or-bar_end-after-provider-audit>
+    samples: []
+  index_1m:
+    fields: [timestamp, symbol, open, high, low, close]
+    timestamp_semantics: <bar_start-or-bar_end-after-provider-audit>
+    samples: []

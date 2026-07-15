@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Testing
+.pytest_cache/
+.test-tmp-*/
+reports/.pytest-tmp*/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+
+# Local credentials
+/.secrets/
+/SSI Fast Connect API/
+
+# Data (large files - download via pipeline)
+data/raw/*
+data/processed/*
+data/features/*
+data/raw_*/
+data/processed_*/
+data/features_*/
+
+# VN pipeline data is generated/obtained under license; keep only its README.
+data/vn/*
+!data/vn/README.md
+!data/README.md
+
+# Track B fresh crisis-window data and fitted model
+data/track_b/*
+!data/track_b/README.md
+results/track_b/
+
+# Temp files
+*.tmp
+*.bak
+*~
