@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.models.regime_classifier import QRWRegimeClassifier
+from archive.crisis.models.regime_classifier import QRWRegimeClassifier
 
 
 def make_amplitude(n: int = 61, bias: float = 0.0) -> np.ndarray:

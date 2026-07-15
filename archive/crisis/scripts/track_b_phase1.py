@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.models.regime_classifier import QRWRegimeClassifier  # noqa: E402
+from archive.crisis.models.regime_classifier import QRWRegimeClassifier  # noqa: E402
 from src.data.artifact_provenance import (  # noqa: E402
     build_feature_provenance,
     feature_cache_is_valid,

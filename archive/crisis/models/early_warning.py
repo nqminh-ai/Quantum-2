@@ -8,8 +8,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from .crisis_fingerprinter import CrisisFingerprinter
-from .regime_classifier import QRWRegimeClassifier
+from archive.crisis.models.crisis_fingerprinter import CrisisFingerprinter
+from archive.crisis.models.regime_classifier import QRWRegimeClassifier
 
 
 REGIME_WEIGHTS = {"NORMAL": 0.5, "PRE_CRISIS": 1.0, "CRISIS": 1.5}

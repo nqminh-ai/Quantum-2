@@ -12,9 +12,9 @@ from scipy import stats
 from scipy.special import logsumexp
 from sklearn.preprocessing import StandardScaler
 
-from .coin_operators import obi_adaptive_coin
-from .gaussian_hmm import DiagonalGaussianHMM
-from .qrw_core import QuantumRandomWalk
+from src.models.coin_operators import obi_adaptive_coin
+from archive.crisis.models.gaussian_hmm import DiagonalGaussianHMM
+from src.models.qrw_core import QuantumRandomWalk
 
 try:  # hmmlearn currently has no Windows/Python 3.14 wheel.
     from hmmlearn.hmm import GaussianHMM as _GaussianHMM

@@ -21,10 +21,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.dashboard.design_system import COLORS, GLOBAL_CSS, PLOTLY_TEMPLATE, cps_css  # noqa: E402
-from src.models.crisis_fingerprinter import CrisisFingerprinter  # noqa: E402
-from src.models.crisis_simulator import QRWCrisisSimulator, SCENARIOS  # noqa: E402
-from src.models.early_warning import QRWEarlyWarningSystem  # noqa: E402
-from src.models.regime_classifier import QRWRegimeClassifier  # noqa: E402
+from archive.crisis.models.crisis_fingerprinter import CrisisFingerprinter  # noqa: E402
+from archive.crisis.models.crisis_simulator import QRWCrisisSimulator, SCENARIOS  # noqa: E402
+from archive.crisis.models.early_warning import QRWEarlyWarningSystem  # noqa: E402
+from archive.crisis.models.regime_classifier import QRWRegimeClassifier  # noqa: E402
 
 
 def build_regime_gauge(regime: str, intensity: float) -> go.Figure:

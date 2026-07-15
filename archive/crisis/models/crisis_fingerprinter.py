@@ -10,9 +10,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import wasserstein_distance
 
-from .coin_operators import obi_adaptive_coin
-from .qrw_core import QuantumRandomWalk
-from .regime_classifier import QRWRegimeClassifier
+from src.models.coin_operators import obi_adaptive_coin
+from src.models.qrw_core import QuantumRandomWalk
+from archive.crisis.models.regime_classifier import QRWRegimeClassifier
 
 
 class CrisisFingerprinter:

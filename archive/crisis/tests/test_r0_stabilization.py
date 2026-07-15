@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from scripts.r0_stabilize import classify_entry, inventory, parse_porcelain_z
+from archive.crisis.scripts.r0_stabilize import classify_entry, inventory, parse_porcelain_z
 
 
 def test_porcelain_parser_preserves_paths_with_spaces() -> None:

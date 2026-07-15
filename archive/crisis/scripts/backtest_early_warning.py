@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.models.crisis_fingerprinter import CrisisFingerprinter  # noqa: E402
-from src.models.early_warning import QRWEarlyWarningSystem  # noqa: E402
-from src.models.regime_classifier import QRWRegimeClassifier  # noqa: E402
+from archive.crisis.models.crisis_fingerprinter import CrisisFingerprinter  # noqa: E402
+from archive.crisis.models.early_warning import QRWEarlyWarningSystem  # noqa: E402
+from archive.crisis.models.regime_classifier import QRWRegimeClassifier  # noqa: E402
 from src.governance.claim_policy import (  # noqa: E402
     claim_fields,
     is_engineering_pass,

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.models.early_warning import QRWEarlyWarningSystem
+from archive.crisis.models.early_warning import QRWEarlyWarningSystem
 
 
 class StubClassifier:

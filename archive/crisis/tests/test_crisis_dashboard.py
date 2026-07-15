@@ -9,7 +9,7 @@ import pytest
 import yaml
 from streamlit.testing.v1 import AppTest
 
-from src.dashboard.crisis_monitor import (
+from archive.crisis.dashboard.crisis_monitor import (
     build_distribution_figure,
     build_fan_figure,
     build_obi_figure,
@@ -22,14 +22,17 @@ from src.dashboard.crisis_monitor import (
 )
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def _pipeline_artifacts_present() -> bool:
     """Artifact của pipeline bị gitignore; checkout sạch sẽ không có chúng."""
     config_path = ROOT / "config/track_b_data.yaml"
     if not config_path.exists():
-        return False
+        raise RuntimeError(
+            f"ROOT tính sai: không thấy config đã track git tại {config_path}. "
+            f"Kiểm tra số cấp trong Path(__file__).resolve().parents[N]."
+        )
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     return (ROOT / config["paths"]["model"]).exists()
 
@@ -105,7 +108,7 @@ def test_prepare_demo_state_respects_smoke_history_window(monkeypatch) -> None:
         "entropy": 1.0,
         "obi": 0.0,
     })
-    monkeypatch.setattr("src.dashboard.crisis_monitor.QRWEarlyWarningSystem", System)
+    monkeypatch.setattr("archive.crisis.dashboard.crisis_monitor.QRWEarlyWarningSystem", System)
 
     prepare_demo_state(frame, Classifier(), Fingerprinter(), "demo", 19, history_window=3)
 
@@ -116,6 +119,6 @@ def test_prepare_demo_state_respects_smoke_history_window(monkeypatch) -> None:
 
 def test_dashboard_smoke(monkeypatch) -> None:
     monkeypatch.setenv("QRW_DASHBOARD_SMOKE", "1")
-    app = AppTest.from_file(str(ROOT / "src/dashboard/crisis_monitor.py"), default_timeout=30)
+    app = AppTest.from_file(str(ROOT / "archive/crisis/dashboard/crisis_monitor.py"), default_timeout=30)
     app.run()
     assert not app.exception

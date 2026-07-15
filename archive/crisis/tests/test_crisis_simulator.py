@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from src.models.crisis_simulator import QRWCrisisSimulator, SCENARIOS
+from archive.crisis.models.crisis_simulator import QRWCrisisSimulator, SCENARIOS
 
 
 def simulator() -> QRWCrisisSimulator:

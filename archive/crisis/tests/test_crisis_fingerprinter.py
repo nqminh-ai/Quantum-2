@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.models.crisis_fingerprinter import CrisisFingerprinter
+from archive.crisis.models.crisis_fingerprinter import CrisisFingerprinter
 
 
 def market_frame(n: int = 100) -> pd.DataFrame:
