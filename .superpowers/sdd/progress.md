@@ -43,3 +43,10 @@ Quyết định của người dùng: phương án (a) — xoá src/models/__ini
   - qrw_heavy_tail hết mồ côi: import tương đối + được export.
   - NGUYÊN TẮC reviewer rút ra (dùng cho các quyết định sau): ranh giới không phải
     "có phải chuỗi path không" mà là "có test đang pass phụ thuộc giá trị đúng của nó không".
+- Task 7: complete (commit e79dbc2 - Makefile + start.bat + docs/plans), controller tự làm
+  inline vì subagent bị cắt do chạm giới hạn phiên (không kịp sửa gì, cây làm việc sạch).
+  - Xoá 5 target Makefile gãy; all: track_b_finalize -> all: check.
+  - LỆCH PLAN CÓ CHỦ ĐÍCH: plan bảo `data:` -> track_b_import_data.py nhưng va chạm với
+    `data:` (phase2_pipeline) đang có và `rebuild_data: data`. Giữ nguyên cả hai.
+  - start.bat -> src/dashboard/app.py (dashboard QRW active), không phải lane archive.
+  - `make` không có trên máy -> xác minh bằng lệnh tương đương.
