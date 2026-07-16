@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.models.qrw_heavy_tail import HeavyTailAdaptiveQRW
+from src.qrw.qrw_heavy_tail import HeavyTailAdaptiveQRW
 from scripts.phase3_pipeline import resolve_feature_path
 
 def parse_args() -> argparse.Namespace:

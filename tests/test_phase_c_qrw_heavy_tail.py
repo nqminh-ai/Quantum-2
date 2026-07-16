@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.models.qrw_heavy_tail import HeavyTailAdaptiveQRW
+from src.qrw.qrw_heavy_tail import HeavyTailAdaptiveQRW
 
 @pytest.fixture
 def mock_tick_data() -> pd.DataFrame:

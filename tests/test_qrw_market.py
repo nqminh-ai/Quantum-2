@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.models.coin_operators import (
+from src.qrw.coin_operators import (
     biased_coin,
     dephasing_channel,
     grover_coin,
@@ -16,7 +16,7 @@ from src.models.coin_operators import (
     obi_adaptive_coin,
     obi_expected_step,
 )
-from src.models.qrw_market_sim import MarketQRW
+from src.qrw.qrw_market_sim import MarketQRW
 
 
 def _synthetic_market_data(count: int = 60) -> pd.DataFrame:

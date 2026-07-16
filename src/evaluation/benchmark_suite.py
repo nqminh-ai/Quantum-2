@@ -10,11 +10,11 @@ import numpy as np
 import pandas as pd
 from scipy.stats import kurtosis
 
-from src.models.adaptive_market_qrw import AdaptiveDecoherenceQRW
-from src.models.classical_rw import ClassicalRandomWalk
-from src.models.garch_model import GARCHBaseline
-from src.models.gbm_model import GBMBaseline
-from src.models.qrw_core import QuantumRandomWalk
+from src.qrw.adaptive_market_qrw import AdaptiveDecoherenceQRW
+from src.baselines.classical_rw import ClassicalRandomWalk
+from src.baselines.garch_model import GARCHBaseline
+from src.baselines.gbm_model import GBMBaseline
+from src.qrw.qrw_core import QuantumRandomWalk
 
 
 class BenchmarkSuite:

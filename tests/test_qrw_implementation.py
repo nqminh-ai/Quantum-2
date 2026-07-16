@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from src.models.qrw_core import DensityMatrixQRW, QuantumRandomWalk
+from src.qrw.qrw_core import DensityMatrixQRW, QuantumRandomWalk
 
 
 def test_probability_normalization() -> None:

@@ -1,25 +1,21 @@
-.PHONY: all track_b_data track_b_phase1 track_b_fingerprints track_b_simulator track_b_backtest track_b_finalize data simulate test report clean rebuild_data
+.PHONY: all check test track_b_data data simulate report clean rebuild_data archive_pipeline
 
-# Track B is the active pipeline.
-all: track_b_finalize
+# Lane active là dự báo phân bố (xem docs/superpowers/specs/2026-07-15-distributional-forecasting-design.md).
+# Mặc định là xác minh, không phải chạy pipeline nghiên cứu.
+all: check
 
+# Xác minh repo: archive vẫn bị cô lập + toàn bộ test xanh.
+check:
+	python scripts/check_archive_isolation.py
+	python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-full
+
+# Run all automated tests
+test:
+	python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-full
+
+# Tải BTC/USDT 1m từ Binance Vision — nguồn dữ liệu cho lane dự báo phân bố.
 track_b_data:
 	python scripts/track_b_import_data.py
-
-track_b_phase1: track_b_data
-	python scripts/track_b_phase1.py
-
-track_b_fingerprints: track_b_phase1
-	python scripts/build_crisis_library.py
-
-track_b_simulator: track_b_fingerprints
-	python scripts/calibrate_crisis_library.py
-
-track_b_backtest: track_b_simulator
-	python scripts/backtest_early_warning.py
-
-track_b_finalize: track_b_backtest
-	python scripts/track_b_finalize.py
 
 # Phase 2: Data processing and feature engineering
 data:
@@ -31,10 +27,6 @@ data:
 simulate:
 	python scripts/phase4_pipeline.py
 	python scripts/phase5_pipeline.py
-
-# Run all automated tests
-test:
-	python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-full
 
 # Phase 6: Visualization and reporting
 report:
@@ -48,3 +40,10 @@ clean:
 
 # Special target to rebuild invalidated historical data (June 1-7)
 rebuild_data: data
+
+# Pipeline crisis/EWS cũ đã archive vào archive/crisis/scripts/.
+archive_pipeline:
+	@echo "Pipeline crisis/EWS da archive vao archive/crisis/scripts/."
+	@echo "Chay truc tiep tu do neu can tai lap bang chung."
+	@echo "Xem docs/superpowers/specs/2026-07-15-distributional-forecasting-design.md muc 1"
+	@echo "de biet vi sao khung nay bi bo: ro ri in-sample 75%, metric bao hoa, N=4."

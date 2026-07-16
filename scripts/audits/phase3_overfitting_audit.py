@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.phase3_pipeline import resolve_feature_path
-from src.models.qrw_market_sim import MarketQRW
+from src.qrw.qrw_market_sim import MarketQRW
 
 
 def fit_model(frame: pd.DataFrame, *, tick_size: float | None = None) -> tuple[MarketQRW, dict[str, Any]]:

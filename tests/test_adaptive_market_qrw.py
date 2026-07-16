@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.models.adaptive_market_qrw import AdaptiveDecoherenceQRW
+from src.qrw.adaptive_market_qrw import AdaptiveDecoherenceQRW
 
 
 def _market_data(count: int = 160) -> pd.DataFrame:

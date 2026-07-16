@@ -21,7 +21,7 @@ Rebuild from zero with:
 
 ```text
 python scripts/track_b_import_data.py
-python scripts/track_b_phase1.py
+python archive/crisis/scripts/track_b_phase1.py
 ```
 
 Generated raw archives, Parquet files, and fitted models are intentionally ignored

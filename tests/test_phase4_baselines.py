@@ -7,9 +7,9 @@ import json
 import numpy as np
 import pytest
 
-from src.models.classical_rw import ClassicalRandomWalk
-from src.models.garch_model import GARCHBaseline
-from src.models.gbm_model import GBMBaseline
+from src.baselines.classical_rw import ClassicalRandomWalk
+from src.baselines.garch_model import GARCHBaseline
+from src.baselines.gbm_model import GBMBaseline
 
 
 def test_simple_random_walk_has_local_steps_and_diffusive_variance() -> None:
