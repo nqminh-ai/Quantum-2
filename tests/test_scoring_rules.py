@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from src.scoring.rules import crps_gaussian
+from src.scoring.rules import crps_gaussian, crps_sample
 
 
 def test_crps_gaussian_khop_dang_dong() -> None:
@@ -27,3 +27,33 @@ def test_crps_gaussian_sigma_khong_hop_le() -> None:
         crps_gaussian(0.0, 0.0, 1.0)
     with pytest.raises(ValueError):
         crps_gaussian(0.0, -1.0, 1.0)
+
+
+def test_crps_sample_hoi_tu_ve_dang_dong() -> None:
+    rng = np.random.default_rng(0)
+    x = rng.standard_normal(500_000)
+    for y in (0.0, 1.0, 2.0):
+        assert crps_sample(x, y) == pytest.approx(crps_gaussian(0.0, 1.0, y), abs=3e-3)
+
+
+def test_crps_sample_khop_naive_tren_n_nho() -> None:
+    rng = np.random.default_rng(1)
+    x = rng.standard_normal(500)
+    y = 0.3
+    naive = np.abs(x - y).mean() - np.abs(x[:, None] - x[None, :]).sum() / (
+        2 * len(x) * (len(x) - 1)
+    )
+    assert crps_sample(x, y) == pytest.approx(naive, abs=1e-9)
+
+
+def test_crps_sample_khong_dung_ma_tran_day_du() -> None:
+    # 300k mẫu: nếu dựng ma trận đầy đủ sẽ cần ~670 GiB và nổ bộ nhớ.
+    # Test này chạy được nghĩa là implementation dùng O(n log n).
+    rng = np.random.default_rng(2)
+    x = rng.standard_normal(300_000)
+    assert np.isfinite(crps_sample(x, 0.0))
+
+
+def test_crps_sample_can_it_nhat_hai_mau() -> None:
+    with pytest.raises(ValueError):
+        crps_sample(np.array([1.0]), 0.0)
