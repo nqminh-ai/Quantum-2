@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from src.scoring.rules import crps_gaussian, crps_sample
+from src.scoring.rules import crps_gaussian, crps_sample, log_score, pinball_loss
 
 
 def test_crps_gaussian_khop_dang_dong() -> None:
@@ -57,3 +57,27 @@ def test_crps_sample_khong_dung_ma_tran_day_du() -> None:
 def test_crps_sample_can_it_nhat_hai_mau() -> None:
     with pytest.raises(ValueError):
         crps_sample(np.array([1.0]), 0.0)
+
+
+def test_pinball_median_bang_nua_mae() -> None:
+    assert pinball_loss(0.0, 0.5, 4.0) == pytest.approx(2.0)
+    assert pinball_loss(0.0, 0.5, -4.0) == pytest.approx(2.0)
+    assert pinball_loss(3.0, 0.5, 3.0) == pytest.approx(0.0)
+
+
+def test_pinball_bat_doi_xung_theo_level() -> None:
+    # y trên quantile: phạt theo tau; y dưới: phạt theo (1-tau)
+    assert pinball_loss(0.0, 0.9, 10.0) == pytest.approx(9.0)   # (10-0)*0.9
+    assert pinball_loss(0.0, 0.9, -10.0) == pytest.approx(1.0)  # (0-(-10))*0.1
+
+
+def test_pinball_level_khong_hop_le() -> None:
+    with pytest.raises(ValueError):
+        pinball_loss(0.0, 0.0, 1.0)
+    with pytest.raises(ValueError):
+        pinball_loss(0.0, 1.0, 1.0)
+
+
+def test_log_score_la_am_log_density() -> None:
+    assert log_score(np.log(0.5)) == pytest.approx(-np.log(0.5))
+    assert log_score(0.0) == pytest.approx(0.0)

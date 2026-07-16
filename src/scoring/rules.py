@@ -30,3 +30,16 @@ def crps_sample(samples: np.ndarray, y: float) -> float:
     pairwise = 2.0 * float(np.sum(ordered * (2.0 * index - n + 1.0)))
     term2 = pairwise / (2.0 * n * (n - 1))
     return term1 - term2
+
+
+def pinball_loss(quantile: float, level: float, y: float) -> float:
+    """Pinball/quantile loss của dự báo quantile `quantile` tại mức `level`."""
+    if not 0.0 < level < 1.0:
+        raise ValueError("level phải trong khoảng (0, 1)")
+    error = float(y) - float(quantile)
+    return float(error * level if error >= 0.0 else -error * (1.0 - level))
+
+
+def log_score(log_density: float) -> float:
+    """Negative log-likelihood. Chỉ dùng cho model có density giải tích."""
+    return float(-log_density)
