@@ -101,6 +101,22 @@ def fetch_month(symbol: str, month: str) -> dict[str, Any] | None:
     }
 
 
+def _normalize_ms(series: pd.Series) -> pd.Series:
+    """Chuẩn hoá timestamp về mili giây, độc lập theo TỪNG giá trị.
+
+    Binance đổi đơn vị klines từ mili giây sang micro giây ở data gần đây
+    (~2025). Trong khoảng 2017-2026, mili giây ~1.7e12 (< 1e13); micro giây
+    ~1.7e15 (>= 1e13). Chỉ chia những giá trị còn quá lớn — không đụng giá
+    trị đã ở dải ms, kể cả khi series trộn nhiều đơn vị. Xử lý cả nano giây.
+    """
+    values = series.astype("int64")
+    mask = values.abs() >= 10**13
+    while mask.any():
+        values = values.where(~mask, values // 1000)
+        mask = values.abs() >= 10**13
+    return values
+
+
 def _zip_to_frame(zip_bytes: bytes) -> pd.DataFrame:
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
         name = archive.namelist()[0]
@@ -115,7 +131,10 @@ def _zip_to_frame(zip_bytes: bytes) -> pd.DataFrame:
             names=KLINE_COLUMNS,
             skiprows=skip,
         )
-    return frame.drop(columns=["unused"])
+    frame = frame.drop(columns=["unused"])
+    frame["open_time"] = _normalize_ms(frame["open_time"])
+    frame["close_time"] = _normalize_ms(frame["close_time"])
+    return frame
 
 
 def fetch_symbol(
