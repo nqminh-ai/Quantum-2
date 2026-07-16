@@ -50,3 +50,6 @@ Quyết định của người dùng: phương án (a) — xoá src/models/__ini
     `data:` (phase2_pipeline) đang có và `rebuild_data: data`. Giữ nguyên cả hai.
   - start.bat -> src/dashboard/app.py (dashboard QRW active), không phải lane archive.
   - `make` không có trên máy -> xác minh bằng lệnh tương đương.
+- Task 7: review clean (spec OK / quality Approved), khong finding.
+
+## Toan bo 7 task hoan thanh. Chuan bi review toan nhanh.
