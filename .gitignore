@@ -26,6 +26,12 @@ data/raw_*/
 data/processed_*/
 data/features_*/
 
+# Forecast lane: bulk klines gitignored; manifest + sample slice được commit
+# để repo tự chứng minh tính tái lập (checksum công bố nằm trong manifest).
+data/forecast/klines/
+!data/forecast/manifest.json
+!data/forecast/sample/
+
 # VN pipeline data is generated/obtained under license; keep only its README.
 data/vn/*
 !data/vn/README.md
