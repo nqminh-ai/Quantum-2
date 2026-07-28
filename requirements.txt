@@ -1,18 +1,20 @@
-h5py>=3.16
-hmmlearn>=0.3.3; python_version < "3.14"
-loguru>=0.7
-matplotlib>=3.10
-numpy>=2.0
-pandas>=3.0
-plotly>=6.0
-pyarrow>=24.0
-pytest>=9.0
-PyYAML>=6.0
-requests>=2.34
-scikit-learn>=1.6
-scipy>=1.14
-ssi-fc-data>=2.2.2,<3
-ssi-sdk>=3.0.3,<4
-streamlit>=1.45
-sympy>=1.13
-websocket-client>=1.9
+# Quantum crisis-scenario simulation.
+# Upper bounds are intentional: W4 of IMPLEMENTATION_PLAN.md pins the runtime
+# so regime results stop depending on which optional packages are installed.
+matplotlib>=3.10,<4        # notebooks/01_theory_verification.ipynb
+numpy>=2.0,<3
+pandas>=3.0,<4
+plotly>=6.0,<7             # src/dashboard/crisis_monitor.py
+pyarrow>=24.0,<25          # pandas parquet engine
+pytest>=9.0,<10
+PyYAML>=6.0,<7
+requests>=2.34,<3          # scripts/track_b_import_data.py
+scikit-learn>=1.6,<2       # KMeans init in src/models/gaussian_hmm.py
+scipy>=1.14,<2
+streamlit>=1.45,<2
+sympy>=1.13,<2             # notebooks/01_theory_verification.ipynb
+
+# hmmlearn is deliberately absent. src/models/regime_classifier.py falls back to
+# the in-repo DiagonalGaussianHMM when it is missing, which means installing it
+# would silently change every regime label (AUDIT_REPORT.md H9). W4 removes the
+# fallback branch entirely; until then, do not add it.

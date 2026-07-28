@@ -1,4 +1,4 @@
-"""Research-governance helpers shared by active pipelines."""
+"""Research-governance helpers shared by the crisis-scenario pipeline."""
 
 from .claim_policy import (
     ClaimLevel,
@@ -6,12 +6,10 @@ from .claim_policy import (
     claim_fields,
     is_engineering_pass,
 )
-from .vn_competition_integrity import build_vn_competition_integrity_report
 
 __all__ = [
     "ClaimLevel",
     "EngineeringStatus",
-    "build_vn_competition_integrity_report",
     "claim_fields",
     "is_engineering_pass",
 ]

@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.models.vn_event_split import (
+from src.models.event_split import (
     FrozenManifestError,
     assert_isolated_lookback_windows,
     build_split_manifest,
