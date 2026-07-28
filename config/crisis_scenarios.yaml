@@ -1,0 +1,34 @@
+schema_version: crisis_scenarios_v1
+
+# Coin presets for the scenario simulator.
+#
+# theta and phi parameterize the unitary crisis coin
+#     C(theta, phi) = [[cos t, e^{i p} sin t], [e^{-i p} sin t, -cos t]]
+# theta = pi/4, phi = 0 is exactly Hadamard, i.e. the unbiased walk.
+#
+# These presets are ILLUSTRATIVE COIN SETTINGS, not calibrated crisis
+# parameters. They interpolate between Hadamard and the range of theta actually
+# recovered from historical events by calibrate_from_fingerprint, which fits
+# roughly theta in [1.05, 1.21] and phi in [0.01, 0.05] on the four events in
+# config/track_b_data.yaml.
+#
+# The scenario MAGNITUDE never comes from here. It comes from a ReturnScale
+# fitted to realized returns (see src/models/crisis_simulator.py). A preset only
+# selects the distribution shape.
+scenarios:
+  normal:
+    theta: 0.7853981633974483      # pi/4, Hadamard
+    phi: 0.0
+    label: "Normal market"
+  mild_stress:
+    theta: 0.6283185307179586      # pi/5
+    phi: 0.12
+    label: "Mild stress"
+  moderate_crash:
+    theta: 0.5235987755982988      # pi/6
+    phi: 0.30
+    label: "Moderate selloff"
+  severe_crisis:
+    theta: 0.39269908169872414     # pi/8
+    phi: 0.50
+    label: "Severe crisis"

@@ -293,12 +293,22 @@ class CrisisFingerprinter:
         metadata["precursor_rows"] = int(len(precursor_frame))
         metadata["crisis_window_rows"] = int(len(frame))
 
+        # Carried so the scenario return scale can be fitted from the fingerprint
+        # alone. Without this the simulator has no way to know what a move of one
+        # lattice site is worth, and the magnitude has to be hard-coded.
+        realized_returns = frame["log_return"].to_numpy(dtype=np.float64)
+
         fingerprint: dict[str, Any] = {
             "schema_version": self.SCHEMA_VERSION,
             "name": str(name),
             "metadata": metadata,
             "crisis_signature": crisis_signature,
             "precursor_signature": precursor_signature,
+            "realized": {
+                "log_return": realized_returns.tolist(),
+                "bar_minutes": 1,
+                "window": "crisis",
+            },
             "onset_signature": {
                 "t_minus_30min": self._feature_dict(closest_feature(30)),
                 "t_minus_15min": self._feature_dict(closest_feature(15)),
@@ -317,17 +327,8 @@ class CrisisFingerprinter:
     @classmethod
     def validate_fingerprint(cls, fingerprint: dict[str, Any]) -> None:
         """Validate both signatures and enforce the precursor causality bound."""
-        required = {
-            "name",
-            "metadata",
-            "crisis_signature",
-            "precursor_signature",
-            "onset_signature",
-            "calibrated_coin",
-        }
-        missing = sorted(required.difference(fingerprint))
-        if missing:
-            raise ValueError(f"fingerprint is missing keys: {missing}")
+        # Version first: a schema-1 fingerprint must be rejected for carrying the
+        # early-warning leak, not for happening to lack a schema-2 key.
         version = fingerprint.get("schema_version")
         if version != cls.SCHEMA_VERSION:
             raise ValueError(
@@ -335,6 +336,18 @@ class CrisisFingerprinter:
                 f"expected {cls.SCHEMA_VERSION}. Rebuild with "
                 "scripts/build_crisis_library.py"
             )
+        required = {
+            "name",
+            "metadata",
+            "crisis_signature",
+            "precursor_signature",
+            "realized",
+            "onset_signature",
+            "calibrated_coin",
+        }
+        missing = sorted(required.difference(fingerprint))
+        if missing:
+            raise ValueError(f"fingerprint is missing keys: {missing}")
 
         for kind in cls.SIGNATURE_KINDS:
             signature = fingerprint[f"{kind}_signature"]
@@ -361,6 +374,16 @@ class CrisisFingerprinter:
                 raise ValueError(
                     f"{kind} feature_mean must contain five finite values"
                 )
+
+        realized = np.asarray(
+            fingerprint["realized"].get("log_return", []), dtype=np.float64
+        )
+        if realized.ndim != 1 or len(realized) < 30:
+            raise ValueError(
+                "realized.log_return must hold at least 30 one-minute returns"
+            )
+        if not np.isfinite(realized).all():
+            raise ValueError("realized.log_return must be finite")
 
         onset = fingerprint["metadata"].get("crisis_timestamp")
         if onset is None:

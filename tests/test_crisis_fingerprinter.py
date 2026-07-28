@@ -133,6 +133,7 @@ def test_validate_rejects_legacy_schema_version() -> None:
         "metadata": {"crisis_timestamp": "2022-01-01T00:00:00+00:00"},
         "crisis_signature": {},
         "precursor_signature": {},
+        "realized": {},
         "onset_signature": {},
         "calibrated_coin": {},
     }

@@ -5,9 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date
 from pathlib import Path
 
+import numpy as np
 import yaml
 
 
@@ -28,12 +28,23 @@ def project_path(value: str | Path) -> Path:
     return path if path.is_absolute() else ROOT / path
 
 
+def relative_gap(simulated: float, realized: float) -> float:
+    """Return |simulated - realized| / |realized|, guarding a zero denominator."""
+    return abs(simulated - realized) / max(abs(realized), 1e-12)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="config/track_b_data.yaml")
     args = parser.parse_args()
     config_path = project_path(args.config)
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    settings = config.get("scenario_calibration", {})
+    coin_target = float(settings.get("coin_error_target", 0.1))
+    risk_tolerance = float(settings.get("risk_metric_tolerance", 0.20))
+    n_steps = int(settings.get("n_steps", 30))
+    n_paths = int(settings.get("n_paths", 500))
+
     directory = project_path(config["paths"]["fingerprints"])
     builder = CrisisFingerprinter()
     fingerprints = builder.load_all_fingerprints(directory)
@@ -41,7 +52,7 @@ def main() -> None:
         raise FileNotFoundError(
             f"no fingerprints in {directory}; run build_crisis_library.py first"
         )
-    simulator = QRWCrisisSimulator(n_steps=30, n_paths=500)
+    simulator = QRWCrisisSimulator(n_steps=n_steps, n_paths=n_paths)
     results = {}
     for name, fingerprint in fingerprints.items():
         theta, phi, error = simulator.calibrate_from_fingerprint(fingerprint)
@@ -49,21 +60,70 @@ def main() -> None:
             "theta": theta,
             "phi": phi,
             "calibration_error": error,
-            "calibration_date": date.today().isoformat(),
         }
-        builder.save_fingerprint(name, fingerprint, directory)
-        results[name] = {"theta": theta, "phi": phi, "error": error}
-        print(f"{name:22s} theta={theta:.5f} phi={phi:.5f} error={error:.6f}")
+        scale = simulator.calibrate_return_scale(
+            fingerprint, theta=theta, phi=phi, horizon=n_steps
+        )
+        fingerprint["calibrated_return_scale"] = scale.to_dict()
 
-    calibration_passed = bool(results) and all(
-        item["error"] < 0.1 for item in results.values()
+        # In-sample reproduction check: does the fitted scenario reproduce the
+        # risk metrics of the event it was fitted on? Necessary, not sufficient;
+        # the out-of-sample version is W6.
+        scenario = simulator.run_scenario(
+            name, 1.0, fingerprints, return_scale=scale
+        )
+        realized = simulator.horizon_returns(
+            fingerprint["realized"]["log_return"], n_steps
+        )
+        realized_var_95 = float(np.percentile(realized, 5.0))
+        realized_tail = realized[realized <= realized_var_95]
+        realized_es_95 = (
+            float(realized_tail.mean()) if len(realized_tail) else realized_var_95
+        )
+        var_gap = relative_gap(scenario["var_95"], realized_var_95)
+        es_gap = relative_gap(scenario["es_95"], realized_es_95)
+
+        builder.save_fingerprint(name, fingerprint, directory)
+        results[name] = {
+            "theta": theta,
+            "phi": phi,
+            "error": error,
+            "return_scale": scale.to_dict(),
+            "simulated_var_95": scenario["var_95"],
+            "realized_var_95": realized_var_95,
+            "var_95_relative_gap": var_gap,
+            "simulated_es_95": scenario["es_95"],
+            "realized_es_95": realized_es_95,
+            "es_95_relative_gap": es_gap,
+            "risk_metrics_within_tolerance": bool(
+                var_gap <= risk_tolerance and es_gap <= risk_tolerance
+            ),
+        }
+        print(
+            f"{name:22s} theta={theta:.5f} phi={phi:.5f} error={error:.6f} "
+            f"| VaR95 sim={scenario['var_95']:+.4f} real={realized_var_95:+.4f} "
+            f"gap={var_gap:6.1%} | ES95 gap={es_gap:6.1%}"
+        )
+
+    coin_passed = bool(results) and all(
+        item["error"] < coin_target for item in results.values()
+    )
+    risk_passed = bool(results) and all(
+        item["risk_metrics_within_tolerance"] for item in results.values()
     )
     checkpoint = {
+        # The engineering gate covers coin calibration only. Risk-metric
+        # reproduction is reported whether it passes or fails; a failure is a
+        # finding about the model, not a broken pipeline.
         **claim_fields(
-            calibration_passed,
-            validation_scope="in_sample_scenario_coin_calibration",
+            coin_passed,
+            validation_scope="in_sample_scenario_coin_and_return_scale_calibration",
         ),
-        "target_error": 0.1,
+        "target_error": coin_target,
+        "risk_metric_tolerance": risk_tolerance,
+        "coin_calibration_passed": coin_passed,
+        "risk_metrics_within_tolerance": risk_passed,
+        "horizon_minutes": n_steps,
         "results": results,
     }
     checkpoint_path = project_path(config["paths"]["phase5_checkpoint"])

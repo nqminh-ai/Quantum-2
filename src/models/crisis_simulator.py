@@ -2,37 +2,68 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+import yaml
 from scipy.optimize import minimize
 from scipy.stats import wasserstein_distance
 
 from .qrw_core import QuantumRandomWalk
 
 
-SCENARIOS: dict[str, dict[str, float | str]] = {
-    "normal": {
-        "theta": np.pi / 4.0,
-        "phi": 0.0,
-        "label": "Thị trường bình thường",
-    },
-    "mild_stress": {
-        "theta": np.pi / 5.0,
-        "phi": 0.12,
-        "label": "Căng thẳng nhẹ",
-    },
-    "moderate_crash": {
-        "theta": np.pi / 6.0,
-        "phi": 0.30,
-        "label": "Sụt giảm vừa",
-    },
-    "severe_crisis": {
-        "theta": np.pi / 8.0,
-        "phi": 0.50,
-        "label": "Khủng hoảng nghiêm trọng",
-    },
-}
+SCENARIO_CONFIG_PATH = (
+    Path(__file__).resolve().parents[2] / "config" / "crisis_scenarios.yaml"
+)
+QUANTILE_GRID = np.linspace(0.01, 0.99, 99)
+
+
+def load_scenarios(path: str | Path = SCENARIO_CONFIG_PATH) -> dict[str, dict[str, Any]]:
+    """Load the scenario coin presets from versioned configuration."""
+    config = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(config, dict) or "scenarios" not in config:
+        raise ValueError(f"{path} must define a 'scenarios' mapping")
+    scenarios = config["scenarios"]
+    for name, entry in scenarios.items():
+        missing = {"theta", "phi", "label"}.difference(entry)
+        if missing:
+            raise ValueError(f"scenario {name} is missing {sorted(missing)}")
+    return scenarios
+
+
+SCENARIOS: dict[str, dict[str, Any]] = load_scenarios()
+
+
+@dataclass(frozen=True)
+class ReturnScale:
+    """Affine map from lattice position to cumulative log return.
+
+    ``terminal_return = slope * (position / radius) + intercept``
+
+    The QRW fixes the *shape* of the terminal distribution; this map fixes its
+    *magnitude*. Both coefficients are fitted to an event's realized returns, so
+    every VaR and expected-shortfall figure is traceable to observed data rather
+    than to a chosen constant.
+    """
+
+    slope: float
+    intercept: float
+    fit_error: float
+    horizon_minutes: int
+    n_observations: int
+    method: str = "quantile_regression_v1"
+
+    def apply(self, normalized_position: np.ndarray) -> np.ndarray:
+        return self.slope * np.asarray(normalized_position) + self.intercept
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, Any]) -> "ReturnScale":
+        return cls(**{key: payload[key] for key in cls.__dataclass_fields__ if key in payload})
 
 
 class QRWCrisisSimulator:
@@ -153,15 +184,129 @@ class QRWCrisisSimulator:
             raise RuntimeError("QRW coin calibration did not produce a finite result")
         return float(best.x[0]), float(best.x[1]), float(best.fun)
 
+    @staticmethod
+    def horizon_returns(log_return: np.ndarray, horizon: int) -> np.ndarray:
+        """Return overlapping cumulative log returns over ``horizon`` bars."""
+        values = np.asarray(log_return, dtype=np.float64)
+        values = values[np.isfinite(values)]
+        if horizon < 1:
+            raise ValueError("horizon must be positive")
+        if len(values) <= horizon:
+            raise ValueError(
+                f"need more than {horizon} returns, got {len(values)}"
+            )
+        cumulative = np.concatenate([[0.0], np.cumsum(values)])
+        return cumulative[horizon:] - cumulative[:-horizon]
+
+    def terminal_position_law(
+        self,
+        theta: float,
+        phi: float,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Return normalized lattice positions and their terminal probabilities."""
+        probability = self._run_qrw_deterministic(self.crisis_coin(theta, phi))
+        radius = self.n_positions // 2
+        positions = (np.arange(self.n_positions) - radius) / max(radius, 1)
+        return positions, probability
+
+    def calibrate_return_scale(
+        self,
+        fingerprint: dict[str, Any],
+        *,
+        theta: float | None = None,
+        phi: float | None = None,
+        horizon: int | None = None,
+    ) -> ReturnScale:
+        """Fit the position-to-return map against an event's realized returns.
+
+        The QRW gives a distribution over lattice positions; the event gives a
+        distribution over realized ``horizon``-bar cumulative log returns. Both
+        are summarized on a common quantile grid and related by ordinary least
+        squares, which is exact for an affine map and does not assume normality.
+
+        ``fit_error`` is the Wasserstein distance between the mapped and realized
+        distributions, normalized by the realized interquartile range, so it is
+        comparable across events of different volatility.
+        """
+        calibrated = fingerprint.get("calibrated_coin") or {}
+        if theta is None:
+            theta = calibrated.get("theta")
+        if phi is None:
+            phi = calibrated.get("phi")
+        if theta is None or phi is None:
+            raise ValueError(
+                "return-scale calibration needs a calibrated coin; run "
+                "calibrate_from_fingerprint first or pass theta and phi"
+            )
+        steps = self.n_steps if horizon is None else int(horizon)
+        realized = self.horizon_returns(
+            fingerprint["realized"]["log_return"], steps
+        )
+        if len(realized) < 20:
+            raise ValueError(
+                f"return-scale calibration needs at least 20 horizon returns, "
+                f"got {len(realized)}"
+            )
+
+        positions, probability = self.terminal_position_law(
+            float(theta), float(phi)
+        )
+        simulated_quantiles = self._weighted_quantile(
+            positions, probability, QUANTILE_GRID
+        )
+        realized_quantiles = np.quantile(realized, QUANTILE_GRID)
+        design = np.column_stack(
+            [simulated_quantiles, np.ones_like(simulated_quantiles)]
+        )
+        slope, intercept = np.linalg.lstsq(design, realized_quantiles, rcond=None)[0]
+
+        mapped = slope * positions + intercept
+        spread = float(np.subtract(*np.quantile(realized, [0.75, 0.25])))
+        distance = float(
+            wasserstein_distance(
+                mapped, realized, u_weights=probability, v_weights=None
+            )
+        )
+        return ReturnScale(
+            slope=float(slope),
+            intercept=float(intercept),
+            fit_error=distance / max(abs(spread), 1e-12),
+            horizon_minutes=steps,
+            n_observations=int(len(realized)),
+        )
+
+    @staticmethod
+    def _weighted_quantile(
+        values: np.ndarray,
+        weights: np.ndarray,
+        levels: np.ndarray,
+    ) -> np.ndarray:
+        order = np.argsort(values)
+        sorted_values = np.asarray(values)[order]
+        sorted_weights = np.asarray(weights)[order]
+        cumulative = np.cumsum(sorted_weights)
+        cumulative /= cumulative[-1]
+        # Midpoint convention keeps the mapping unbiased for a discrete support.
+        midpoints = cumulative - 0.5 * sorted_weights / cumulative[-1]
+        return np.interp(levels, midpoints, sorted_values)
+
     def simulate_crisis_paths(
         self,
         theta: float,
         phi: float,
+        return_scale: ReturnScale,
         severity: float = 1.0,
     ) -> np.ndarray:
-        """Sample smooth cumulative-return paths from a QRW terminal law."""
+        """Sample cumulative-return paths from a QRW terminal law.
+
+        ``severity`` moves the coin only. It changes which QRW distribution is
+        drawn from, never the magnitude of a lattice step, which stays fixed by
+        the calibrated ``return_scale``.
+        """
         if not 0.1 <= severity <= 3.0 or not np.isfinite(severity):
             raise ValueError("severity must be between 0.1 and 3.0")
+        if not isinstance(return_scale, ReturnScale):
+            raise TypeError("return_scale must be a ReturnScale")
         effective_theta = float(
             np.clip(
                 np.pi / 4.0 + (theta - np.pi / 4.0) * severity,
@@ -170,31 +315,72 @@ class QRWCrisisSimulator:
             )
         )
         effective_phi = float(np.clip(phi * severity, -np.pi, np.pi))
-        probability = self._run_qrw_deterministic(
-            self.crisis_coin(effective_theta, effective_phi)
+        positions, probability = self.terminal_position_law(
+            effective_theta, effective_phi
         )
-        latent_positions = np.arange(self.n_positions) - self.n_positions // 2
         rng = np.random.default_rng(self.random_state)
         terminal_position = rng.choice(
-            latent_positions, size=self.n_paths, p=probability
+            positions, size=self.n_paths, p=probability
         )
-        radius = self.n_positions // 2
-        stress = max(0.0, (np.pi / 4.0 - effective_theta) / (np.pi / 4.0))
-        stress += abs(effective_phi) / np.pi
-        scale = 0.015 + 0.035 * stress * severity
-        downside_drift = 0.025 * stress * severity
-        terminal_return = terminal_position / max(radius, 1) * scale - downside_drift
+        terminal_return = return_scale.apply(terminal_position)
 
+        # Brownian bridge pinned to each sampled terminal return. Its volatility
+        # is the realized per-bar volatility implied by the calibrated slope.
+        bridge_sigma = abs(return_scale.slope) / np.sqrt(self.n_steps)
         innovation = rng.normal(
-            0.0,
-            scale / np.sqrt(self.n_steps),
-            size=(self.n_paths, self.n_steps),
+            0.0, bridge_sigma, size=(self.n_paths, self.n_steps)
         )
         bridge = np.cumsum(innovation, axis=1)
         progress = np.linspace(1.0 / self.n_steps, 1.0, self.n_steps)
         bridge -= bridge[:, -1, None] * progress[None, :]
         paths = bridge + terminal_return[:, None] * progress[None, :]
         return paths.astype(np.float64)
+
+    def resolve_return_scale(
+        self,
+        fingerprints: dict[str, dict[str, Any]] | None,
+        *,
+        key: str | None = None,
+    ) -> ReturnScale:
+        """Return the calibrated scale for one event, or the library median.
+
+        A preset coin has no event of its own, so its magnitude is borrowed from
+        the calibrated library. Taking the median rather than a chosen constant
+        keeps the number traceable, and the caller can see which events it came
+        from via ``ReturnScale.n_observations``.
+        """
+        if not fingerprints:
+            raise ValueError(
+                "no calibrated fingerprints available; scenario magnitude cannot "
+                "be derived. Run scripts/calibrate_crisis_library.py first."
+            )
+        if key is not None:
+            stored = (fingerprints[key].get("calibrated_return_scale") or {})
+            if not stored:
+                raise ValueError(
+                    f"{key} has no calibrated_return_scale; run "
+                    "scripts/calibrate_crisis_library.py"
+                )
+            return ReturnScale.from_dict(stored)
+
+        available = [
+            ReturnScale.from_dict(entry["calibrated_return_scale"])
+            for entry in fingerprints.values()
+            if entry.get("calibrated_return_scale")
+        ]
+        if not available:
+            raise ValueError(
+                "no fingerprint carries a calibrated_return_scale; run "
+                "scripts/calibrate_crisis_library.py"
+            )
+        return ReturnScale(
+            slope=float(np.median([item.slope for item in available])),
+            intercept=float(np.median([item.intercept for item in available])),
+            fit_error=float(np.median([item.fit_error for item in available])),
+            horizon_minutes=int(available[0].horizon_minutes),
+            n_observations=int(sum(item.n_observations for item in available)),
+            method="library_median_v1",
+        )
 
     def run_scenario(
         self,
@@ -204,11 +390,13 @@ class QRWCrisisSimulator:
         *,
         theta: float | None = None,
         phi: float | None = None,
+        return_scale: ReturnScale | None = None,
     ) -> dict[str, Any]:
+        replayed_key: str | None = None
         if theta is not None and phi is not None:
             scenario_theta = float(theta)
             scenario_phi = float(phi)
-            label = "Kịch bản tùy chỉnh"
+            label = "Custom coin"
         elif scenario_name in SCENARIOS:
             scenario = SCENARIOS[scenario_name]
             scenario_theta = float(scenario["theta"])
@@ -216,6 +404,7 @@ class QRWCrisisSimulator:
             label = str(scenario["label"])
         elif fingerprints and scenario_name in fingerprints:
             fingerprint = fingerprints[scenario_name]
+            replayed_key = scenario_name
             calibrated = fingerprint.get("calibrated_coin", {})
             if calibrated.get("theta") is None or calibrated.get("phi") is None:
                 scenario_theta, scenario_phi, _ = self.calibrate_from_fingerprint(
@@ -224,12 +413,17 @@ class QRWCrisisSimulator:
             else:
                 scenario_theta = float(calibrated["theta"])
                 scenario_phi = float(calibrated["phi"])
-            label = f"Tái hiện {fingerprint.get('name', scenario_name)}"
+            label = f"Replay {fingerprint.get('name', scenario_name)}"
         else:
             raise ValueError(f"unknown scenario: {scenario_name}")
 
+        if return_scale is None:
+            return_scale = self.resolve_return_scale(
+                fingerprints, key=replayed_key
+            )
+
         paths = self.simulate_crisis_paths(
-            scenario_theta, scenario_phi, severity=severity
+            scenario_theta, scenario_phi, return_scale, severity=severity
         )
         final_returns = paths[:, -1]
         var_95 = float(np.percentile(final_returns, 5.0))
@@ -247,4 +441,5 @@ class QRWCrisisSimulator:
             "var_99": var_99,
             "es_95": es_95,
             "worst": float(final_returns.min()),
+            "return_scale": return_scale.to_dict(),
         }

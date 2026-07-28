@@ -58,3 +58,11 @@ phase1:
   n_regimes: 3
   n_iter: 100
   random_state: 42
+
+# Scenario calibration. The QRW fixes the shape of the terminal distribution;
+# the return scale fixes its magnitude and is fitted to realized returns.
+scenario_calibration:
+  n_steps: 30
+  n_paths: 500
+  coin_error_target: 0.1          # normalized Wasserstein, position space
+  risk_metric_tolerance: 0.20     # |simulated - realized| / |realized| for VaR95 and ES95

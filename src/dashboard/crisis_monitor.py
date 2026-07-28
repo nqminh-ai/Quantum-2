@@ -451,19 +451,32 @@ def render_scenario_simulator(fingerprints: dict[str, dict[str, Any]]) -> None:
     if st.button("▶ Run simulation", type="primary", use_container_width=True) or st.session_state.sim_results is None:
         simulator = QRWCrisisSimulator(n_steps=50, n_paths=500)
         scenario_key = selected if selected != "custom" else "normal"
-        st.session_state.sim_results = simulator.run_scenario(
-            scenario_key,
-            severity,
-            fingerprints,
-            theta=custom_theta,
-            phi=custom_phi,
-        )
+        try:
+            st.session_state.sim_results = simulator.run_scenario(
+                scenario_key,
+                severity,
+                fingerprints,
+                theta=custom_theta,
+                phi=custom_phi,
+            )
+        except ValueError as error:
+            st.warning(f"Scenario magnitude is not calibrated: {error}")
+            return
     result = st.session_state.sim_results
+    if result is None:
+        return
     st.plotly_chart(build_fan_figure(result["paths"]), use_container_width=True, key="fan")
     for metric, label_text in (("var_95", "VaR 95%"), ("var_99", "VaR 99%"), ("es_95", "ES 95%"), ("worst", "Worst")):
         st.markdown(
             f"<div style='display:flex;justify-content:space-between;border-bottom:1px solid {COLORS['border']};padding:.2rem 0'><span>{label_text}</span><b style='color:{COLORS['red']}'>{result[metric]*100:.2f}%</b></div>",
             unsafe_allow_html=True,
+        )
+    scale = result.get("return_scale")
+    if scale:
+        st.caption(
+            f"Magnitude fitted to realized returns · slope {scale['slope']:.4f}, "
+            f"intercept {scale['intercept']:+.4f}, horizon {scale['horizon_minutes']}m, "
+            f"n={scale['n_observations']} ({scale['method']})"
         )
     with st.expander("Coin parameters"):
         st.code(f"theta = {result['theta']:.5f} rad\nphi   = {result['phi']:.5f} rad")
