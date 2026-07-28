@@ -198,16 +198,173 @@ class QRWCrisisSimulator:
         cumulative = np.concatenate([[0.0], np.cumsum(values)])
         return cumulative[horizon:] - cumulative[:-horizon]
 
+    def _step_laws(self, theta: float, phi: float) -> np.ndarray:
+        """Return the terminal law after 1, 2, ... n_steps in one walk.
+
+        One walk yields every intermediate law, so the subordinated mixture costs
+        the same as a single simulation rather than one per component.
+        """
+        walk = QuantumRandomWalk(
+            self.n_positions, coin=self.crisis_coin(theta, phi)
+        )
+        laws = np.empty((self.n_steps, self.n_positions), dtype=np.float64)
+        for index in range(self.n_steps):
+            laws[index] = walk.step()
+        laws = np.clip(laws, 0.0, None)
+        return laws / laws.sum(axis=1, keepdims=True)
+
+    def activity_weights(self, tail_index: float) -> np.ndarray:
+        """Return P(T = k) for k = 1..n_steps under a truncated discrete Pareto.
+
+        ``T`` is the number of effective market events inside the wall-clock
+        horizon, not the horizon itself. Activity is bursty: most sub-periods
+        carry few price-moving events and a minority carry many. A power law over
+        ``T`` reproduces that, and mixing QRW laws over it is what gives the
+        terminal distribution tails a constant-duration walk cannot have.
+        """
+        if not np.isfinite(tail_index) or tail_index <= 0.0:
+            raise ValueError("tail_index must be finite and positive")
+        counts = np.arange(1, self.n_steps + 1, dtype=np.float64)
+        weights = counts ** (-(tail_index + 1.0))
+        return weights / weights.sum()
+
     def terminal_position_law(
         self,
         theta: float,
         phi: float,
+        tail_index: float | None = None,
     ) -> tuple[np.ndarray, np.ndarray]:
-        """Return normalized lattice positions and their terminal probabilities."""
-        probability = self._run_qrw_deterministic(self.crisis_coin(theta, phi))
+        """Return normalized lattice positions and their terminal probabilities.
+
+        With ``tail_index`` the walk is subordinated to a heavy-tailed activity
+        count; without it the walk runs for exactly ``n_steps``, which is the
+        constant-duration model kept for comparison.
+        """
         radius = self.n_positions // 2
         positions = (np.arange(self.n_positions) - radius) / max(radius, 1)
-        return positions, probability
+        if tail_index is None:
+            probability = self._run_qrw_deterministic(self.crisis_coin(theta, phi))
+            return positions, probability
+        laws = self._step_laws(theta, phi)
+        probability = self.activity_weights(tail_index) @ laws
+        return positions, probability / probability.sum()
+
+    def _fit_affine(
+        self,
+        positions: np.ndarray,
+        probability: np.ndarray,
+        realized: np.ndarray,
+    ) -> tuple[float, float, float]:
+        """Fit the affine map by quantile regression; return slope, intercept, W1."""
+        simulated_quantiles = self._weighted_quantile(
+            positions, probability, QUANTILE_GRID
+        )
+        realized_quantiles = np.quantile(realized, QUANTILE_GRID)
+        design = np.column_stack(
+            [simulated_quantiles, np.ones_like(simulated_quantiles)]
+        )
+        slope, intercept = np.linalg.lstsq(design, realized_quantiles, rcond=None)[0]
+        mapped = slope * positions + intercept
+        spread = float(np.subtract(*np.quantile(realized, [0.75, 0.25])))
+        distance = float(
+            wasserstein_distance(mapped, realized, u_weights=probability)
+        )
+        return float(slope), float(intercept), distance / max(abs(spread), 1e-12)
+
+    def calibrate_scenario(
+        self,
+        fingerprint: dict[str, Any],
+        *,
+        horizon: int | None = None,
+    ) -> dict[str, Any]:
+        """Fit coin and activity tail against an event's realized return law.
+
+        Three shape parameters (theta, phi, tail_index) plus the two affine
+        coefficients must reproduce a whole distribution, so the model stays
+        falsifiable: a bad fit cannot be hidden by the map.
+
+        This differs from :meth:`calibrate_from_fingerprint`, which matches the
+        QRW feature distribution. Matching that does not imply matching returns,
+        and returns are what the risk metrics are read from.
+        """
+        steps = self.n_steps if horizon is None else int(horizon)
+        realized = self.horizon_returns(
+            fingerprint["realized"]["log_return"], steps
+        )
+        if len(realized) < 20:
+            raise ValueError(
+                f"scenario calibration needs at least 20 horizon returns, "
+                f"got {len(realized)}"
+            )
+        radius = self.n_positions // 2
+        positions = (np.arange(self.n_positions) - radius) / max(radius, 1)
+
+        def objective(parameters: np.ndarray) -> float:
+            theta, phi, tail_index = (float(value) for value in parameters)
+            try:
+                laws = self._step_laws(theta, phi)
+                probability = self.activity_weights(tail_index) @ laws
+            except (ValueError, RuntimeError):
+                return 1e6
+            probability = np.clip(probability, 0.0, None)
+            total = probability.sum()
+            if not np.isfinite(total) or total <= 0.0:
+                return 1e6
+            _, _, error = self._fit_affine(
+                positions, probability / total, realized
+            )
+            return error
+
+        # tail_index is allowed down to 0.01: a scan showed the previous 0.1 floor
+        # was binding for two events, and a binding arbitrary bound is a defect in
+        # the search, not a property of the model.
+        bounds = (
+            (0.02, np.pi / 2.0 - 0.02),
+            (-np.pi, np.pi),
+            (0.01, 5.0),
+        )
+        # The (phi, tail_index) surface is not monotone: the skew of the mixture
+        # changes sign as the activity tail thins, so a single start is unsafe.
+        starts = (
+            (np.pi / 4.0, 0.5, 0.6),
+            (np.pi / 6.0, 1.5, 0.6),
+            (1.12, 1.5, 1.0),
+            (1.12, -1.5, 1.0),
+            (np.pi / 8.0, 2.5, 1.8),
+        )
+        candidates = [
+            minimize(
+                objective,
+                x0=np.asarray(start, dtype=np.float64),
+                method="L-BFGS-B",
+                bounds=bounds,
+                options={"maxiter": 200},
+            )
+            for start in starts
+        ]
+        best = min(candidates, key=lambda item: float(item.fun))
+        if not np.isfinite(best.fun):
+            raise RuntimeError("scenario calibration did not converge")
+
+        theta, phi, tail_index = (float(value) for value in best.x)
+        _, probability = self.terminal_position_law(theta, phi, tail_index)
+        slope, intercept, error = self._fit_affine(
+            positions, probability, realized
+        )
+        return {
+            "theta": theta,
+            "phi": phi,
+            "tail_index": tail_index,
+            "return_scale": ReturnScale(
+                slope=slope,
+                intercept=intercept,
+                fit_error=error,
+                horizon_minutes=steps,
+                n_observations=int(len(realized)),
+                method="subordinated_qrw_joint_v1",
+            ),
+            "fit_error": error,
+        }
 
     def calibrate_return_scale(
         self,
@@ -215,6 +372,7 @@ class QRWCrisisSimulator:
         *,
         theta: float | None = None,
         phi: float | None = None,
+        tail_index: float | None = None,
         horizon: int | None = None,
     ) -> ReturnScale:
         """Fit the position-to-return map against an event's realized returns.
@@ -249,28 +407,13 @@ class QRWCrisisSimulator:
             )
 
         positions, probability = self.terminal_position_law(
-            float(theta), float(phi)
+            float(theta), float(phi), tail_index
         )
-        simulated_quantiles = self._weighted_quantile(
-            positions, probability, QUANTILE_GRID
-        )
-        realized_quantiles = np.quantile(realized, QUANTILE_GRID)
-        design = np.column_stack(
-            [simulated_quantiles, np.ones_like(simulated_quantiles)]
-        )
-        slope, intercept = np.linalg.lstsq(design, realized_quantiles, rcond=None)[0]
-
-        mapped = slope * positions + intercept
-        spread = float(np.subtract(*np.quantile(realized, [0.75, 0.25])))
-        distance = float(
-            wasserstein_distance(
-                mapped, realized, u_weights=probability, v_weights=None
-            )
-        )
+        slope, intercept, error = self._fit_affine(positions, probability, realized)
         return ReturnScale(
-            slope=float(slope),
-            intercept=float(intercept),
-            fit_error=distance / max(abs(spread), 1e-12),
+            slope=slope,
+            intercept=intercept,
+            fit_error=error,
             horizon_minutes=steps,
             n_observations=int(len(realized)),
         )
@@ -296,6 +439,7 @@ class QRWCrisisSimulator:
         phi: float,
         return_scale: ReturnScale,
         severity: float = 1.0,
+        tail_index: float | None = None,
     ) -> np.ndarray:
         """Sample cumulative-return paths from a QRW terminal law.
 
@@ -316,7 +460,7 @@ class QRWCrisisSimulator:
         )
         effective_phi = float(np.clip(phi * severity, -np.pi, np.pi))
         positions, probability = self.terminal_position_law(
-            effective_theta, effective_phi
+            effective_theta, effective_phi, tail_index
         )
         rng = np.random.default_rng(self.random_state)
         terminal_position = rng.choice(
@@ -393,6 +537,7 @@ class QRWCrisisSimulator:
         return_scale: ReturnScale | None = None,
     ) -> dict[str, Any]:
         replayed_key: str | None = None
+        tail_index: float | None = None
         if theta is not None and phi is not None:
             scenario_theta = float(theta)
             scenario_phi = float(phi)
@@ -413,6 +558,8 @@ class QRWCrisisSimulator:
             else:
                 scenario_theta = float(calibrated["theta"])
                 scenario_phi = float(calibrated["phi"])
+                if calibrated.get("tail_index") is not None:
+                    tail_index = float(calibrated["tail_index"])
             label = f"Replay {fingerprint.get('name', scenario_name)}"
         else:
             raise ValueError(f"unknown scenario: {scenario_name}")
@@ -423,7 +570,11 @@ class QRWCrisisSimulator:
             )
 
         paths = self.simulate_crisis_paths(
-            scenario_theta, scenario_phi, return_scale, severity=severity
+            scenario_theta,
+            scenario_phi,
+            return_scale,
+            severity=severity,
+            tail_index=tail_index,
         )
         final_returns = paths[:, -1]
         var_95 = float(np.percentile(final_returns, 5.0))
@@ -441,5 +592,6 @@ class QRWCrisisSimulator:
             "var_99": var_99,
             "es_95": es_95,
             "worst": float(final_returns.min()),
+            "tail_index": tail_index,
             "return_scale": return_scale.to_dict(),
         }

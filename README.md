@@ -4,9 +4,18 @@ Simulating financial crisis scenarios with a discrete-time quantum random walk
 (DTQRW).
 
 A crisis window is compressed into a **QRW signature**; a unitary coin
-`C(θ, φ)` is fitted to that signature; the fitted walk then generates scenario
-paths and risk metrics. Classical baselines (GARCH, GBM, correlated random
-walk) are kept so every quantum result has something to be measured against.
+`C(θ, φ)` and a heavy-tailed activity count are fitted against the event's
+realized return distribution; the fitted walk then generates scenario paths and
+risk metrics. Classical baselines (GARCH, GBM, correlated random walk) are kept
+so every quantum result has something to be measured against.
+
+Why the activity count is random: a constant-duration QRW has skew bounded near
+±1 and kurtosis near 4, while real crisis returns here reach skew −2.1 and
+kurtosis 7.7. Three of the four events lie outside the joint region a
+constant-duration walk can reach at all. Subordinating the walk to a
+heavy-tailed event count opens that region, and it says something plausible
+about markets: activity is bursty, so most sub-periods carry few price-moving
+events and a minority carry many.
 
 ---
 
@@ -28,14 +37,31 @@ position distributions with normalized Wasserstein error 0.069–0.093 across al
 four events, under the 0.1 target
 (`reports/track_b/phase5_checkpoint.json`).
 
-**What does not.** Two limitations remain, documented and scheduled:
+**Scenario risk metrics.** VaR and ES are fitted per event, not set by
+constants. The scenario model is a **subordinated QRW**: a unitary walk whose
+number of effective market events is itself heavy-tailed, mixed over a truncated
+discrete Pareto. Three shape parameters (θ, φ, tail index) plus a two-parameter
+affine position-to-return map must reproduce a whole return distribution, so a
+bad fit cannot be hidden by the map. In-sample reproduction, ±20% tolerance:
 
-1. **VaR/ES are not model-derived.** The QRW supplies only a lattice position
-   distribution; the return magnitude comes from four hard-coded constants in
-   `crisis_simulator.py`. → W3.
-2. **Four crisis events cannot support a statistical claim.** The early-warning
-   replay is still in-sample: every event's regime labels come from an HMM fitted
-   on all events. → expanded in W5, out-of-sample event holdout in W6.
+| event | VaR95 gap | ES95 gap | |
+|---|---:|---:|---|
+| china_ban_2021 | 9.8% | 9.4% | pass |
+| ftx_collapse_2022 | 12.0% | 7.3% | pass |
+| luna_collapse_2022 | 14.8% | 13.4% | pass |
+| covid_dump_2020 | 18.8% | **21.3%** | ES misses |
+
+`risk_metrics_within_tolerance` is therefore **false**. The threshold was not
+relaxed. covid_dump_2020 is the most extreme event in the set (realized kurtosis
+7.66, skew −2.10) and remains the hardest to represent.
+
+**What does not work yet.** Two limitations remain, documented and scheduled:
+
+1. **Four crisis events cannot support a statistical claim.** The replay is
+   in-sample throughout: regime labels come from an HMM fitted on all events, and
+   each scenario is scored on the event it was fitted to. → W5 expands the event
+   set, W6 adds an out-of-sample holdout.
+2. **One event fails the risk-metric gate** (above).
 
 **Fixed in W2 — look-ahead leakage in the early-warning replay.** Each
 fingerprint now carries two signatures over two windows: `crisis_signature`
@@ -96,7 +122,7 @@ Every stage writes a checkpoint under `reports/track_b/` carrying an explicit
 src/models/
   qrw_core.py            statevector + density-matrix DTQRW (verified unitary)
   coin_operators.py      coin operators; phase encoding and dephasing channel
-  crisis_simulator.py    crisis coin, Wasserstein calibration, scenario paths
+  crisis_simulator.py    subordinated QRW, joint calibration, scenario paths
   crisis_fingerprinter.py QRW signature extraction from a crisis window
   regime_classifier.py   QRW features -> HMM regimes (causal filter)
   gaussian_hmm.py        in-repo diagonal-Gaussian HMM (Baum-Welch, Viterbi)
