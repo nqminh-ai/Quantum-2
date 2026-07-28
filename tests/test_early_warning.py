@@ -32,9 +32,21 @@ class StubClassifier:
 
 
 class StubFingerprinter:
-    def get_top_similar_crisis(self, features, n=3):
+    fingerprints: dict[str, dict] = {"synthetic_crisis": {}}
+
+    def get_top_similar_crisis(self, features, n=3, method="combined", *, which="precursor", exclude=()):
+        del method, which
+        if "synthetic_crisis" in frozenset(exclude):
+            return []
         similarity = float(np.clip(0.1 + 0.2 * features[0], 0.1, 0.95))
-        return [{"name": "Synthetic crisis", "similarity": similarity, "metadata": {}}]
+        return [
+            {
+                "key": "synthetic_crisis",
+                "name": "Synthetic crisis",
+                "similarity": similarity,
+                "metadata": {},
+            }
+        ]
 
 
 def system(threshold: float = 70.0) -> QRWEarlyWarningSystem:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
 
@@ -173,6 +174,7 @@ class QRWEarlyWarningSystem:
         timestamp: Any | None = None,
         regime: str | None = None,
         regime_source: str | None = None,
+        exclude_analogs: Iterable[str] = (),
     ) -> dict[str, Any]:
         features = np.asarray(feature_vector, dtype=np.float64).reshape(-1)
         if features.shape != (5,) or not np.isfinite(features).all():
@@ -185,7 +187,9 @@ class QRWEarlyWarningSystem:
                 "explicit regime requires regime_source='causal_forward_filter'; "
                 "offline/smoothed labels are forbidden"
             )
-        top_analogs = self.fp.get_top_similar_crisis(features, n=3)
+        top_analogs = self.fp.get_top_similar_crisis(
+            features, n=3, exclude=exclude_analogs
+        )
         max_similarity = top_analogs[0]["similarity"] if top_analogs else 0.0
         cps = self.compute_cps(max_similarity, regime)
         candidate_alert = cps >= self.alert_threshold
@@ -261,6 +265,13 @@ class QRWEarlyWarningSystem:
                 timestamp < crisis_time
             )
             window = frame.loc[mask].sort_values("timestamp", kind="stable")
+            # Leave-one-event-out: an event must not be scored against a
+            # fingerprint built from its own window.
+            held_out = {
+                key
+                for key in (event.get("name"), event.get("key"))
+                if key is not None
+            }
             first_alert: pd.Timestamp | None = None
             peak_cps = 0.0
             for _, row in window.iterrows():
@@ -268,6 +279,7 @@ class QRWEarlyWarningSystem:
                 result = self.update_features(
                     vector,
                     timestamp=row["timestamp"],
+                    exclude_analogs=held_out,
                 )
                 peak_cps = max(peak_cps, float(result["cps"]))
                 if result["alert"] and first_alert is None:
@@ -286,6 +298,10 @@ class QRWEarlyWarningSystem:
                     "recalled": bool(lead_minutes is not None and lead_minutes > 0.0),
                     "peak_cps": peak_cps,
                     "window_rows": len(window),
+                    "excluded_analogs": sorted(held_out),
+                    "analog_library_size": len(self.fp.fingerprints) - len(
+                        held_out.intersection(self.fp.fingerprints)
+                    ),
                 }
             )
         recalled = [event for event in events if event["recalled"]]
@@ -300,6 +316,8 @@ class QRWEarlyWarningSystem:
             "alert_threshold": self.alert_threshold,
             "lookback_minutes": lookback_minutes,
             "inference_mode": CAUSAL_INFERENCE_MODE,
+            "analog_selection": "leave_one_event_out",
+            "match_signature": CrisisFingerprinter.DEFAULT_MATCH_SIGNATURE,
         }
 
     def control_false_positive_rate(

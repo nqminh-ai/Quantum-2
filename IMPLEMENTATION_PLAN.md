@@ -91,7 +91,29 @@ mở rộng multi-asset ở W6 nếu W5 đạt. Chốt muộn nhất trước kh
 
 **Acceptance:** `pytest -q` pass; `make all` không tham chiếu file đã xóa; `grep -r "src.evaluation\|src.data.ssi\|qrw_market_sim" src/ scripts/ tests/` rỗng.
 
-### W2 — Tách fingerprint (sửa **C1**) · **M (~1 ngày)** · *sau W1*
+### W2 — Tách fingerprint (sửa **C1**) · ✅ **XONG**
+
+**Kết quả thực đo** (rebuild library → calibrate → backtest):
+
+| | trước | sau |
+|---|---:|---:|
+| avg lead | 130.0 phút | **67.0 phút** |
+| recall | 0.25 | 0.25 |
+| control FPR | 0.0311 | **0.0072** |
+| `ftx_collapse_2022` peak CPS | 97.3 | **32.8** |
+| calibration error | 0.069–0.093 | **0.069–0.093 (không đổi)** |
+
+Leak thổi phồng lead time ~2×; `ftx_collapse_2022` gần như chỉ tự khớp với chính nó.
+Calibration error không đổi → xác nhận việc tách **không** làm hỏng sinh kịch bản.
+Test: 78 → 84 (+6).
+
+**Lệch so với thiết kế ban đầu:** cửa sổ precursor được suy ra **bên trong**
+`extract_fingerprint` thay vì để `event_window` trả tuple. Lý do: một nguồn sự thật duy nhất,
+caller không thể truyền lệch hai cửa sổ. `onset_signature` (t−30/−15/−5) cũng chuyển sang
+lấy mẫu từ precursor — trước đó `argmin |t − target|` quét cả cửa sổ nên về lý thuyết có thể
+trả về một điểm sau onset.
+
+<details><summary>Thiết kế gốc</summary>
 
 Một artifact đang phục vụ hai mục đích xung khắc. Tách làm hai signature:
 
@@ -111,6 +133,8 @@ precursor_signature ← [onset−3h, onset)     → early_warning.get_top_simila
 
 **Acceptance:** test mới `test_precursor_signature_is_strictly_pre_onset`, `test_backtest_excludes_own_fingerprint`.
 `recall_rate` sẽ tụt từ 0.25 — ghi lại số cũ/mới. Đây là kết quả đúng, không được nới ngưỡng để cứu.
+
+</details>
 
 ### W3 — VaR/ES thành output của model (sửa **H8**) · **M–L (~2 ngày)** · *sau W2* · ⭐ quan trọng nhất
 

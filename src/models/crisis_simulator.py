@@ -102,8 +102,10 @@ class QRWCrisisSimulator:
         fingerprint: dict[str, Any],
     ) -> tuple[float, float, float]:
         """Fit ``theta, phi`` by weighted Wasserstein distance in position space."""
+        # Scenario generation deliberately targets the crisis signature: a
+        # scenario fitted only to the pre-onset window would not contain a crash.
         target = np.asarray(
-            fingerprint["qrw_signature"]["amplitude_mean"], dtype=np.float64
+            fingerprint["crisis_signature"]["amplitude_mean"], dtype=np.float64
         )
         if target.ndim != 1 or len(target) < 7 or len(target) % 2 == 0:
             raise ValueError("fingerprint amplitude must have an odd length >= 7")

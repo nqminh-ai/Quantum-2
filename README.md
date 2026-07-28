@@ -28,17 +28,32 @@ position distributions with normalized Wasserstein error 0.069–0.093 across al
 four events, under the 0.1 target
 (`reports/track_b/phase5_checkpoint.json`).
 
-**What does not.** Three limitations are known, documented, and scheduled:
+**What does not.** Two limitations remain, documented and scheduled:
 
-1. **The crisis fingerprint leaks the future into the early-warning replay.**
-   It averages a window spanning `[onset−3h, onset+1h]` and is then compared
-   against pre-onset data. Early-warning numbers (`recall_rate: 0.25`) are not
-   evidence of forecasting ability. → fixed in W2.
-2. **VaR/ES are not model-derived.** The QRW supplies only a lattice position
+1. **VaR/ES are not model-derived.** The QRW supplies only a lattice position
    distribution; the return magnitude comes from four hard-coded constants in
-   `crisis_simulator.py`. → fixed in W3.
-3. **Four crisis events cannot support a statistical claim.** → expanded in W5,
-   with an out-of-sample event holdout added in W6.
+   `crisis_simulator.py`. → W3.
+2. **Four crisis events cannot support a statistical claim.** The early-warning
+   replay is still in-sample: every event's regime labels come from an HMM fitted
+   on all events. → expanded in W5, out-of-sample event holdout in W6.
+
+**Fixed in W2 — look-ahead leakage in the early-warning replay.** Each
+fingerprint now carries two signatures over two windows: `crisis_signature`
+(`[onset−3h, onset+1h]`, used to fit scenario coins, where the crash belongs)
+and `precursor_signature` (strictly before onset, used for early-warning
+matching). Matching also holds out the event under evaluation. Effect on the
+replay:
+
+| | before | after |
+|---|---:|---:|
+| average lead | 130.0 min | **67.0 min** |
+| recall | 0.25 | 0.25 |
+| control false-positive rate | 0.0311 | **0.0072** |
+| `ftx_collapse_2022` peak CPS | 97.3 | **32.8** |
+
+Lead time was inflated roughly 2× by the leak, and one event's score was almost
+entirely self-matching. Scenario-coin calibration error is unchanged
+(0.069–0.093), confirming the split did not degrade scenario generation.
 
 Full findings: [`AUDIT_REPORT.md`](AUDIT_REPORT.md). Plan:
 [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -16,8 +17,26 @@ from .regime_classifier import QRWRegimeClassifier
 
 
 class CrisisFingerprinter:
-    """Build comparable QRW signatures for historical crisis windows."""
+    """Build comparable QRW signatures for historical crisis windows.
 
+    Every fingerprint carries two signatures over two different windows, because
+    the two consumers have incompatible information requirements:
+
+    ``crisis_signature``
+        Spans the whole event window, including the drawdown after onset. The
+        scenario simulator needs this: a crisis scenario that omits the crash is
+        not a crisis scenario.
+    ``precursor_signature``
+        Strictly before onset. The early-warning system must use this one, since
+        scoring a pre-onset window against a reference that contains post-onset
+        data is look-ahead leakage.
+
+    Matching defaults to ``precursor`` so the leak-free path is the default path.
+    """
+
+    SCHEMA_VERSION = 2
+    SIGNATURE_KINDS = ("crisis", "precursor")
+    DEFAULT_MATCH_SIGNATURE = "precursor"
     REQUIRED_SIGNATURE_KEYS = {
         "amplitude_mean",
         "amplitude_std",
@@ -162,6 +181,39 @@ class CrisisFingerprinter:
             "obi": float(feature[4]),
         }
 
+    def _signature_payload(
+        self,
+        frame: pd.DataFrame,
+        *,
+        qrw_window: int,
+        coin_sensitivity: float,
+        max_points: int,
+    ) -> tuple[dict[str, Any], np.ndarray, pd.DataFrame]:
+        """Return one serializable signature plus its raw features and records."""
+        probabilities, features, records = self._sample_qrw_states(
+            frame,
+            qrw_window=qrw_window,
+            coin_sensitivity=coin_sensitivity,
+            max_points=max_points,
+        )
+        amplitude_mean = probabilities.mean(axis=0)
+        amplitude_mean /= amplitude_mean.sum()
+        signature = {
+            "amplitude_mean": amplitude_mean.tolist(),
+            "amplitude_std": probabilities.std(axis=0).tolist(),
+            "variance_series": features[:, 0].tolist(),
+            "skewness_series": features[:, 1].tolist(),
+            "kurtosis_series": features[:, 2].tolist(),
+            "entropy_series": features[:, 3].tolist(),
+            "obi_series": features[:, 4].tolist(),
+            "feature_mean": features.mean(axis=0).tolist(),
+            "feature_std": features.std(axis=0).tolist(),
+            "timestamps": [
+                pd.Timestamp(value).isoformat() for value in records["timestamp"]
+            ],
+        }
+        return signature, features, records
+
     def extract_fingerprint(
         self,
         crisis_df: pd.DataFrame,
@@ -172,25 +224,53 @@ class CrisisFingerprinter:
         coin_sensitivity: float = 1.5,
         max_points: int = 240,
     ) -> dict[str, Any]:
-        """Extract a probability signature and five QRW feature series."""
+        """Extract the crisis and precursor signatures for one event.
+
+        The precursor window is derived here rather than by the caller so the
+        two windows cannot drift apart. Both statistics feeding the QRW features
+        are causal, so a value computed on the precursor frame equals the value
+        the full frame would produce for the same row.
+        """
         frame = self._prepare_market_frame(crisis_df)
         metadata = dict(metadata or {})
         onset = pd.Timestamp(
             metadata.get("crisis_timestamp", self.detect_crisis_onset(frame))
         )
-        probabilities, features, records = self._sample_qrw_states(
+        onset_utc = (
+            onset.tz_localize("UTC") if onset.tzinfo is None else onset.tz_convert("UTC")
+        )
+        observed = pd.to_datetime(frame["timestamp"], utc=True)
+        precursor_frame = frame.loc[observed < onset_utc].reset_index(drop=True)
+        if len(precursor_frame) < qrw_window + 1:
+            raise ValueError(
+                f"{name}: only {len(precursor_frame)} pre-onset rows; "
+                f"need more than qrw_window={qrw_window}"
+            )
+
+        crisis_signature, _, _ = self._signature_payload(
             frame,
             qrw_window=qrw_window,
             coin_sensitivity=coin_sensitivity,
             max_points=max_points,
         )
-        amplitude_mean = probabilities.mean(axis=0)
-        amplitude_mean /= amplitude_mean.sum()
+        precursor_signature, precursor_features, precursor_records = (
+            self._signature_payload(
+                precursor_frame,
+                qrw_window=qrw_window,
+                coin_sensitivity=coin_sensitivity,
+                max_points=max_points,
+            )
+        )
 
         def closest_feature(minutes_before: int) -> np.ndarray:
+            # Sampled from the precursor window only: t-30/t-15/t-5 are pre-onset
+            # by construction, and searching the full window could otherwise
+            # return a post-onset row when pre-onset sampling is sparse.
             target = onset - pd.Timedelta(minutes=minutes_before)
-            deltas = (pd.to_datetime(records["timestamp"], utc=True) - target).abs()
-            return features[int(np.argmin(deltas.to_numpy()))]
+            deltas = (
+                pd.to_datetime(precursor_records["timestamp"], utc=True) - target
+            ).abs()
+            return precursor_features[int(np.argmin(deltas.to_numpy()))]
 
         price_column = "close" if "close" in frame else "price"
         prices = frame[price_column].to_numpy(dtype=np.float64)
@@ -209,22 +289,16 @@ class CrisisFingerprinter:
             (timestamp.max() - timestamp.min()).total_seconds() / 3600.0
         )
 
+        metadata["precursor_window_end"] = onset_utc.isoformat()
+        metadata["precursor_rows"] = int(len(precursor_frame))
+        metadata["crisis_window_rows"] = int(len(frame))
+
         fingerprint: dict[str, Any] = {
-            "schema_version": 1,
+            "schema_version": self.SCHEMA_VERSION,
             "name": str(name),
             "metadata": metadata,
-            "qrw_signature": {
-                "amplitude_mean": amplitude_mean.tolist(),
-                "amplitude_std": probabilities.std(axis=0).tolist(),
-                "variance_series": features[:, 0].tolist(),
-                "skewness_series": features[:, 1].tolist(),
-                "kurtosis_series": features[:, 2].tolist(),
-                "entropy_series": features[:, 3].tolist(),
-                "obi_series": features[:, 4].tolist(),
-                "feature_mean": features.mean(axis=0).tolist(),
-                "feature_std": features.std(axis=0).tolist(),
-                "timestamps": [pd.Timestamp(value).isoformat() for value in records["timestamp"]],
-            },
+            "crisis_signature": crisis_signature,
+            "precursor_signature": precursor_signature,
             "onset_signature": {
                 "t_minus_30min": self._feature_dict(closest_feature(30)),
                 "t_minus_15min": self._feature_dict(closest_feature(15)),
@@ -242,24 +316,70 @@ class CrisisFingerprinter:
 
     @classmethod
     def validate_fingerprint(cls, fingerprint: dict[str, Any]) -> None:
-        required = {"name", "metadata", "qrw_signature", "onset_signature", "calibrated_coin"}
+        """Validate both signatures and enforce the precursor causality bound."""
+        required = {
+            "name",
+            "metadata",
+            "crisis_signature",
+            "precursor_signature",
+            "onset_signature",
+            "calibrated_coin",
+        }
         missing = sorted(required.difference(fingerprint))
         if missing:
             raise ValueError(f"fingerprint is missing keys: {missing}")
-        signature = fingerprint["qrw_signature"]
-        missing_signature = sorted(cls.REQUIRED_SIGNATURE_KEYS.difference(signature))
-        if missing_signature:
-            raise ValueError(f"QRW signature is missing keys: {missing_signature}")
-        amplitude = np.asarray(signature["amplitude_mean"], dtype=np.float64)
-        if amplitude.ndim != 1 or len(amplitude) < 3:
-            raise ValueError("amplitude_mean must be a one-dimensional distribution")
-        if not np.isfinite(amplitude).all() or np.any(amplitude < 0.0):
-            raise ValueError("amplitude_mean must be finite and non-negative")
-        if not np.isclose(amplitude.sum(), 1.0, atol=1e-8):
-            raise ValueError("amplitude_mean must sum to one")
-        feature_mean = np.asarray(signature["feature_mean"], dtype=np.float64)
-        if feature_mean.shape != (5,) or not np.isfinite(feature_mean).all():
-            raise ValueError("feature_mean must contain five finite values")
+        version = fingerprint.get("schema_version")
+        if version != cls.SCHEMA_VERSION:
+            raise ValueError(
+                f"fingerprint schema_version {version!r} is not supported; "
+                f"expected {cls.SCHEMA_VERSION}. Rebuild with "
+                "scripts/build_crisis_library.py"
+            )
+
+        for kind in cls.SIGNATURE_KINDS:
+            signature = fingerprint[f"{kind}_signature"]
+            missing_signature = sorted(
+                cls.REQUIRED_SIGNATURE_KEYS.difference(signature)
+            )
+            if missing_signature:
+                raise ValueError(
+                    f"{kind} signature is missing keys: {missing_signature}"
+                )
+            amplitude = np.asarray(signature["amplitude_mean"], dtype=np.float64)
+            if amplitude.ndim != 1 or len(amplitude) < 3:
+                raise ValueError(
+                    f"{kind} amplitude_mean must be a one-dimensional distribution"
+                )
+            if not np.isfinite(amplitude).all() or np.any(amplitude < 0.0):
+                raise ValueError(
+                    f"{kind} amplitude_mean must be finite and non-negative"
+                )
+            if not np.isclose(amplitude.sum(), 1.0, atol=1e-8):
+                raise ValueError(f"{kind} amplitude_mean must sum to one")
+            feature_mean = np.asarray(signature["feature_mean"], dtype=np.float64)
+            if feature_mean.shape != (5,) or not np.isfinite(feature_mean).all():
+                raise ValueError(
+                    f"{kind} feature_mean must contain five finite values"
+                )
+
+        onset = fingerprint["metadata"].get("crisis_timestamp")
+        if onset is None:
+            raise ValueError("fingerprint metadata is missing crisis_timestamp")
+        boundary = pd.Timestamp(onset)
+        boundary = (
+            boundary.tz_localize("UTC")
+            if boundary.tzinfo is None
+            else boundary.tz_convert("UTC")
+        )
+        sampled = pd.to_datetime(
+            fingerprint["precursor_signature"]["timestamps"], utc=True
+        )
+        if len(sampled) and sampled.max() >= boundary:
+            raise ValueError(
+                "precursor signature contains a sample at or after onset "
+                f"({sampled.max().isoformat()} >= {boundary.isoformat()}); "
+                "this would leak the future into early-warning matching"
+            )
 
     def save_fingerprint(
         self,
@@ -291,10 +411,18 @@ class CrisisFingerprinter:
             self.fingerprints[path.stem] = fingerprint
         return self.fingerprints
 
-    @staticmethod
-    def _feature_vector(fingerprint: dict[str, Any]) -> np.ndarray:
+    @classmethod
+    def _feature_vector(
+        cls,
+        fingerprint: dict[str, Any],
+        which: str = DEFAULT_MATCH_SIGNATURE,
+    ) -> np.ndarray:
+        if which not in cls.SIGNATURE_KINDS:
+            raise ValueError(
+                f"which must be one of {cls.SIGNATURE_KINDS}, got {which!r}"
+            )
         vector = np.asarray(
-            fingerprint["qrw_signature"]["feature_mean"], dtype=np.float64
+            fingerprint[f"{which}_signature"]["feature_mean"], dtype=np.float64
         )
         if vector.shape != (5,) or not np.isfinite(vector).all():
             raise ValueError("fingerprint feature_mean must have five finite values")
@@ -321,10 +449,18 @@ class CrisisFingerprinter:
         current_features: np.ndarray,
         fingerprint: dict[str, Any],
         method: str = "cosine",
+        *,
+        which: str = DEFAULT_MATCH_SIGNATURE,
     ) -> float:
-        """Return a bounded similarity between the current and stored signature."""
+        """Return a bounded similarity between the current and stored signature.
+
+        ``which`` defaults to ``precursor``: comparing a live pre-crisis state
+        against a reference that contains post-onset data is look-ahead leakage.
+        """
         current = self._transform_features(current_features)
-        reference = self._transform_features(self._feature_vector(fingerprint))
+        reference = self._transform_features(
+            self._feature_vector(fingerprint, which)
+        )
         if method == "cosine":
             denominator = float(np.linalg.norm(current) * np.linalg.norm(reference))
             similarity = (
@@ -339,9 +475,9 @@ class CrisisFingerprinter:
             similarity = 1.0 / (1.0 + distance)
         elif method == "combined":
             similarity = 0.6 * self.compute_similarity(
-                current_features, fingerprint, "cosine"
+                current_features, fingerprint, "cosine", which=which
             ) + 0.4 * self.compute_similarity(
-                current_features, fingerprint, "wasserstein"
+                current_features, fingerprint, "wasserstein", which=which
             )
         else:
             raise ValueError("method must be cosine, wasserstein, or combined")
@@ -352,13 +488,29 @@ class CrisisFingerprinter:
         current_features: np.ndarray,
         n: int = 3,
         method: str = "combined",
+        *,
+        which: str = DEFAULT_MATCH_SIGNATURE,
+        exclude: Iterable[str] = (),
     ) -> list[dict[str, Any]]:
+        """Rank stored fingerprints against one live feature vector.
+
+        ``exclude`` drops fingerprints by library key. Backtests must pass the
+        event under evaluation, otherwise each event is scored against a
+        reference built from its own data.
+        """
         if n < 1:
             raise ValueError("n must be positive")
+        excluded = frozenset(exclude)
         ranked = sorted(
             (
-                (name, self.compute_similarity(current_features, fingerprint, method))
+                (
+                    name,
+                    self.compute_similarity(
+                        current_features, fingerprint, method, which=which
+                    ),
+                )
                 for name, fingerprint in self.fingerprints.items()
+                if name not in excluded
             ),
             key=lambda item: item[1],
             reverse=True,

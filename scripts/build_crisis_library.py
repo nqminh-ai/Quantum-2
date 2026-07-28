@@ -126,7 +126,8 @@ def build_library(
         fingerprints[name] = fingerprint
         print(
             f"Saved {name}: {path} "
-            f"({len(fingerprint['qrw_signature']['variance_series'])} points)"
+            f"(crisis {len(fingerprint['crisis_signature']['variance_series'])} pts, "
+            f"precursor {len(fingerprint['precursor_signature']['variance_series'])} pts)"
         )
 
     checkpoint_path = project_path(paths["phase3_checkpoint"])
@@ -141,8 +142,16 @@ def build_library(
             name: {
                 "synthetic": fingerprint["metadata"]["synthetic"],
                 "crisis_timestamp": fingerprint["metadata"]["crisis_timestamp"],
-                "amplitude_points": len(fingerprint["qrw_signature"]["amplitude_mean"]),
-                "series_points": len(fingerprint["qrw_signature"]["variance_series"]),
+                "amplitude_points": len(
+                    fingerprint["crisis_signature"]["amplitude_mean"]
+                ),
+                "series_points": len(
+                    fingerprint["crisis_signature"]["variance_series"]
+                ),
+                "precursor_series_points": len(
+                    fingerprint["precursor_signature"]["variance_series"]
+                ),
+                "precursor_rows": fingerprint["metadata"]["precursor_rows"],
             }
             for name, fingerprint in fingerprints.items()
         },

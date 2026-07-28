@@ -13,7 +13,7 @@ def simulator() -> QRWCrisisSimulator:
 
 def synthetic_fingerprint(sim: QRWCrisisSimulator) -> dict:
     target = sim._run_qrw_deterministic(sim.crisis_coin(np.pi / 6.0, 0.3))
-    return {"qrw_signature": {"amplitude_mean": target.tolist()}}
+    return {"crisis_signature": {"amplitude_mean": target.tolist()}}
 
 
 def test_hadamard_is_unitary() -> None:

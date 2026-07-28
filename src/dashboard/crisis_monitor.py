@@ -315,7 +315,7 @@ def prepare_demo_state(
     top = current["top_analogs"]
     if top:
         probability = np.asarray(
-            fingerprinter.fingerprints[top[0]["key"]]["qrw_signature"]["amplitude_mean"]
+            fingerprinter.fingerprints[top[0]["key"]]["precursor_signature"]["amplitude_mean"]
         )
         st.session_state.amplitude = np.sqrt(probability).astype(np.complex128)
     st.session_state.cps = current["cps"]
@@ -409,7 +409,7 @@ def render_distribution_monitor(fingerprinter: CrisisFingerprinter) -> None:
     overlay_name = "Closest analog"
     if analogs:
         key = analogs[0]["key"]
-        overlay = np.asarray(fingerprinter.fingerprints[key]["qrw_signature"]["amplitude_mean"])
+        overlay = np.asarray(fingerprinter.fingerprints[key]["precursor_signature"]["amplitude_mean"])
         overlay_name = analogs[0]["name"]
     st.plotly_chart(build_distribution_figure(probability, overlay, overlay_name), use_container_width=True, key="distribution")
     feature = np.asarray(st.session_state.current_features, dtype=float)
@@ -422,7 +422,7 @@ def render_distribution_monitor(fingerprinter: CrisisFingerprinter) -> None:
     references = []
     palette = [COLORS["amber"], COLORS["purple"]]
     for analog, color in zip(analogs[:2], palette):
-        vector = np.asarray(fingerprinter.fingerprints[analog["key"]]["qrw_signature"]["feature_mean"])
+        vector = np.asarray(fingerprinter.fingerprints[analog["key"]]["precursor_signature"]["feature_mean"])
         references.append((analog["name"], vector, color))
     normal_reference = np.array([np.median(feature[0:1]), 0.0, 3.0, max(feature[3], 1.0), 0.0])
     references.append(("Normal reference", normal_reference, COLORS["text"]))
