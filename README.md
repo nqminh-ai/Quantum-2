@@ -160,11 +160,14 @@ anything else goes wrong. A chronological split places the constant in the wrong
 era by construction. Evidence: `make drift`,
 [`severity_drift.json`](reports/track_b/).
 
-That diagnosis is not a rescue. Refitting the constant on holdout data would
-score well and would mean nothing, because that number is unavailable at
-forecast time and the holdout is spent. A recency-weighted constant is a
-specific and testable idea, but it can only be tested honestly on new data or on
-a redesigned protocol that never sees these six events.
+**The diagnosis is itself holdout-derived, and that matters.** The trend is
+invisible without the six holdout events: on the 17 train and validation events
+alone it is **ρ = +0.06, p = 0.82**, and on the 13 training events **ρ = +0.36,
+p = 0.22**. Nothing available before the holdout was spent would have revealed
+it. So this explains the failure but could not have prevented it, and any
+recency-weighted model motivated by it is a hypothesis drawn from the test set.
+Fitting such a model on the training events and reporting the result would be
+circular; it needs data none of this analysis has touched.
 
 **Early-warning replay.** Recall 0.435 (10/23), average lead 94 minutes, control
 false-positive rate 0.0072, with leave-one-event-out matching. The declared

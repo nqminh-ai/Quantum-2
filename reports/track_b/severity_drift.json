@@ -19,6 +19,23 @@
       "p_value": 0.5652386723187265
     }
   },
+  "detectability_without_the_holdout": {
+    "all events": {
+      "events": 23,
+      "spearman_rho": 0.43873517786561267,
+      "p_value": 0.0362338973900881
+    },
+    "excluding final_test": {
+      "events": 17,
+      "spearman_rho": 0.058823529411764705,
+      "p_value": 0.8225588681711513
+    },
+    "development_train only": {
+      "events": 13,
+      "spearman_rho": 0.3626373626373627,
+      "p_value": 0.22331572029248178
+    }
+  },
   "era_comparison": {
     "train_median_var_95": -0.07072112120133704,
     "train_range": [

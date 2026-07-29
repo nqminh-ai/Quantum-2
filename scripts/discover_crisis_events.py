@@ -60,6 +60,14 @@ def read_archive(content: bytes, columns: dict[int, str]) -> pd.DataFrame:
 
 
 def fetch(session: requests.Session, url: str, cache: Path) -> bytes | None:
+    """Read from ``cache`` or download.
+
+    The caller must put every parameter that changes the bytes into the cache
+    path. It previously did not include the symbol, so scanning a second asset
+    silently replayed the first one's archives and reported an identical event
+    list -- a fabricated result that looked like a finding about market-wide
+    crises.
+    """
     if cache.exists():
         return cache.read_bytes()
     response = session.get(url, timeout=60)
@@ -78,7 +86,7 @@ def daily_history(
         content = fetch(
             session,
             DAILY_URL.format(symbol=symbol, month=month),
-            cache / "daily" / f"{month}.zip",
+            cache / symbol / "daily" / f"{month}.zip",
         )
         if content is None:
             continue
@@ -149,7 +157,7 @@ def measure_window(
         content = fetch(
             session,
             MINUTE_URL.format(symbol=symbol, day=day.isoformat()),
-            cache / "minute" / f"{day.isoformat()}.zip",
+            cache / symbol / "minute" / f"{day.isoformat()}.zip",
         )
         if content is None:
             return None

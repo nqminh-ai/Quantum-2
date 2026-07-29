@@ -97,6 +97,27 @@ def main() -> None:
             f"({'milder' if rho > 0 else 'more severe'} over time)"
         )
 
+    # Could this have been known before the holdout was spent? The answer decides
+    # whether the drift is a usable finding or only an explanation. It is only an
+    # explanation: without the holdout events the trend is not there at all.
+    detectability = {}
+    print()
+    for label, subset in (
+        ("all events", frame),
+        ("excluding final_test", frame[frame["split"] != "final_test"]),
+        ("development_train only", frame[frame["split"] == "development_train"]),
+    ):
+        rho, p = spearmanr(
+            subset["onset"].astype("int64").to_numpy(dtype=np.float64),
+            subset["var_95"],
+        )
+        detectability[label] = {
+            "events": int(len(subset)),
+            "spearman_rho": float(rho),
+            "p_value": float(p),
+        }
+        print(f"detectable in {label:<24} n={len(subset):2d}  rho {rho:+.3f}  p {p:.4f}")
+
     train = frame.loc[frame["split"] == "development_train", "var_95"]
     holdout = frame.loc[frame["split"] == "final_test", "var_95"]
     era = {}
@@ -132,6 +153,7 @@ def main() -> None:
         "purpose": "explain the holdout result; not a forecast and not a fix",
         "horizon_minutes": horizon,
         "trend_vs_time": trend,
+        "detectability_without_the_holdout": detectability,
         "era_comparison": era,
         "events": [
             {**row, "onset": row["onset"].isoformat()}
