@@ -24,7 +24,7 @@ events and a minority carry many.
 | Claim level | `EXPLORATORY_RESEARCH` |
 |---|---|
 | Predictive validation | **No** |
-| Validation scope | In-sample, 4 crisis events, BTCUSDT 1-minute bars |
+| Validation scope | 23 crisis events, BTCUSDT 1-minute bars; final test unscored |
 
 This repository is an **engineering prototype with a working scientific core,
 not a validated forecasting system**. The distinction is enforced in code:
@@ -32,61 +32,58 @@ not a validated forecasting system**. The distinction is enforced in code:
 checkpoint tries to promote itself to `VALIDATED_RESEARCH` without predictive
 evidence.
 
-**What currently works.** The scenario coin calibration fits real crisis
-position distributions with normalized Wasserstein error 0.069–0.093 across all
-four events, under the 0.1 target
-(`reports/track_b/phase5_checkpoint.json`).
+**Scenario model.** A **subordinated QRW**: a unitary walk whose number of
+effective market events is itself heavy-tailed, mixed over a truncated discrete
+Pareto. Three shape parameters (θ, φ, tail index) plus a two-parameter affine
+position-to-return map must reproduce a whole return distribution, so a bad fit
+cannot be hidden by the map. VaR and ES are fitted from data, never set by
+constants.
 
-**Scenario risk metrics.** VaR and ES are fitted per event, not set by
-constants. The scenario model is a **subordinated QRW**: a unitary walk whose
-number of effective market events is itself heavy-tailed, mixed over a truncated
-discrete Pareto. Three shape parameters (θ, φ, tail index) plus a two-parameter
-affine position-to-return map must reproduce a whole return distribution, so a
-bad fit cannot be hidden by the map.
+A constant-duration QRW cannot do this job: its skew saturates near ±1 and its
+kurtosis near 4, while these crisis returns reach skew −2.1 and kurtosis 7.7.
+Subordinating the walk opens that region, and says something plausible about
+markets: activity is bursty, so most sub-periods carry few price-moving events
+and a minority carry many.
 
-In-sample reproduction across all twelve events, ±20% tolerance on both metrics:
-**7 of 12 pass**. Three more miss on ES alone by under 3 points (20.2%, 21.3%,
-22.9%); two miss clearly (`sept_selloff_2019` at 29.7/37.0%, `august_slide_2023`
-at 27.4/38.6%). `risk_metrics_within_tolerance` is therefore **false**, and the
-threshold was not relaxed.
+**In-sample reproduction** across the 17 train and validation events, ±20% on
+both VaR95 and ES95: **10 of 17**. The threshold was never relaxed.
 
-Expanding from four events to twelve is what made this number trustworthy. On
-the original four the rate was 3 of 4, which was optimistic; the honest figure
-is 7 of 12.
+**Out-of-sample forecast**, on the 4 validation events, using only data
+observable before each onset — analog shape borrowed from the training library,
+magnitude sized from the target's own precursor window:
 
-**Early-warning replay.** Recall 0.583 (7/12), average lead 80 minutes, control
-false-positive rate 0.0076, with leave-one-event-out matching. Growing the
-analog library from 3 usable references to 11 moved recall from 0.25 to 0.583,
-which says the earlier result was limited by library size rather than by method.
-The declared exploratory target (recall ≥ 0.75) is still not met.
+| variant | median VaR gap | median ES gap | within 20% |
+|---|---:|---:|---:|
+| raw | 76.5% | 81.3% | 0/4 |
+| amplified | 60.8% | 68.7% | 0/4 |
+| **amplified_median** | **19.6%** | **36.0%** | **1/4** |
+
+`amplified_median` is clearly the best variant and is selected, but **it does
+not meet tolerance**. Predicting crisis magnitude from pre-crisis data remains
+unsolved here: the crisis-to-precursor amplification ranges from 1.0 to 11.1
+across training events, and a single median cannot capture that spread.
+
+**Early-warning replay.** Recall 0.435 (10/23), average lead 94 minutes, control
+false-positive rate 0.0072, with leave-one-event-out matching. The declared
+exploratory target (recall ≥ 0.75) is not met.
+
+**Every honest expansion has moved the numbers down.** Each time the sample grew,
+the earlier figure proved optimistic:
+
+| | 4 events | 12 events | 23 events |
+|---|---:|---:|---:|
+| in-sample within 20% | 3/4 | 7/12 | 10/17 |
+| early-warning recall | 0.25 | 0.583 | 0.435 |
+| out-of-sample median VaR gap | — | 15.4% (n=2) | 19.6% (n=4) |
+| out-of-sample median ES gap | — | 5.9% (n=2) | 36.0% (n=4) |
 
 **What does not work yet.**
 
-1. **Everything above is in-sample.** The HMM is fitted on all events and each
-   scenario is scored on the event it was fitted to. The frozen split exists but
-   the pipeline does not yet respect it. → W6.
-2. **Five of twelve events fail the risk-metric gate**, two of them clearly.
-3. **Twelve events still cannot support an aggregate claim.** The split manifest
-   enforces this itself: `claim_level: EXPLORATORY`,
-   `reporting_mode: event_by_event_only`.
-
-**Fixed in W2 — look-ahead leakage in the early-warning replay.** Each
-fingerprint now carries two signatures over two windows: `crisis_signature`
-(`[onset−3h, onset+1h]`, used to fit scenario coins, where the crash belongs)
-and `precursor_signature` (strictly before onset, used for early-warning
-matching). Matching also holds out the event under evaluation. Effect on the
-replay:
-
-| | before | after |
-|---|---:|---:|
-| average lead | 130.0 min | **67.0 min** |
-| recall | 0.25 | 0.25 |
-| control false-positive rate | 0.0311 | **0.0072** |
-| `ftx_collapse_2022` peak CPS | 97.3 | **32.8** |
-
-Lead time was inflated roughly 2× by the leak, and one event's score was almost
-entirely self-matching. Scenario-coin calibration error is unchanged
-(0.069–0.093), confirming the split did not degrade scenario generation.
+1. **Out-of-sample scenario forecasting does not meet tolerance** (1 of 4).
+2. **The early-warning replay is still in-sample** for regime labels: the HMM is
+   fitted on all events, though the analog library is restricted to train.
+3. **final_test has never been scored.** Validation says the protocol is not
+   ready, and a holdout is a single-use resource.
 
 Full findings: [`AUDIT_REPORT.md`](AUDIT_REPORT.md). Plan:
 [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
@@ -145,49 +142,44 @@ docs/theory/             formalism, variance scaling, market mapping
 ## Data
 
 BTCUSDT 1-minute klines from [Binance Vision](https://data.binance.vision)
-(public, no licence constraint). 73,440 bars over 2019-09 to 2024-04, complete
-coverage with no zero-volume bars.
+(public, no licence constraint). 99,360 bars across 23 crisis windows spanning
+2017-08 to 2025-10, complete coverage with no zero-volume bars.
 
-**Twelve crisis windows**, declared in
-[`config/track_b_data.yaml`](config/track_b_data.yaml). Selection was made on
-measured data, not on recollection: a candidate is included when the worst
-forward 30-minute return inside its window is at or below **−7.76%**, the
-weakest of the four events this project started with.
+**Events are discovered, not remembered.** `scripts/discover_crisis_events.py`
+screens all 3,240 days BTCUSDT has traded on daily bars, then measures every
+resulting cluster on one-minute bars using worst forward-30m, the same statistic
+`detect_crisis_onset` uses. A cluster is accepted at or below -7.76 percent, the
+weakest of the four events this project started with. Windows are a uniform
+three days centred on the worst 30-minute move.
 
-| event | window | worst fwd-30m | split |
-|---|---|---:|---|
-| sept_selloff_2019 | 2019-09-23 → 26 | −9.83% | train |
-| covid_dump_2020 | 2020-03-09 → 20 | −23.06% | train |
-| pre_halving_dump_2020 | 2020-05-09 → 11 | −13.98% | train |
-| feb_correction_2021 | 2021-02-21 → 23 | −10.02% | train |
-| hashrate_crash_2021 | 2021-04-17 → 19 | −12.03% | train |
-| china_ban_2021 | 2021-05-18 → 20 | −20.22% | train |
-| el_salvador_2021 | 2021-09-06 → 08 | −13.95% | train |
-| omicron_flash_2021 | 2021-12-03 → 05 | −15.36% | validation |
-| luna_collapse_2022 | 2022-05-08 → 13 | −7.81% | validation |
-| ftx_collapse_2022 | 2022-11-07 → 11 | −7.76% | **final test** |
-| august_slide_2023 | 2023-08-16 → 18 | −8.73% | **final test** |
-| iran_weekend_2024 | 2024-04-12 → 14 | −8.66% | **final test** |
+The scan rediscovered all twelve hand-picked events with matching measurements,
+and found eleven more that were not on the list, including one in 2025 the
+author had no knowledge of. Two hand-written entries had already turned out not
+to be crashes at all. A remembered name is not evidence.
 
-Seven candidates were dropped by the same rule and recorded in the config so the
-choice is auditable. The measurements corrected two guesses: BTC rallied through
-the March 2023 SVB/USDC depeg (−1.84%, not a crypto crash), and the June 2022
-Celsius freeze has the second-largest window drawdown in the whole candidate set
-(−29.1%) but its fastest 30-minute move is only −3.72%. Celsius is a gradual
-selloff, a different regime from the fast crash this onset definition is built
-for; covering it needs a second onset definition.
+| split | n | span |
+|---|---:|---|
+| train | 13 | 2017-08 to 2021-02 |
+| validation | 4 | 2021-04 to 2021-12 |
+| final test | 6 | 2022-05 to 2025-10 |
+
+**The split is frozen and hash-verified.** `load_frozen_split` checks the
+manifest against its own hash on every read, so an edited manifest cannot move
+an event out of the holdout. At 23 events the manifest reports
+`claim_level: VALIDATION_ELIGIBLE` and
+`reporting_mode: aggregate_metrics_with_event_intervals`. Both are permissions,
+not results.
+
+**Holdout hygiene.** Four of the six final-test events were computed and seen
+during earlier in-sample runs, before the split filter existed; two
+(`crisis_2024_01_03`, `crisis_2025_10_10`) have never been touched. The split
+was not adjusted to avoid this, since choosing a holdout to suit the author is
+what freezing exists to prevent. Any final-test report must separate the two
+clean events.
 
 Each event also yields a negative control: the lowest-volatility non-onset day
 inside its window. These are adjacent days rather than embargo-separated
 periods, so the control false-positive rate is optimistic.
-
-**The split is frozen.** `scripts/build_event_split.py` writes
-`data/track_b/splits/split_manifest.json` once, with a SHA-256 over the event
-catalog; rebuilding it with different data or fractions raises rather than
-overwriting, so the holdout cannot be redrawn after seeing a result. The
-manifest reports `claim_level: EXPLORATORY` (12 events, below its own threshold
-of 15) and `reporting_mode: event_by_event_only` (3 final-test events, below its
-threshold of 5 for aggregate reporting).
 
 ## History
 
