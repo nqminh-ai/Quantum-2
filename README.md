@@ -288,13 +288,34 @@ says nothing about a trained model, but it was seen, and the split is no longer
 untouched. `train_dsqw.py` now refuses a second scoring without
 `--rescore-spent-holdout`, the same guard the scenario holdout carries.
 
-**Early warning, where the sample is not the limit.** The scenario task is
-capped by the number of events; the per-minute task is not — 452,603 supervised
-samples across the same 233 events, 1.5% positive. Four arms on identical
-samples and splits: base rate, 30-minute realized volatility, logistic
-regression on the hand-crafted statistics, and the same dilated causal encoder
-with a binary head. Average precision is the headline; at a 1.5% base rate,
-accuracy is meaningless and ROC-AUC is flattered by the negative class.
+### Early warning, where the sample is not the limit
+
+The scenario task is capped by the number of events; the per-minute task is not
+— 452,603 supervised samples across the same 233 events, 1.5% positive. Four
+arms on identical samples and splits. Average precision is the headline; at a
+1.5% base rate, accuracy is meaningless and ROC-AUC is flattered by the negative
+class.
+
+| model | avg precision | lift over base | ROC-AUC | recall @ 1% alerts |
+|---|---:|---:|---:|---:|
+| `prevalence` | 0.0148 | 1.00 | 0.500 | 1.1% |
+| **`volatility`** | **0.0664** | **4.50** | **0.762** | **11.7%** |
+| `logistic` | 0.0502 | 3.40 | 0.710 | 5.2% |
+| `temporal_cnn` | 0.0425 | 2.88 | 0.725 | 5.2% |
+
+**A one-line classical statistic beats the 20,000-parameter network, and beats
+it clearly.** Realized volatility over the last 30 minutes reaches 4.5× the base
+rate; the temporal CNN reaches 2.88×, below even logistic regression on
+hand-crafted features. On the sample size that was supposed to remove the
+constraint, the deep model is the worst of the three signals.
+
+One asymmetry in the comparison is worth naming rather than explaining away: the
+volatility baseline is self-normalizing, since it measures dispersion inside its
+own window, while the network sees features standardized with global statistics,
+where an asset's typical volatility level can dominate its variation. That is a
+difference in input representation, not in tuning effort, and it is a specific
+testable hypothesis rather than a reason to discount the result. The result
+above stands as the comparison that was run.
 
 **Every honest expansion has moved the numbers down.** Each time the sample grew,
 the earlier figure proved optimistic:

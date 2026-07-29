@@ -12,7 +12,7 @@
   "alert_budget": 0.01,
   "base_rate": 0.01475580587917599,
   "negatives_per_positive": 20,
-  "seeds": 1,
+  "seeds": 3,
   "split_sizes": {
     "train": {
       "samples": 235811,
@@ -31,8 +31,8 @@
     "prevalence": {
       "average_precision": 0.01475580587917599,
       "roc_auc": 0.5,
-      "recall_at_budget": 1.0,
-      "alert_rate": 1.0,
+      "recall_at_budget": 0.011111111111111112,
+      "alert_rate": 0.01000115731810817,
       "positives": 1530,
       "samples": 103688
     },
@@ -53,11 +53,11 @@
       "samples": 103688
     },
     "temporal_cnn": {
-      "average_precision": 0.043581681834659304,
-      "roc_auc": 0.7331584760348797,
-      "recall_at_budget": 0.058823529411764705,
+      "average_precision": 0.04254710324968453,
+      "roc_auc": 0.724893220425228,
+      "recall_at_budget": 0.05206971677559913,
       "alert_rate": 0.01000115731810817,
-      "average_precision_std": 0.0,
+      "average_precision_std": 0.0007516986715366071,
       "positives": 1530,
       "samples": 103688
     }
