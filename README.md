@@ -11,11 +11,15 @@ so every quantum result has something to be measured against.
 
 Why the activity count is random: a constant-duration QRW has skew bounded near
 ±1 and kurtosis near 4, while real crisis returns here reach skew −2.1 and
-kurtosis 7.7. Three of the four events lie outside the joint region a
-constant-duration walk can reach at all. Subordinating the walk to a
-heavy-tailed event count opens that region, and it says something plausible
-about markets: activity is bursty, so most sub-periods carry few price-moving
-events and a minority carry many.
+kurtosis 7.7, so many events lie outside the joint region such a walk can reach
+at all. Subordinating the walk to a heavy-tailed event count opens that region,
+and it says something plausible about markets: activity is bursty, so most
+sub-periods carry few price-moving events and a minority carry many.
+
+The walk also exists as a **differentiable PyTorch layer**, so a neural encoder
+can emit its parameters from pre-onset data and gradients flow back through the
+unitary evolution. That turns "can a crisis shape be predicted?" into a question
+with a proper ablation rather than a hand-crafted feature list.
 
 ---
 
@@ -24,8 +28,14 @@ events and a minority carry many.
 | Claim level | `EXPLORATORY_RESEARCH` |
 |---|---|
 | Predictive validation | **No — tested on a held-out set and failed** |
-| Validation scope | 23 crisis events, BTCUSDT 1-minute bars; holdout spent |
-| Held-out result | **0 of 6** within ±20% on VaR95 and ES95 |
+| Scenario holdout | 23 BTCUSDT events; spent, **0 of 6** within ±20% |
+| Cross-asset check | 17 never-seen ETHUSDT events, **7 of 17**, median VaR gap 18.8% |
+| Learned conditioning | 233 events, 7 assets; best rung **16.7%** within ±20% |
+| Early warning | classical volatility beats the deep model, 0.066 vs 0.043 AP |
+
+**Nothing here forecasts a crisis.** Every headline is a measured failure with a
+named cause, and the failures are the contribution: they are what the evaluation
+machinery was built to be able to detect.
 
 This repository is an **engineering prototype with a working scientific core,
 not a validated forecasting system**. The distinction is enforced in code:
@@ -430,21 +440,57 @@ src/governance/          claim-level policy enforced at runtime
 src/data/                artifact provenance (content-addressed feature cache)
 src/dashboard/           Streamlit crisis monitor
 notebooks/               numerical verification of the DTQRW formalism
-docs/theory/             formalism, variance scaling, market mapping
+docs/theory/             formalism, variance scaling, market mapping,
+                         and the differentiable-walk derivation
+```
+
+Learned conditioning lives alongside, not inside, the classical pipeline:
+
+```
+src/models/
+  qrw_torch.py           the walk as a PyTorch layer; matches numpy to 1e-12
+  dsqw.py                encoder, the four ablation rungs, proper scores
+  conformal.py           distribution-free intervals + exchangeability check
+scripts/
+  discover_crisis_events.py   scan any symbol for crises
+  build_ml_dataset.py         per-event windows, split by date
+  build_ews_dataset.py        per-minute windows for early warning
+  train_dsqw.py               the ladder, conformal, guarded test scoring
+  train_ews.py                deep early warning vs classical baselines
 ```
 
 ## Data
 
-BTCUSDT 1-minute klines from [Binance Vision](https://data.binance.vision)
-(public, no licence constraint). 99,360 bars across 23 crisis windows spanning
-2017-08 to 2025-10, complete coverage with no zero-volume bars.
+1-minute klines from [Binance Vision](https://data.binance.vision) (public, no
+licence constraint). The scenario pipeline runs on BTCUSDT: 99,360 bars across
+23 crisis windows spanning 2017-08 to 2025-10, complete coverage with no
+zero-volume bars. The learned-conditioning lane adds six more assets.
+
+| asset | events | first traded |
+|---|---:|---|
+| BTCUSDT | 23 | 2017-08 |
+| ETHUSDT | 35 | 2017-08 |
+| BNBUSDT | 29 | 2017-11 |
+| XRPUSDT | 41 | 2018-05 |
+| ADAUSDT | 38 | 2018-04 |
+| LTCUSDT | 41 | 2017-12 |
+| SOLUSDT | 26 | 2020-08 |
+| **total** | **233** | 99 distinct dates |
 
 **Events are discovered, not remembered.** `scripts/discover_crisis_events.py`
-screens all 3,240 days BTCUSDT has traded on daily bars, then measures every
+screens every day an asset has traded on daily bars, then measures each
 resulting cluster on one-minute bars using worst forward-30m, the same statistic
 `detect_crisis_onset` uses. A cluster is accepted at or below -7.76 percent, the
 weakest of the four events this project started with. Windows are a uniform
-three days centred on the worst 30-minute move.
+three days centred on the worst 30-minute move. The same rule and threshold
+apply to every asset.
+
+**233 events are not 233 independent observations.** Crises are largely
+market-wide: 233 events fall on only 99 distinct dates, and on the 18 dates
+BTCUSDT and ETHUSDT share, severities correlate at r = 0.78. Every split in the
+learned-conditioning lane is therefore by date, not by (asset, event). Counting
+asset-event pairs as independent is the easiest way to overstate a sample here,
+and this project does not.
 
 The scan rediscovered all twelve hand-picked events with matching measurements,
 and found eleven more that were not on the list, including one in 2025 the
