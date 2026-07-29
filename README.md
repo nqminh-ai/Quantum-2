@@ -285,6 +285,8 @@ Full findings: [`AUDIT_REPORT.md`](AUDIT_REPORT.md). Plan:
 ```bash
 pip install -r requirements.txt
 make all          # import -> ... -> backtest -> finalize -> audit -> validate
+make scan         # discover crisis events on all seven assets
+make learned      # ladder + conformal, then deep early warning
 make dashboard    # Streamlit crisis monitor (or: start.bat on Windows)
 make test
 ```

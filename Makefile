@@ -1,4 +1,5 @@
-.PHONY: all import split regimes fingerprints calibrate backtest finalize audit validate drift test dashboard clean
+.PHONY: all import split regimes fingerprints calibrate backtest finalize audit validate drift
+.PHONY: scan crossasset mldata ewsdata ladder ews learned test dashboard clean
 
 # Quantum crisis-scenario simulation — single pipeline.
 #
@@ -12,6 +13,14 @@
 #   audit       choose the forecast protocol by leave-one-out on train events
 #   validate    score that protocol out of sample on the validation events
 #   drift       test whether crisis severity is stationary across the history
+#
+# Learned conditioning (a separate lane; `make learned` runs it end to end):
+#   scan        discover crisis events on every asset, not just BTCUSDT
+#   crossasset  apply the BTCUSDT-trained forecast unchanged to another asset
+#   mldata      per-event windows: pre-onset input, strictly post-onset target
+#   ewsdata     per-minute windows for the early-warning task
+#   ladder      the four-rung ablation, plus conformal intervals
+#   ews         deep early warning against classical baselines
 all: validate drift
 
 import:
@@ -62,3 +71,31 @@ clean:
 	rm -rf results/track_b/demo
 	rm -f results/track_b/ews_backtest.json results/track_b/regime_classifier.pkl
 	rm -rf .test-tmp-*
+
+# --- learned conditioning -----------------------------------------------------
+# Assets beyond BTCUSDT. Each scan caches under its own symbol; a shared cache
+# key silently replayed BTCUSDT's archives for every other asset once already.
+ASSETS = ETHUSDT BNBUSDT XRPUSDT ADAUSDT LTCUSDT SOLUSDT
+
+scan:
+	python scripts/discover_crisis_events.py
+	@for symbol in $(ASSETS); do python scripts/discover_crisis_events.py --symbol $$symbol --output reports/track_b/event_discovery_`echo $$symbol | tr A-Z a-z`.json || exit 1; done
+
+# The BTCUSDT holdout is spent, so generalization evidence has to come from
+# events this analysis has never seen.
+crossasset: calibrate
+	python scripts/cross_asset_test.py
+
+mldata:
+	python scripts/build_ml_dataset.py
+
+ewsdata:
+	python scripts/build_ews_dataset.py
+
+ladder: mldata
+	python scripts/train_dsqw.py
+
+ews: ewsdata
+	python scripts/train_ews.py
+
+learned: ladder ews
