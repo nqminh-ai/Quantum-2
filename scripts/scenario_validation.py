@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -115,6 +116,27 @@ def amplification(
     if abs(precursor.slope) < 1e-12:
         return 1.0
     return float(crisis.slope / precursor.slope)
+
+
+def check_holdout_is_unspent(destination: Path, *, rescore: bool) -> None:
+    """Refuse to score ``final_test`` twice without an explicit override.
+
+    A holdout answers one question once. Scoring it repeatedly while anything
+    upstream changes turns it into a second validation set, and the number stops
+    meaning what the report says it means. The prior result is the evidence that
+    the question was already asked, so it is what blocks the rerun.
+    """
+    if rescore or not destination.exists():
+        return
+    previous = json.loads(destination.read_text(encoding="utf-8"))
+    scored_at = previous.get("generated_at", "an earlier run")
+    raise SystemExit(
+        f"final_test has already been scored ({scored_at}); its result is in "
+        f"{destination}. A holdout is single-use: rerunning it after seeing the "
+        "first answer is how a holdout becomes a validation set. Pass "
+        "--rescore-spent-holdout if the rerun is genuinely intended, and say so "
+        "in the report."
+    )
 
 
 def crisis_scale(
@@ -250,12 +272,42 @@ def main() -> None:
     )
     parser.add_argument("--variant", choices=[*VARIANTS, "both"], default="both")
     parser.add_argument("--output")
+    parser.add_argument(
+        "--rescore-spent-holdout",
+        action="store_true",
+        help=(
+            "Score final_test again after it has already been scored. Every "
+            "rerun weakens the result; the first one is the honest one."
+        ),
+    )
     args = parser.parse_args()
 
     config = yaml.safe_load(project_path(args.config).read_text(encoding="utf-8"))
     settings = config.get("scenario_calibration", {})
     horizon = int(settings.get("n_steps", 30))
     tolerance = float(settings.get("risk_metric_tolerance", 0.20))
+
+    destination = project_path(
+        args.output or f"reports/track_b/scenario_validation_{args.target_split}.json"
+    )
+    if args.target_split == "final_test":
+        check_holdout_is_unspent(destination, rescore=args.rescore_spent_holdout)
+        # Scoring the holdout with a variant other than the one training data
+        # chose would make it a selection set. The audit is the record of that
+        # choice, so it has to exist and it has to agree.
+        audit_path = project_path("reports/track_b/analog_selection_audit.json")
+        if not audit_path.exists():
+            raise FileNotFoundError(
+                f"{audit_path.relative_to(ROOT)} is missing; run "
+                "scripts/analog_selection_audit.py before spending the holdout"
+            )
+        audited = json.loads(audit_path.read_text(encoding="utf-8"))
+        if audited.get("selected_variant") != SELECTED_VARIANT:
+            raise ValueError(
+                f"the audit selected {audited.get('selected_variant')!r} but this "
+                f"script reports {SELECTED_VARIANT!r}. Reconcile them before "
+                "scoring the holdout."
+            )
 
     frozen = load_frozen_split(project_path("data/track_b/splits/split_manifest.json"))
     builder = CrisisFingerprinter()
@@ -366,6 +418,7 @@ def main() -> None:
             validation_scope=f"out_of_sample_scenario_forecast_{args.target_split}",
         ),
         "protocol": "unconditional_library_median_scenario",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "selected_variant": SELECTED_VARIANT,
         "selection_basis": (
             "leave-one-out over the 13 training events, not this split; see "
@@ -382,9 +435,6 @@ def main() -> None:
         "summary": summary,
         "results": rows,
     }
-    destination = project_path(
-        args.output or f"reports/track_b/scenario_validation_{args.target_split}.json"
-    )
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(
         json.dumps(checkpoint, indent=2, ensure_ascii=False), encoding="utf-8"

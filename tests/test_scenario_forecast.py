@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import copy
+import json
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from scripts.scenario_validation import (
+    SELECTED_VARIANT,
     VARIANTS,
     amplification,
+    check_holdout_is_unspent,
     forecast,
     library_constants,
     precursor_returns,
@@ -107,7 +111,7 @@ def test_unconditional_ignores_the_target_and_the_analog_completely() -> None:
     """The selected variant has no event-specific input, and that is the finding.
 
     Leave-one-out on the training events showed a matched analog scores 0/13
-    while the unmatched median scores 5/13, so the protocol deliberately reads
+    while the unmatched median scores 7/13, so the protocol deliberately reads
     nothing about the event it is forecasting. A future change that quietly
     reintroduces target-specific data would make the reported numbers mean
     something different, so the independence is pinned here.
@@ -180,3 +184,32 @@ def test_library_constants_are_medians_of_the_training_events() -> None:
 def test_library_constants_reject_an_empty_library() -> None:
     with pytest.raises(ValueError, match="at least one training event"):
         library_constants(_simulator(), {}, 20)
+
+
+def test_holdout_refuses_a_second_scoring(tmp_path) -> None:
+    """A holdout answers one question once."""
+    destination = tmp_path / "scenario_validation_final_test.json"
+    check_holdout_is_unspent(destination, rescore=False)  # unspent: allowed
+    destination.write_text(
+        json.dumps({"generated_at": "2026-07-29T00:00:00+00:00"}), encoding="utf-8"
+    )
+    with pytest.raises(SystemExit, match="already been scored"):
+        check_holdout_is_unspent(destination, rescore=False)
+
+
+def test_holdout_rescore_needs_an_explicit_override(tmp_path) -> None:
+    destination = tmp_path / "scenario_validation_final_test.json"
+    destination.write_text(json.dumps({"generated_at": "x"}), encoding="utf-8")
+    check_holdout_is_unspent(destination, rescore=True)
+
+
+def test_selected_variant_is_the_one_the_audit_chose() -> None:
+    """The holdout may only be spent on the variant training data picked.
+
+    Scoring it on any other variant would make the holdout a selection set.
+    """
+    audit = Path("reports/track_b/analog_selection_audit.json")
+    if not audit.exists():
+        pytest.skip("audit checkpoint not built")
+    chosen = json.loads(audit.read_text(encoding="utf-8"))["selected_variant"]
+    assert chosen == SELECTED_VARIANT

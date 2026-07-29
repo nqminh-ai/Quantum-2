@@ -1,4 +1,4 @@
-.PHONY: all import split regimes fingerprints calibrate backtest finalize audit validate test dashboard clean
+.PHONY: all import split regimes fingerprints calibrate backtest finalize audit validate drift test dashboard clean
 
 # Quantum crisis-scenario simulation — single pipeline.
 #
@@ -11,7 +11,8 @@
 #   finalize    audit every gate and build the demo state
 #   audit       choose the forecast protocol by leave-one-out on train events
 #   validate    score that protocol out of sample on the validation events
-all: validate
+#   drift       test whether crisis severity is stationary across the history
+all: validate drift
 
 import:
 	python scripts/track_b_import_data.py
@@ -44,6 +45,11 @@ audit: finalize
 
 validate: audit
 	python scripts/scenario_validation.py
+
+# Diagnostic behind the held-out failure: the constant is fitted on an era
+# whose crises were 23 percent more severe than the holdout era's.
+drift: calibrate
+	python scripts/severity_drift.py
 
 test:
 	python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-full

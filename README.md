@@ -23,8 +23,9 @@ events and a minority carry many.
 
 | Claim level | `EXPLORATORY_RESEARCH` |
 |---|---|
-| Predictive validation | **No** |
-| Validation scope | 23 crisis events, BTCUSDT 1-minute bars; final test unscored |
+| Predictive validation | **No — tested on a held-out set and failed** |
+| Validation scope | 23 crisis events, BTCUSDT 1-minute bars; holdout spent |
+| Held-out result | **0 of 6** within ±20% on VaR95 and ES95 |
 
 This repository is an **engineering prototype with a working scientific core,
 not a validated forecasting system**. The distinction is enforced in code:
@@ -120,6 +121,51 @@ every time cannot size the largest events. Its two validation failures are
 just past tolerance. An unconditional forecast is a floor to build on, not a
 risk system.
 
+---
+
+## Held-out test — spent, and failed
+
+The holdout was scored once, on 2026-07-29, with the variant chosen beforehand
+on the 13 training events. The selection is recorded in
+[`analog_selection_audit.json`](reports/track_b/) and was not revisited
+afterwards. `scenario_validation.py` now refuses a second scoring without an
+explicit override, because a holdout re-run after seeing the first answer is a
+validation set.
+
+**`unconditional` scored 0 of 6.** Median VaR95 gap 30.5%, median ES95 gap
+42.0%.
+
+| event | VaR95 gap | ES95 gap | contamination |
+|---|---:|---:|---|
+| crisis_2022_05_11 | 27.2% | 37.0% | seen in earlier in-sample runs |
+| crisis_2022_11_08 | 55.9% | 67.4% | seen in earlier in-sample runs |
+| crisis_2023_08_17 | 33.8% | 46.9% | seen in earlier in-sample runs |
+| **crisis_2024_01_03** | **60.6%** | **58.5%** | **never touched** |
+| crisis_2024_04_13 | 18.0% | 31.6% | seen in earlier in-sample runs |
+| **crisis_2025_10_10** | **22.6%** | **20.7%** | **never touched** |
+
+The two never-touched events are the cleanest evidence in the project, and they
+are 0 of 2. Every other variant also scored 0 of 6, and their ordering matched
+the training ordering exactly — `unconditional` 30.5%, `amplified_median` 48.8%,
+`amplified` 71.0%, `raw` 82.6% — so the selection procedure was right about
+which was best and wrong about whether any was good enough.
+
+**Why it failed, measured.** Crisis severity is not stationary. Across all 23
+events, realized VaR95 trends milder with time (Spearman **ρ = +0.44,
+p = 0.036**), and the training and holdout eras differ significantly
+(Mann-Whitney **p = 0.037**). Training crises have a median VaR95 of −7.07%
+against the holdout era's −5.75%, so a constant fitted on training data misses
+the later era's own level by **23%** — which exceeds the 20% tolerance before
+anything else goes wrong. A chronological split places the constant in the wrong
+era by construction. Evidence: `make drift`,
+[`severity_drift.json`](reports/track_b/).
+
+That diagnosis is not a rescue. Refitting the constant on holdout data would
+score well and would mean nothing, because that number is unavailable at
+forecast time and the holdout is spent. A recency-weighted constant is a
+specific and testable idea, but it can only be tested honestly on new data or on
+a redesigned protocol that never sees these six events.
+
 **Early-warning replay.** Recall 0.435 (10/23), average lead 94 minutes, control
 false-positive rate 0.0072, with leave-one-event-out matching. The declared
 exploratory target (recall ≥ 0.75) is not met.
@@ -155,8 +201,8 @@ moved in-sample reproduction to 15/17 without any change to the model.
    predict a crisis coin at all, and nothing pre-onset does that here.
 3. **The early-warning replay is still in-sample** for regime labels: the HMM is
    fitted on all events, though the analog library is restricted to train.
-4. **final_test has never been scored.** A holdout is a single-use resource, and
-   the protocol passes 2 of 4 validation events.
+4. **The held-out test failed, 0 of 6.** Including 0 of 2 on the events that had
+   never been touched. The holdout is spent and cannot answer another question.
 
 Full findings: [`AUDIT_REPORT.md`](AUDIT_REPORT.md). Plan:
 [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).

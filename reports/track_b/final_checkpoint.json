@@ -15,8 +15,8 @@
     "all_tests_pass": true
   },
   "skipped_checks": [],
-  "test_count": 126,
-  "test_output_tail": "126 passed in 10.41s",
+  "test_count": 130,
+  "test_output_tail": "130 passed in 10.39s",
   "label_rows": 98026,
   "demo_rows": 98026,
   "fingerprint_count": 23,

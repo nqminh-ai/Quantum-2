@@ -1,0 +1,222 @@
+{
+  "status": "ENGINEERING_PASS",
+  "claim_level": "EXPLORATORY_RESEARCH",
+  "predictive_validation": false,
+  "validation_scope": "stationarity_diagnostic_all_events",
+  "purpose": "explain the holdout result; not a forecast and not a fix",
+  "horizon_minutes": 30,
+  "trend_vs_time": {
+    "var_95": {
+      "spearman_rho": 0.43873517786561267,
+      "p_value": 0.0362338973900881
+    },
+    "es_95": {
+      "spearman_rho": 0.33695652173913043,
+      "p_value": 0.11589212053097471
+    },
+    "peak_drawdown_pct": {
+      "spearman_rho": 0.12648221343873517,
+      "p_value": 0.5652386723187265
+    }
+  },
+  "era_comparison": {
+    "train_median_var_95": -0.07072112120133704,
+    "train_range": [
+      -0.14074771757330798,
+      -0.010019009037485737
+    ],
+    "final_test_median_var_95": -0.0574790434838178,
+    "final_test_range": [
+      -0.06356502321153154,
+      -0.04667931741375462
+    ],
+    "mann_whitney_p": 0.03648827952233525,
+    "constant_mismatch_fraction": 0.23038096869596159
+  },
+  "events": [
+    {
+      "event": "crisis_2017_08_22",
+      "split": "development_train",
+      "onset": "2017-08-22T05:26:00+00:00",
+      "var_95": -0.06588377027250959,
+      "es_95": -0.0721492342275635,
+      "peak_drawdown_pct": -11.971603074780123
+    },
+    {
+      "event": "crisis_2017_09_04",
+      "split": "development_train",
+      "onset": "2017-09-04T07:06:00+00:00",
+      "var_95": -0.08330480881992663,
+      "es_95": -0.09078080679314067,
+      "peak_drawdown_pct": -9.815067471772688
+    },
+    {
+      "event": "crisis_2017_11_29",
+      "split": "development_train",
+      "onset": "2017-11-29T19:10:00+00:00",
+      "var_95": -0.06973991542181802,
+      "es_95": -0.10747363652854315,
+      "peak_drawdown_pct": -22.007928218761876
+    },
+    {
+      "event": "crisis_2018_01_11",
+      "split": "development_train",
+      "onset": "2018-01-11T04:05:00+00:00",
+      "var_95": -0.08388636727769203,
+      "es_95": -0.10865539672069288,
+      "peak_drawdown_pct": -21.70388752165109
+    },
+    {
+      "event": "crisis_2019_02_24",
+      "split": "development_train",
+      "onset": "2019-02-24T13:46:00+00:00",
+      "var_95": -0.0739357284701252,
+      "es_95": -0.0794483272798095,
+      "peak_drawdown_pct": -10.05674417932797
+    },
+    {
+      "event": "crisis_2019_05_17",
+      "split": "development_train",
+      "onset": "2019-05-17T02:40:00+00:00",
+      "var_95": -0.058641457571693145,
+      "es_95": -0.06877388919631303,
+      "peak_drawdown_pct": -11.213840009590093
+    },
+    {
+      "event": "crisis_2019_06_27",
+      "split": "development_train",
+      "onset": "2019-06-26T20:14:00+00:00",
+      "var_95": -0.0821039028561982,
+      "es_95": -0.10121526566012978,
+      "peak_drawdown_pct": -14.363922020188124
+    },
+    {
+      "event": "crisis_2019_09_24",
+      "split": "development_train",
+      "onset": "2019-09-24T18:31:00+00:00",
+      "var_95": -0.08032370769818575,
+      "es_95": -0.08887704786440082,
+      "peak_drawdown_pct": -11.330886110271043
+    },
+    {
+      "event": "crisis_2020_03_12",
+      "split": "development_train",
+      "onset": "2020-03-12T10:17:00+00:00",
+      "var_95": -0.14074771757330798,
+      "es_95": -0.17882231423711717,
+      "peak_drawdown_pct": -24.83221476510067
+    },
+    {
+      "event": "crisis_2020_05_10",
+      "split": "development_train",
+      "onset": "2020-05-09T23:32:00+00:00",
+      "var_95": -0.010019009037485737,
+      "es_95": -0.01181465773725713,
+      "peak_drawdown_pct": -2.173569639365913
+    },
+    {
+      "event": "crisis_2020_08_02",
+      "split": "development_train",
+      "onset": "2020-08-02T04:12:00+00:00",
+      "var_95": -0.07072112120133704,
+      "es_95": -0.09058355717050698,
+      "peak_drawdown_pct": -11.528292870854607
+    },
+    {
+      "event": "crisis_2021_01_04",
+      "split": "development_train",
+      "onset": "2021-01-04T09:46:00+00:00",
+      "var_95": -0.06415576655733615,
+      "es_95": -0.07281321005057234,
+      "peak_drawdown_pct": -14.719782053547291
+    },
+    {
+      "event": "crisis_2021_02_22",
+      "split": "development_train",
+      "onset": "2021-02-22T13:46:00+00:00",
+      "var_95": -0.036621916579931656,
+      "es_95": -0.06005241200011226,
+      "peak_drawdown_pct": -13.399828195957985
+    },
+    {
+      "event": "crisis_2021_04_18",
+      "split": "development_validation",
+      "onset": "2021-04-18T03:05:00+00:00",
+      "var_95": -0.08633002333577018,
+      "es_95": -0.10055664314303707,
+      "peak_drawdown_pct": -14.547123193069133
+    },
+    {
+      "event": "crisis_2021_05_19",
+      "split": "development_validation",
+      "onset": "2021-05-19T12:39:00+00:00",
+      "var_95": -0.13923316140528783,
+      "es_95": -0.16054947200817885,
+      "peak_drawdown_pct": -25.520227638253125
+    },
+    {
+      "event": "crisis_2021_09_07",
+      "split": "development_validation",
+      "onset": "2021-09-07T14:39:00+00:00",
+      "var_95": -0.06145975954461447,
+      "es_95": -0.09153900029726528,
+      "peak_drawdown_pct": -15.686241897355725
+    },
+    {
+      "event": "crisis_2021_12_04",
+      "split": "development_validation",
+      "onset": "2021-12-04T04:57:00+00:00",
+      "var_95": -0.07146770073048082,
+      "es_95": -0.0945222139802879,
+      "peak_drawdown_pct": -20.020905176836447
+    },
+    {
+      "event": "crisis_2022_05_11",
+      "split": "final_test",
+      "onset": "2022-05-11T12:27:00+00:00",
+      "var_95": -0.05892856979378011,
+      "es_95": -0.06970065424296062,
+      "peak_drawdown_pct": -9.129281659785505
+    },
+    {
+      "event": "crisis_2022_11_08",
+      "split": "final_test",
+      "onset": "2022-11-08T19:02:00+00:00",
+      "var_95": -0.04808273758898487,
+      "es_95": -0.05703854139546085,
+      "peak_drawdown_pct": -16.772631924928618
+    },
+    {
+      "event": "crisis_2023_08_17",
+      "split": "final_test",
+      "onset": "2023-08-17T21:14:00+00:00",
+      "var_95": -0.05602951717385549,
+      "es_95": -0.06499797765579785,
+      "peak_drawdown_pct": -10.052426544451155
+    },
+    {
+      "event": "crisis_2024_01_03",
+      "split": "final_test",
+      "onset": "2024-01-03T11:39:00+00:00",
+      "var_95": -0.04667931741375462,
+      "es_95": -0.0602549339012273,
+      "peak_drawdown_pct": -10.120502479446403
+    },
+    {
+      "event": "crisis_2024_04_13",
+      "split": "final_test",
+      "onset": "2024-04-13T19:38:00+00:00",
+      "var_95": -0.06356502321153154,
+      "es_95": -0.07254259901825506,
+      "peak_drawdown_pct": -9.292676722799165
+    },
+    {
+      "event": "crisis_2025_10_10",
+      "split": "final_test",
+      "onset": "2025-10-10T20:49:00+00:00",
+      "var_95": -0.06113912452879058,
+      "es_95": -0.07909319395864568,
+      "peak_drawdown_pct": -11.76251339789215
+    }
+  ]
+}
