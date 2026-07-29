@@ -6,199 +6,331 @@
   "backend": "native",
   "hmm_converged": true,
   "hmm_iterations": 28,
-  "source_rows": 73440,
-  "observation_rows": 72744,
-  "fit_rows": 72744,
+  "source_rows": 99360,
+  "observation_rows": 98026,
+  "fit_rows": 98026,
   "fit_stride_minutes": 1,
   "event_lengths": {
-    "sept_selloff_2019": 4291,
-    "covid_dump_2020": 15811,
-    "pre_halving_dump_2020": 2851,
-    "feb_correction_2021": 2851,
-    "hashrate_crash_2021": 2851,
-    "china_ban_2021": 2851,
-    "el_salvador_2021": 2851,
-    "omicron_flash_2021": 2851,
-    "luna_collapse_2022": 7171,
-    "ftx_collapse_2022": 5731,
-    "august_slide_2023": 2851,
-    "iran_weekend_2024": 2851,
-    "control_sept_selloff_2019_2019-09-23": 1411,
-    "control_covid_dump_2020_2020-03-10": 1411,
-    "control_pre_halving_dump_2020_2020-05-10": 1411,
-    "control_feb_correction_2021_2021-02-21": 1411,
-    "control_hashrate_crash_2021_2021-04-17": 1411,
-    "control_china_ban_2021_2021-05-18": 1411,
-    "control_el_salvador_2021_2021-09-06": 1411,
-    "control_omicron_flash_2021_2021-12-03": 1411,
-    "control_luna_collapse_2022_2022-05-08": 1411,
-    "control_ftx_collapse_2022_2022-11-07": 1411,
-    "control_august_slide_2023_2023-08-16": 1411,
-    "control_iran_weekend_2024_2024-04-12": 1411
+    "crisis_2017_08_22": 2851,
+    "crisis_2017_09_04": 2851,
+    "crisis_2017_11_29": 2851,
+    "crisis_2018_01_11": 2851,
+    "crisis_2019_02_24": 2851,
+    "crisis_2019_05_17": 2851,
+    "crisis_2019_06_27": 2851,
+    "crisis_2019_09_24": 2851,
+    "crisis_2020_03_12": 2851,
+    "crisis_2020_05_10": 2851,
+    "crisis_2020_08_02": 2851,
+    "crisis_2021_01_04": 2851,
+    "crisis_2021_02_22": 2851,
+    "crisis_2021_04_18": 2851,
+    "crisis_2021_05_19": 2851,
+    "crisis_2021_09_07": 2851,
+    "crisis_2021_12_04": 2851,
+    "crisis_2022_05_11": 2851,
+    "crisis_2022_11_08": 2851,
+    "crisis_2023_08_17": 2851,
+    "crisis_2024_01_03": 2851,
+    "crisis_2024_04_13": 2851,
+    "crisis_2025_10_10": 2851,
+    "control_crisis_2017_08_22_2017-08-21": 1411,
+    "control_crisis_2017_09_04_2017-09-03": 1411,
+    "control_crisis_2017_11_29_2017-11-28": 1411,
+    "control_crisis_2018_01_11_2018-01-12": 1411,
+    "control_crisis_2019_02_24_2019-02-23": 1411,
+    "control_crisis_2019_05_17_2019-05-18": 1411,
+    "control_crisis_2019_06_27_2019-06-28": 1411,
+    "control_crisis_2019_09_24_2019-09-23": 1411,
+    "control_crisis_2020_03_12_2020-03-11": 1411,
+    "control_crisis_2020_05_10_2020-05-10": 1411,
+    "control_crisis_2020_08_02_2020-08-03": 1411,
+    "control_crisis_2021_01_04_2021-01-03": 1411,
+    "control_crisis_2021_02_22_2021-02-21": 1411,
+    "control_crisis_2021_04_18_2021-04-17": 1411,
+    "control_crisis_2021_05_19_2021-05-18": 1411,
+    "control_crisis_2021_09_07_2021-09-06": 1411,
+    "control_crisis_2021_12_04_2021-12-03": 1411,
+    "control_crisis_2022_05_11_2022-05-10": 1411,
+    "control_crisis_2022_11_08_2022-11-07": 1411,
+    "control_crisis_2023_08_17_2023-08-16": 1411,
+    "control_crisis_2024_01_03_2024-01-04": 1411,
+    "control_crisis_2024_04_13_2024-04-12": 1411,
+    "control_crisis_2025_10_10_2025-10-09": 1411
   },
   "regime_counts": {
-    "NORMAL": 32804,
-    "PRE_CRISIS": 23969,
-    "CRISIS": 15971
+    "NORMAL": 43140,
+    "PRE_CRISIS": 33821,
+    "CRISIS": 21065
   },
   "event_regime_counts": {
-    "august_slide_2023": {
-      "CRISIS": 686,
-      "NORMAL": 524,
-      "PRE_CRISIS": 1641
+    "control_crisis_2017_08_22_2017-08-21": {
+      "CRISIS": 358,
+      "NORMAL": 391,
+      "PRE_CRISIS": 662
     },
-    "china_ban_2021": {
-      "CRISIS": 413,
-      "NORMAL": 2138,
-      "PRE_CRISIS": 300
+    "control_crisis_2017_09_04_2017-09-03": {
+      "CRISIS": 91,
+      "NORMAL": 186,
+      "PRE_CRISIS": 1134
     },
-    "control_august_slide_2023_2023-08-16": {
-      "CRISIS": 363,
-      "NORMAL": 222,
-      "PRE_CRISIS": 826
+    "control_crisis_2017_11_29_2017-11-28": {
+      "CRISIS": 13,
+      "NORMAL": 203,
+      "PRE_CRISIS": 1195
     },
-    "control_china_ban_2021_2021-05-18": {
-      "CRISIS": 126,
-      "NORMAL": 1143,
-      "PRE_CRISIS": 142
+    "control_crisis_2018_01_11_2018-01-12": {
+      "CRISIS": 0,
+      "NORMAL": 534,
+      "PRE_CRISIS": 877
     },
-    "control_covid_dump_2020_2020-03-10": {
-      "CRISIS": 213,
-      "NORMAL": 502,
+    "control_crisis_2019_02_24_2019-02-23": {
+      "CRISIS": 400,
+      "NORMAL": 612,
+      "PRE_CRISIS": 399
+    },
+    "control_crisis_2019_05_17_2019-05-18": {
+      "CRISIS": 22,
+      "NORMAL": 566,
+      "PRE_CRISIS": 823
+    },
+    "control_crisis_2019_06_27_2019-06-28": {
+      "CRISIS": 0,
+      "NORMAL": 655,
+      "PRE_CRISIS": 756
+    },
+    "control_crisis_2019_09_24_2019-09-23": {
+      "CRISIS": 370,
+      "NORMAL": 457,
+      "PRE_CRISIS": 584
+    },
+    "control_crisis_2020_03_12_2020-03-11": {
+      "CRISIS": 226,
+      "NORMAL": 622,
+      "PRE_CRISIS": 563
+    },
+    "control_crisis_2020_05_10_2020-05-10": {
+      "CRISIS": 164,
+      "NORMAL": 738,
+      "PRE_CRISIS": 509
+    },
+    "control_crisis_2020_08_02_2020-08-03": {
+      "CRISIS": 174,
+      "NORMAL": 725,
+      "PRE_CRISIS": 512
+    },
+    "control_crisis_2021_01_04_2021-01-03": {
+      "CRISIS": 277,
+      "NORMAL": 766,
+      "PRE_CRISIS": 368
+    },
+    "control_crisis_2021_02_22_2021-02-21": {
+      "CRISIS": 35,
+      "NORMAL": 973,
+      "PRE_CRISIS": 403
+    },
+    "control_crisis_2021_04_18_2021-04-17": {
+      "CRISIS": 256,
+      "NORMAL": 902,
+      "PRE_CRISIS": 253
+    },
+    "control_crisis_2021_05_19_2021-05-18": {
+      "CRISIS": 217,
+      "NORMAL": 1110,
+      "PRE_CRISIS": 84
+    },
+    "control_crisis_2021_09_07_2021-09-06": {
+      "CRISIS": 263,
+      "NORMAL": 894,
+      "PRE_CRISIS": 254
+    },
+    "control_crisis_2021_12_04_2021-12-03": {
+      "CRISIS": 481,
+      "NORMAL": 640,
+      "PRE_CRISIS": 290
+    },
+    "control_crisis_2022_05_11_2022-05-10": {
+      "CRISIS": 143,
+      "NORMAL": 1132,
+      "PRE_CRISIS": 136
+    },
+    "control_crisis_2022_11_08_2022-11-07": {
+      "CRISIS": 256,
+      "NORMAL": 1114,
+      "PRE_CRISIS": 41
+    },
+    "control_crisis_2023_08_17_2023-08-16": {
+      "CRISIS": 419,
+      "NORMAL": 289,
+      "PRE_CRISIS": 703
+    },
+    "control_crisis_2024_01_03_2024-01-04": {
+      "CRISIS": 224,
+      "NORMAL": 489,
+      "PRE_CRISIS": 698
+    },
+    "control_crisis_2024_04_13_2024-04-12": {
+      "CRISIS": 438,
+      "NORMAL": 276,
+      "PRE_CRISIS": 697
+    },
+    "control_crisis_2025_10_10_2025-10-09": {
+      "CRISIS": 199,
+      "NORMAL": 263,
+      "PRE_CRISIS": 949
+    },
+    "crisis_2017_08_22": {
+      "CRISIS": 111,
+      "NORMAL": 131,
+      "PRE_CRISIS": 2609
+    },
+    "crisis_2017_09_04": {
+      "CRISIS": 201,
+      "NORMAL": 202,
+      "PRE_CRISIS": 2448
+    },
+    "crisis_2017_11_29": {
+      "CRISIS": 667,
+      "NORMAL": 860,
+      "PRE_CRISIS": 1324
+    },
+    "crisis_2018_01_11": {
+      "CRISIS": 386,
+      "NORMAL": 1265,
+      "PRE_CRISIS": 1200
+    },
+    "crisis_2019_02_24": {
+      "CRISIS": 639,
+      "NORMAL": 1548,
+      "PRE_CRISIS": 664
+    },
+    "crisis_2019_05_17": {
+      "CRISIS": 452,
+      "NORMAL": 1499,
+      "PRE_CRISIS": 900
+    },
+    "crisis_2019_06_27": {
+      "CRISIS": 873,
+      "NORMAL": 1456,
+      "PRE_CRISIS": 522
+    },
+    "crisis_2019_09_24": {
+      "CRISIS": 745,
+      "NORMAL": 975,
+      "PRE_CRISIS": 1131
+    },
+    "crisis_2020_03_12": {
+      "CRISIS": 1291,
+      "NORMAL": 1021,
+      "PRE_CRISIS": 539
+    },
+    "crisis_2020_05_10": {
+      "CRISIS": 958,
+      "NORMAL": 1196,
+      "PRE_CRISIS": 697
+    },
+    "crisis_2020_08_02": {
+      "CRISIS": 617,
+      "NORMAL": 1736,
+      "PRE_CRISIS": 498
+    },
+    "crisis_2021_01_04": {
+      "CRISIS": 487,
+      "NORMAL": 1639,
+      "PRE_CRISIS": 725
+    },
+    "crisis_2021_02_22": {
+      "CRISIS": 1088,
+      "NORMAL": 1402,
+      "PRE_CRISIS": 361
+    },
+    "crisis_2021_04_18": {
+      "CRISIS": 313,
+      "NORMAL": 1842,
       "PRE_CRISIS": 696
     },
-    "control_el_salvador_2021_2021-09-06": {
-      "CRISIS": 234,
-      "NORMAL": 742,
-      "PRE_CRISIS": 435
+    "crisis_2021_05_19": {
+      "CRISIS": 612,
+      "NORMAL": 2030,
+      "PRE_CRISIS": 209
     },
-    "control_feb_correction_2021_2021-02-21": {
-      "CRISIS": 14,
-      "NORMAL": 779,
-      "PRE_CRISIS": 618
+    "crisis_2021_09_07": {
+      "CRISIS": 980,
+      "NORMAL": 1523,
+      "PRE_CRISIS": 348
     },
-    "control_ftx_collapse_2022_2022-11-07": {
-      "CRISIS": 122,
-      "NORMAL": 1206,
-      "PRE_CRISIS": 83
+    "crisis_2021_12_04": {
+      "CRISIS": 283,
+      "NORMAL": 1946,
+      "PRE_CRISIS": 622
     },
-    "control_hashrate_crash_2021_2021-04-17": {
-      "CRISIS": 128,
-      "NORMAL": 886,
-      "PRE_CRISIS": 397
+    "crisis_2022_05_11": {
+      "CRISIS": 814,
+      "NORMAL": 1702,
+      "PRE_CRISIS": 335
     },
-    "control_iran_weekend_2024_2024-04-12": {
-      "CRISIS": 383,
-      "NORMAL": 230,
-      "PRE_CRISIS": 798
+    "crisis_2022_11_08": {
+      "CRISIS": 1605,
+      "NORMAL": 1208,
+      "PRE_CRISIS": 38
     },
-    "control_luna_collapse_2022_2022-05-08": {
-      "CRISIS": 198,
-      "NORMAL": 543,
-      "PRE_CRISIS": 670
+    "crisis_2023_08_17": {
+      "CRISIS": 834,
+      "NORMAL": 639,
+      "PRE_CRISIS": 1378
     },
-    "control_omicron_flash_2021_2021-12-03": {
-      "CRISIS": 404,
-      "NORMAL": 581,
-      "PRE_CRISIS": 426
+    "crisis_2024_01_03": {
+      "CRISIS": 504,
+      "NORMAL": 1025,
+      "PRE_CRISIS": 1322
     },
-    "control_pre_halving_dump_2020_2020-05-10": {
-      "CRISIS": 129,
-      "NORMAL": 572,
-      "PRE_CRISIS": 710
+    "crisis_2024_04_13": {
+      "CRISIS": 725,
+      "NORMAL": 1048,
+      "PRE_CRISIS": 1078
     },
-    "control_sept_selloff_2019_2019-09-23": {
-      "CRISIS": 323,
-      "NORMAL": 326,
-      "PRE_CRISIS": 762
-    },
-    "covid_dump_2020": {
-      "CRISIS": 4175,
-      "NORMAL": 5864,
-      "PRE_CRISIS": 5772
-    },
-    "el_salvador_2021": {
-      "CRISIS": 822,
-      "NORMAL": 1400,
-      "PRE_CRISIS": 629
-    },
-    "feb_correction_2021": {
-      "CRISIS": 869,
-      "NORMAL": 1422,
-      "PRE_CRISIS": 560
-    },
-    "ftx_collapse_2022": {
-      "CRISIS": 1792,
-      "NORMAL": 3696,
-      "PRE_CRISIS": 243
-    },
-    "hashrate_crash_2021": {
-      "CRISIS": 232,
-      "NORMAL": 1534,
-      "PRE_CRISIS": 1085
-    },
-    "iran_weekend_2024": {
-      "CRISIS": 664,
-      "NORMAL": 736,
-      "PRE_CRISIS": 1451
-    },
-    "luna_collapse_2022": {
-      "CRISIS": 1775,
-      "NORMAL": 3898,
-      "PRE_CRISIS": 1498
-    },
-    "omicron_flash_2021": {
-      "CRISIS": 209,
-      "NORMAL": 1756,
-      "PRE_CRISIS": 886
-    },
-    "pre_halving_dump_2020": {
-      "CRISIS": 798,
-      "NORMAL": 972,
-      "PRE_CRISIS": 1081
-    },
-    "sept_selloff_2019": {
-      "CRISIS": 899,
-      "NORMAL": 1132,
-      "PRE_CRISIS": 2260
+    "crisis_2025_10_10": {
+      "CRISIS": 854,
+      "NORMAL": 710,
+      "PRE_CRISIS": 1287
     }
   },
-  "mean_confidence": 0.9668559711988213,
+  "mean_confidence": 0.9694271950161316,
   "separation": {
     "variance": {
-      "t_stat": -142.75400895501681,
+      "t_stat": -140.0943111815377,
       "p_value": 0.0,
       "significant": true,
       "insufficient_sample": false
     },
     "skewness": {
-      "t_stat": -0.6058035767480463,
-      "p_value": 0.5446500203219758,
+      "t_stat": 0.049759114862546666,
+      "p_value": 0.9603146073518,
       "significant": false,
       "insufficient_sample": false
     },
     "kurtosis": {
-      "t_stat": -35.7175521098748,
-      "p_value": 2.562291700046478e-271,
+      "t_stat": -24.31314835669034,
+      "p_value": 2.7504338772714017e-129,
       "significant": true,
       "insufficient_sample": false
     },
     "entropy": {
-      "t_stat": 27.97758866713959,
-      "p_value": 2.0795065691521242e-169,
+      "t_stat": 11.648972068240745,
+      "p_value": 2.7000665934230313e-31,
       "significant": true,
       "insufficient_sample": false
     },
     "obi": {
-      "t_stat": -2.3759956931412116,
-      "p_value": 0.01750704547844409,
+      "t_stat": -2.093340422692504,
+      "p_value": 0.03632446780428468,
       "significant": true,
       "insufficient_sample": false
     }
   },
   "separation_scope": "descriptive_cluster_diagnostic_not_validation_gate",
   "inference_mode": "causal_forward_filter",
-  "feature_cache_key": "804a33431c0a0a174ea45818a8383c73ff9f96f017692213f4a9f4bfe5998fe9",
+  "feature_cache_key": "99e7e66a22c0c0641d14f29d9019ba12400bedcf6e58732d9b16901de00841ef",
   "checks": {
     "fresh_data_loaded": true,
     "hmm_converged": true,

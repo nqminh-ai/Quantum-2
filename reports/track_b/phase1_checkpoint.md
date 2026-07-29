@@ -5,10 +5,10 @@
 **Predictive validation:** False  
 **HMM backend:** `native`  
 **HMM convergence:** True after 28 iterations  
-**Fresh source rows:** 73,440  
-**QRW observations:** 72,744  
-**HMM fit rows:** 72,744 (stride 1 minutes)  
-**Mean posterior confidence:** 0.9669
+**Fresh source rows:** 99,360  
+**QRW observations:** 98,026  
+**HMM fit rows:** 98,026 (stride 1 minutes)  
+**Mean posterior confidence:** 0.9694
 
 ## Checks
 
@@ -28,12 +28,12 @@
 
 | Regime | Rows |
 |---|---:|
-| NORMAL | 32,804 |
-| PRE_CRISIS | 23,969 |
-| CRISIS | 15,971 |
+| NORMAL | 43,140 |
+| PRE_CRISIS | 33,821 |
+| CRISIS | 21,065 |
 
 Welch test for QRW variance, NORMAL vs CRISIS:
-`t=-142.754009, p=<2.23e-308`. This is a descriptive
+`t=-140.094311, p=<2.23e-308`. This is a descriptive
 cluster diagnostic and is not part of the engineering or validation gate.
 
 The HMM is fitted with independent sequence lengths per historical event, so

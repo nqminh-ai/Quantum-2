@@ -22,76 +22,137 @@ paths:
   final_checkpoint: reports/track_b/final_checkpoint.json
   final_checkpoint_markdown: reports/track_b/final_checkpoint.md
 
-# Independent windows keep the HMM from learning transitions across unrelated
-# historical events. All timestamps are UTC and the end date is inclusive.
+# Crisis windows discovered by scanning price history, not chosen from memory.
+# scripts/discover_crisis_events.py screens every day BTCUSDT has traded on daily
+# bars, then measures each cluster on one-minute bars using worst forward-30m,
+# the same statistic detect_crisis_onset uses. Reproduce with:
+#     python scripts/discover_crisis_events.py
 #
-# Selection rule, applied to measured data rather than to recollection: an event
-# is included when the worst forward 30-minute return inside its window is at or
-# below -7.76%, which is the weakest of the four events this project started
-# with (ftx_collapse_2022). Candidates were probed against Binance Vision and
-# kept or dropped on that number alone. Every window below has complete
-# 1-minute coverage and no zero-volume bars.
+# 3240 days scanned, daily screen at -6.0%,
+# 102 clusters measured, 23 at or below
+# -7.76%. Every cluster was measured; nothing was truncated by rank.
 #
-# Dropped by the same rule, recorded so the choice is auditable:
-#   jan_correction_2021    -7.43%   yen_carry_unwind_2024  -6.76%
-#   china_mining_ban_2021  -5.89%   three_arrows_2022      -5.82%
-#   risk_off_2022          -5.09%   celsius_freeze_2022    -3.72%
-#   svb_usdc_depeg_2023    -1.84%  (BTC rallied; not a crypto crash)
-#
-# celsius_freeze_2022 is the informative exclusion: its window drawdown is
-# -29.1%, second largest in the whole candidate set, but its fastest 30-minute
-# move is only -3.72%. It is a gradual selloff, a different regime from the fast
-# crash this onset definition and fingerprint window are built for. Covering
-# gradual selloffs needs a second onset definition and is out of scope here.
+# Windows are a uniform three days centred on the worst 30-minute move, so no
+# event is described on a different footing from any other. Names are the onset
+# date rather than a popular label: the scan found eleven events that were not on
+# the hand-written list, and two hand-written entries turned out not to be crashes
+# at all, so a remembered name is not evidence.
 events:
-  - name: sept_selloff_2019          # worst fwd-30m  -9.83%
+  - name: crisis_2017_08_22
+    kind: crisis
+    start_date: "2017-08-21"
+    end_date: "2017-08-23"
+    # worst fwd-30m -8.00%, window drawdown -17.37%
+  - name: crisis_2017_09_04
+    kind: crisis
+    start_date: "2017-09-03"
+    end_date: "2017-09-05"
+    # worst fwd-30m -9.61%, window drawdown -23.58%
+  - name: crisis_2017_11_29
+    kind: crisis
+    start_date: "2017-11-28"
+    end_date: "2017-11-30"
+    # worst fwd-30m -14.57%, window drawdown -24.40%
+  - name: crisis_2018_01_11
+    kind: crisis
+    start_date: "2018-01-10"
+    end_date: "2018-01-12"
+    # worst fwd-30m -13.84%, window drawdown -23.51%
+  - name: crisis_2019_02_24
+    kind: crisis
+    start_date: "2019-02-23"
+    end_date: "2019-02-25"
+    # worst fwd-30m -9.30%, window drawdown -11.32%
+  - name: crisis_2019_05_17
+    kind: crisis
+    start_date: "2019-05-16"
+    end_date: "2019-05-18"
+    # worst fwd-30m -8.38%, window drawdown -16.79%
+  - name: crisis_2019_06_27
+    kind: crisis
+    start_date: "2019-06-26"
+    end_date: "2019-06-28"
+    # worst fwd-30m -13.36%, window drawdown -24.55%
+  - name: crisis_2019_09_24
     kind: crisis
     start_date: "2019-09-23"
-    end_date: "2019-09-26"
-  - name: covid_dump_2020            # worst fwd-30m -23.06%
+    end_date: "2019-09-25"
+    # worst fwd-30m -9.83%, window drawdown -21.89%
+  - name: crisis_2020_03_12
     kind: crisis
-    start_date: "2020-03-09"
-    end_date: "2020-03-20"
-  - name: pre_halving_dump_2020      # worst fwd-30m -13.98%
+    start_date: "2020-03-11"
+    end_date: "2020-03-13"
+    # worst fwd-30m -23.06%, window drawdown -52.20%
+  - name: crisis_2020_05_10
     kind: crisis
     start_date: "2020-05-09"
     end_date: "2020-05-11"
-  - name: feb_correction_2021        # worst fwd-30m -10.02%
+    # worst fwd-30m -13.98%, window drawdown -17.14%
+  - name: crisis_2020_08_02
+    kind: crisis
+    start_date: "2020-08-01"
+    end_date: "2020-08-03"
+    # worst fwd-30m -11.50%, window drawdown -11.53%
+  - name: crisis_2021_01_04
+    kind: crisis
+    start_date: "2021-01-03"
+    end_date: "2021-01-05"
+    # worst fwd-30m -8.48%, window drawdown -18.81%
+  - name: crisis_2021_02_22
     kind: crisis
     start_date: "2021-02-21"
     end_date: "2021-02-23"
-  - name: hashrate_crash_2021        # worst fwd-30m -12.03%
+    # worst fwd-30m -10.02%, window drawdown -22.85%
+  - name: crisis_2021_04_18
     kind: crisis
     start_date: "2021-04-17"
     end_date: "2021-04-19"
-  - name: china_ban_2021             # worst fwd-30m -20.22%
+    # worst fwd-30m -12.03%, window drawdown -17.45%
+  - name: crisis_2021_05_19
     kind: crisis
     start_date: "2021-05-18"
     end_date: "2021-05-20"
-  - name: el_salvador_2021           # worst fwd-30m -13.95%
+    # worst fwd-30m -20.22%, window drawdown -34.21%
+  - name: crisis_2021_09_07
     kind: crisis
     start_date: "2021-09-06"
     end_date: "2021-09-08"
-  - name: omicron_flash_2021         # worst fwd-30m -15.36%
+    # worst fwd-30m -13.95%, window drawdown -18.51%
+  - name: crisis_2021_12_04
     kind: crisis
     start_date: "2021-12-03"
     end_date: "2021-12-05"
-  - name: luna_collapse_2022         # worst fwd-30m  -7.81%
+    # worst fwd-30m -15.36%, window drawdown -26.10%
+  - name: crisis_2022_05_11
     kind: crisis
-    start_date: "2022-05-08"
-    end_date: "2022-05-13"
-  - name: ftx_collapse_2022          # worst fwd-30m  -7.76%
+    start_date: "2022-05-10"
+    end_date: "2022-05-12"
+    # worst fwd-30m -7.81%, window drawdown -17.92%
+  - name: crisis_2022_11_08
     kind: crisis
     start_date: "2022-11-07"
-    end_date: "2022-11-11"
-  - name: august_slide_2023          # worst fwd-30m  -8.73%
+    end_date: "2022-11-09"
+    # worst fwd-30m -7.76%, window drawdown -25.92%
+  - name: crisis_2023_08_17
     kind: crisis
     start_date: "2023-08-16"
     end_date: "2023-08-18"
-  - name: iran_weekend_2024          # worst fwd-30m  -8.66%
+    # worst fwd-30m -8.73%, window drawdown -13.91%
+  - name: crisis_2024_01_03
+    kind: crisis
+    start_date: "2024-01-02"
+    end_date: "2024-01-04"
+    # worst fwd-30m -7.98%, window drawdown -10.87%
+  - name: crisis_2024_04_13
     kind: crisis
     start_date: "2024-04-12"
     end_date: "2024-04-14"
+    # worst fwd-30m -8.66%, window drawdown -13.93%
+  - name: crisis_2025_10_10
+    kind: crisis
+    start_date: "2025-10-09"
+    end_date: "2025-10-11"
+    # worst fwd-30m -11.05%, window drawdown -15.95%
 
 # Network-independent negative controls: for each event, the importer moves the
 # lowest-volatility day that does not contain the worst 30-minute drawdown into

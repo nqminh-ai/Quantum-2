@@ -130,6 +130,24 @@ def build_library(
             f"precursor {len(fingerprint['precursor_signature']['variance_series'])} pts)"
         )
 
+    # Fingerprints are named after their event, so renaming or dropping an event
+    # in the config leaves an orphan behind. A stale orphan is worse than a
+    # missing one: it silently rejoins the analog library and the split filter
+    # cannot classify it.
+    if not source:
+        orphans = [
+            path
+            for path in destination.glob("*.json")
+            if path.stem not in fingerprints
+        ]
+        for path in orphans:
+            path.unlink()
+        if orphans:
+            print(
+                f"removed {len(orphans)} fingerprint(s) with no event in config: "
+                + ", ".join(sorted(path.stem for path in orphans))
+            )
+
     checkpoint_path = project_path(paths["phase3_checkpoint"])
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
     checkpoint = {

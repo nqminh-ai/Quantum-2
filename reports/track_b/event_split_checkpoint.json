@@ -3,29 +3,40 @@
   "claim_level": "EXPLORATORY_RESEARCH",
   "predictive_validation": false,
   "validation_scope": "frozen_chronological_event_split",
-  "event_count": 12,
-  "claim_level_from_split": "EXPLORATORY",
-  "reporting_mode": "event_by_event_only",
+  "event_count": 23,
+  "claim_level_from_split": "VALIDATION_ELIGIBLE",
+  "reporting_mode": "aggregate_metrics_with_event_intervals",
   "control_isolation_violation": null,
   "splits": {
     "development_train": [
-      "china_ban_2021",
-      "covid_dump_2020",
-      "el_salvador_2021",
-      "feb_correction_2021",
-      "hashrate_crash_2021",
-      "pre_halving_dump_2020",
-      "sept_selloff_2019"
+      "crisis_2017_08_22",
+      "crisis_2017_09_04",
+      "crisis_2017_11_29",
+      "crisis_2018_01_11",
+      "crisis_2019_02_24",
+      "crisis_2019_05_17",
+      "crisis_2019_06_27",
+      "crisis_2019_09_24",
+      "crisis_2020_03_12",
+      "crisis_2020_05_10",
+      "crisis_2020_08_02",
+      "crisis_2021_01_04",
+      "crisis_2021_02_22"
     ],
     "development_validation": [
-      "luna_collapse_2022",
-      "omicron_flash_2021"
+      "crisis_2021_04_18",
+      "crisis_2021_05_19",
+      "crisis_2021_09_07",
+      "crisis_2021_12_04"
     ],
     "final_test": [
-      "august_slide_2023",
-      "ftx_collapse_2022",
-      "iran_weekend_2024"
+      "crisis_2022_05_11",
+      "crisis_2022_11_08",
+      "crisis_2023_08_17",
+      "crisis_2024_01_03",
+      "crisis_2024_04_13",
+      "crisis_2025_10_10"
     ]
   },
-  "manifest_hash": "cca997f86fbba931c9281d91c2f33615ba9b661f6d52f75704c06f4fefcdb369"
+  "manifest_hash": "3132f5a052a305efd9a45aed00cdcff1b0e5cc383cbe1e7d90c943572f5d3d98"
 }

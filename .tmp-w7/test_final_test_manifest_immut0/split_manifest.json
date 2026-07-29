@@ -1,0 +1,64 @@
+{
+  "claim_level": "EXPLORATORY",
+  "control_catalog_sha256": "81357b66043a9d239abb9e5e5000e35c7abe746460018046a108545078082e86",
+  "control_ids": {
+    "development_train": [
+      "VNC-06bc21a5e802844d",
+      "VNC-aab718d1121c30c3",
+      "VNC-b6db4e2dadf63a52",
+      "VNC-bbe11068d9949a54",
+      "VNC-d3e092cdf3310724"
+    ],
+    "development_validation": [
+      "VNC-751c12a1d7d42f04"
+    ],
+    "final_test": [
+      "VNC-13fbb88e865660ef",
+      "VNC-58f48a9f00b308ae",
+      "VNC-759e5e0c858b2c0d"
+    ]
+  },
+  "control_selection": {
+    "match_fields": [
+      "time_of_day",
+      "market_era",
+      "liquidity_regime",
+      "split"
+    ],
+    "policy": "deterministic_nearest_matched_v1",
+    "random_seed": null
+  },
+  "embargo_minutes": 240,
+  "event_catalog_sha256": "e66397f4a199cad8ce589fe495f45242809fb83fecc2e39aab9b8b0271adaa4c",
+  "event_count": 9,
+  "event_ids": {
+    "development_train": [
+      "VN-000",
+      "VN-001",
+      "VN-002",
+      "VN-003",
+      "VN-004"
+    ],
+    "development_validation": [
+      "VN-005"
+    ],
+    "final_test": [
+      "VN-006",
+      "VN-007",
+      "VN-008"
+    ]
+  },
+  "final_test_event_count": 3,
+  "final_test_frozen": true,
+  "lookback_minutes": 180,
+  "manifest_hash": "459a817625160b1d4fa06920a72b0b159b0841ed1e8e2e1873de427165780a42",
+  "policy_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "reporting_mode": "event_by_event_only",
+  "schema_version": "vn_event_split_manifest_v1",
+  "severe_event_count": 9,
+  "split_order": [
+    "development_train",
+    "development_validation",
+    "final_test"
+  ]
+}

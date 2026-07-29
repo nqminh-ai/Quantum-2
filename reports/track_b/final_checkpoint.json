@@ -8,22 +8,22 @@
     "phase3_pass": true,
     "phase5_pass": true,
     "phase7_pass": true,
-    "four_real_fingerprints": true,
+    "minimum_fingerprints": true,
     "demo_state_created": true,
     "dashboard_present": true,
     "dashboard_http_smoke": true,
     "all_tests_pass": true
   },
   "skipped_checks": [],
-  "test_count": 100,
-  "test_output_tail": "100 passed in 11.25s",
-  "label_rows": 72744,
-  "demo_rows": 72744,
-  "fingerprint_count": 12,
+  "test_count": 105,
+  "test_output_tail": "105 passed in 11.07s",
+  "label_rows": 98026,
+  "demo_rows": 98026,
+  "fingerprint_count": 23,
   "phase7": {
-    "avg_lead_minutes": 80.28571428571429,
-    "recall_rate": 0.5833333333333334,
-    "control_false_positive_rate": 0.007597684515195369
+    "avg_lead_minutes": 94.2,
+    "recall_rate": 0.43478260869565216,
+    "control_false_positive_rate": 0.00723589001447178
   },
   "artifacts": {
     "dashboard": "src/dashboard/crisis_monitor.py",

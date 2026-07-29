@@ -1,0 +1,14 @@
+{
+  "mu": 2.688411906129033e-06,
+  "omega": 2.7812148454101554e-10,
+  "alpha": 0.08411178395369787,
+  "beta": 0.8675471843581102,
+  "persistence": 0.9516589683118081,
+  "log_likelihood": 6477.173804588203,
+  "aic": -12946.347609176406,
+  "bic": -12927.609162265735,
+  "convergence_flag": 0,
+  "optimizer_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "observations": 800,
+  "return_scale": 10000.0
+}

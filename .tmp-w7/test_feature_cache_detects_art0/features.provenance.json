@@ -1,0 +1,9 @@
+{
+  "provenance_schema_version": 1,
+  "source_manifest_sha256": "bbc5f0fa47b2063ce6b0f0d9616dbcf50ff800eafb9b3c3e2be10bcf1d499b43",
+  "feature_config_sha256": "dcbe217f15dd35fb7fcd6611bf7eeb0184330177c66b5641e947afa37ea15ef3",
+  "feature_code_sha256": "357ccf86c09966f2b265da1781213e6a60ed7a9980d41d2ef056252fe4967efb",
+  "source_schema_version": "test_v1",
+  "cache_key": "40ffea5be3487811ff73fd1d06770dbfe6a5f3d1cfbe233ec5a24677e28dadbe",
+  "artifact_sha256": "8a97a3b8d828ed87d31e63ff2e91dcc5557f6af70b8ad98adcdb6af70a622f50"
+}

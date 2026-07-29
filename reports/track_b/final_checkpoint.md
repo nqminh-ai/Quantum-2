@@ -3,9 +3,9 @@
 **Engineering status:** ENGINEERING_PASS  
 **Claim level:** EXPLORATORY_RESEARCH  
 **Predictive validation:** False  
-**Tests:** 100 passed  
-**Regime labels:** 72,744  
-**Fingerprints:** 12
+**Tests:** 105 passed  
+**Regime labels:** 98,026  
+**Fingerprints:** 23
 
 | Gate | Result |
 |---|---|
@@ -13,7 +13,7 @@
 | phase3_pass | PASS |
 | phase5_pass | PASS |
 | phase7_pass | PASS |
-| four_real_fingerprints | PASS |
+| minimum_fingerprints | PASS |
 | demo_state_created | PASS |
 | dashboard_present | PASS |
 | dashboard_http_smoke | PASS |
@@ -21,9 +21,9 @@
 
 ## Early warning replay
 
-- Average lead: 80.28571428571429 minutes
-- Recall: 0.5833333333333334
-- Control false-positive rate: 0.007597684515195369
+- Average lead: 94.2 minutes
+- Recall: 0.43478260869565216
+- Control false-positive rate: 0.00723589001447178
 
 The replay is exploratory and in-sample; it is not evidence of prospective
 forecasting performance.
