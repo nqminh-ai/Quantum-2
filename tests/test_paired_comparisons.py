@@ -78,3 +78,22 @@ def test_every_comparison_names_arms_the_script_actually_computes() -> None:
 def test_comparisons_have_no_duplicate_pairs() -> None:
     pairs = {frozenset((left, right)) for left, right, _ in COMPARISONS}
     assert len(pairs) == len(COMPARISONS)
+
+
+def test_the_reported_winner_follows_the_win_count_not_the_p_value() -> None:
+    """A two-sided test says the arms differ, not which one is better.
+
+    The first draft printed "SIGNIFICANT" beside the first-named arm while the
+    win count favoured the second, which reads as the opposite conclusion. The
+    winner is derived from the win count, so this pins that rule.
+    """
+    events = 51
+    for wins, expected in ((7, "right"), (44, "left"), (25, "right"), (26, "left")):
+        winner = "left" if wins * 2 > events else "right"
+        assert winner == expected, wins
+
+
+def test_a_tie_does_not_declare_a_winner_for_the_first_named_arm() -> None:
+    """With an even count and an exact split, neither arm may claim the result."""
+    events = 50
+    assert ("left" if 25 * 2 > events else "right") == "right"

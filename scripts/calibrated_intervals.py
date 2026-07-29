@@ -270,6 +270,63 @@ def main() -> None:
     print(f"\nnominal coverage is {1 - args.alpha:.0%}; an arm that covers by being")
     print("enormous is not useful, and one that is narrow and under-covers is worse.")
 
+    # --- pre-specified paired comparisons ------------------------------------
+    # Paired on the event: all seven arms forecast the same 51 crises, so an
+    # unpaired test would throw away the fact that some crises are simply harder
+    # and compare the arms through that noise instead of through each other.
+    gaps = {
+        arm: np.abs(values - realized) / np.abs(realized)
+        for arm, values in forecasts.items()
+    }
+    raw_p: list[float] = []
+    measured: list[tuple[str, str, str, int, float]] = []
+    for left, right, question in COMPARISONS:
+        if np.allclose(gaps[left], gaps[right]):
+            raw_p.append(1.0)
+            measured.append((left, right, question, 0, 1.0))
+            continue
+        p_value = float(wilcoxon(gaps[left], gaps[right]).pvalue)
+        raw_p.append(p_value)
+        measured.append((
+            left, right, question,
+            int((gaps[left] < gaps[right]).sum()),
+            p_value,
+        ))
+    adjusted = holm(raw_p)
+
+    print(
+        f"\npaired on the event, {len(realized)} events, Holm across "
+        f"{len(COMPARISONS)} pre-specified tests"
+    )
+    comparisons: list[dict[str, Any]] = []
+    for (left, right, question, wins, p_value), p_adjusted in zip(measured, adjusted):
+        # The Wilcoxon test is two-sided, so a small p-value says the arms differ,
+        # not which one won. Printing "SIGNIFICANT" beside the first-named arm
+        # while the win count favours the second is how a reader ends up with the
+        # conclusion reversed, so the winner is named explicitly.
+        winner = left if wins * 2 > len(realized) else right
+        verdict = (
+            f"{winner} wins" if p_adjusted < 0.05 else "no difference detected"
+        )
+        print(
+            f"  {left} vs {right}: {left} closer on {wins}/{len(realized)}, "
+            f"p={p_value:.4f}, Holm p={p_adjusted:.4f}  ->  {verdict}"
+        )
+        print(f"      {question}")
+        comparisons.append({
+            "left": left,
+            "right": right,
+            "question": question,
+            "left_closer_on": wins,
+            "winner": winner if p_adjusted < 0.05 else None,
+            "events": int(len(realized)),
+            "wilcoxon_p": p_value,
+            "holm_p": float(p_adjusted),
+            "significant_at_5pct": bool(p_adjusted < 0.05),
+            "median_gap_left": float(np.median(gaps[left])),
+            "median_gap_right": float(np.median(gaps[right])),
+        })
+
     checkpoint = {
         **claim_fields(True, validation_scope="calibrated_interval_coverage_validation"),
         "target_coverage": 1.0 - args.alpha,
@@ -291,7 +348,7 @@ def main() -> None:
     destination = project_path(args.output)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(checkpoint, indent=2), encoding="utf-8")
-    print(f"\nwritten to {destination.relative_to(ROOT)}")
+    print(f"\nwritten to {display_path(destination)}")
 
 
 if __name__ == "__main__":
