@@ -1,11 +1,12 @@
-.PHONY: all import regimes fingerprints calibrate backtest finalize test dashboard clean
+.PHONY: all import split regimes fingerprints calibrate backtest finalize test dashboard clean
 
 # Quantum crisis-scenario simulation — single pipeline.
 #
 #   import      download crisis-window minute bars
+#   split       freeze the chronological train/validation/final-test assignment
 #   regimes     build QRW features and fit the regime classifier
 #   fingerprints extract a QRW signature per crisis event
-#   calibrate   fit the scenario coin (theta, phi) per fingerprint
+#   calibrate   fit the scenario coin and return scale per fingerprint
 #   backtest    replay the early-warning system over each event
 #   finalize    audit every gate and build the demo state
 all: finalize
@@ -13,7 +14,12 @@ all: finalize
 import:
 	python scripts/track_b_import_data.py
 
-regimes: import
+# Write-once. Rebuilding with different data or fractions raises rather than
+# overwriting, so the holdout cannot be redrawn after seeing a result.
+split: import
+	python scripts/build_event_split.py
+
+regimes: split
 	python scripts/track_b_phase1.py
 
 fingerprints: regimes

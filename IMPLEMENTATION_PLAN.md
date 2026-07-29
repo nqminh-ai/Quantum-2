@@ -188,7 +188,34 @@ fingerprint chứ không phải regime weight.
 
 </details>
 
-### W5 — Mở rộng data + chronological event split · **L (~2-3 ngày)** · *sau W4* · cần chốt phạm vi claim
+### W5 — Mở rộng data + chronological event split · 🔄 **ĐANG CHẠY**
+
+**Phạm vi đã chốt: A — crypto-only**, giữ Binance Vision 1 phút.
+
+**Chọn event bằng đo đạc, không bằng trí nhớ.** Dò 24 ứng viên, đo worst forward-30m
+trên đúng cửa sổ nhiều ngày mà `detect_crisis_onset` dùng. Ngưỡng khai báo: **≤ −7.76%**,
+bằng đúng event yếu nhất trong 4 event gốc (`ftx`). Không hạ ngưỡng để đạt số lượng.
+
+→ **12 event** (4 cũ + 8 mới), 73.440 dòng, 2019-09 → 2024-04, coverage 100%, 0 bar volume rỗng.
+
+**Số liệu bác bỏ hai phỏng đoán của tôi:** `svb_usdc_depeg_2023` chỉ −1.84% (BTC *tăng* sau SVB,
+không phải crash crypto); `celsius_freeze_2022` có drawdown cửa sổ lớn thứ nhì (−29.1%) nhưng
+crash nhanh nhẹ nhất (−3.72%) — *sụt giảm từ từ*, khác chế độ, cần định nghĩa onset thứ hai.
+Cả 7 event bị loại đều ghi vào config để audit được.
+
+**Split đã đóng băng** (`scripts/build_event_split.py` → `data/track_b/splits/`):
+
+| split | n | events |
+|---|---:|---|
+| train | 7 | sept_selloff_2019, covid_dump_2020, pre_halving_dump_2020, feb_correction_2021, hashrate_crash_2021, china_ban_2021, el_salvador_2021 |
+| validation | 2 | omicron_flash_2021, luna_collapse_2022 |
+| **final test** | 3 | ftx_collapse_2022, august_slide_2023, iran_weekend_2024 |
+
+`claim_level: EXPLORATORY` (12 < ngưỡng 15 của chính module), `reporting_mode: event_by_event_only`
+(3 < ngưỡng 5) — module tự từ chối cho claim gộp. Đã kiểm chứng: chạy lại y hệt thì idempotent,
+đổi fraction thì `FrozenManifestError`.
+
+**Còn lại của W5:** chạy lại pipeline trên 12 event.
 
 `n_events: 4` không đỡ được kết luận thống kê nào (đó là lý do `recall_rate: 0.25` = 1/4 vô nghĩa).
 
@@ -200,7 +227,48 @@ fingerprint chứ không phải regime weight.
 
 > Bài học phải giữ: nhánh VN chết vì đổi nguồn data sang thị trường có license. **Không lặp lại.**
 
-### W6 — Validation out-of-sample · **L (~2-3 ngày)** · *sau W5*
+### W6 — Validation out-of-sample · **L (~2-3 ngày)** · *sau W5* · ⭐ bước quyết định
+
+Câu hỏi trung tâm chưa từng được hỏi: *kịch bản sinh ra có giống khủng hoảng **chưa từng thấy** không?*
+
+**Nguyên tắc bất di bất dịch:** mọi thứ fit trên `development_train`; `final_test` chạm **đúng một lần**.
+
+#### W6.1 — Bắt pipeline tôn trọng split
+
+| Bước | Hiện tại | Phải thành |
+|---|---|---|
+| `track_b_phase1` fit HMM | trên **tất cả** event | chỉ `development_train`; filter thì trên tất cả |
+| `build_crisis_library` | fingerprint cho tất cả | chỉ train (validation/test không vào library) |
+| `calibrate_crisis_library` | calibrate tất cả | chỉ train |
+| `backtest_early_warning` | chấm tất cả, LOEO | giữ LOEO, nhưng library chỉ có train |
+
+Thêm `--splits` vào từng script, đọc từ `split_manifest.json` đã đóng băng.
+
+#### W6.2 — Script mới `scripts/scenario_validation.py`
+
+Với mỗi event trong `final_test`:
+1. Lấy `(θ, φ, tail_index)` + `ReturnScale` **fit trên train** — không nhìn event đích
+2. Sinh kịch bản, so `var_95 / es_95 / phân phối drawdown` với realized của event đó
+3. Bootstrap CI bằng moving-block (port từ tag `legacy-tick-and-vn`)
+
+**Vấn đề thiết kế phải giải trước khi code:** `ReturnScale` hiện fit *per-event* từ realized của
+chính event đó. Out-of-sample thì không được phép. Ba lựa chọn:
+- **(a)** dùng `ReturnScale` trung vị của train — đơn giản, nhưng bỏ qua việc mỗi khủng hoảng có
+  biên độ riêng
+- **(b)** fit `ReturnScale` từ dữ liệu **pre-onset** của event đích (hợp lệ: có sẵn tại thời điểm dự báo)
+- **(c)** hồi quy `ReturnScale` theo một biến quan sát được trước onset (ví dụ realized vol 3h trước)
+
+(b) và (c) mới thật sự là dự báo. **(b) là ứng viên tốt nhất** vì nó dùng đúng cửa sổ mà
+`precursor_signature` đã có sẵn. Cần chốt trước khi chạm final_test.
+
+#### W6.3 — Gate
+
+Chỉ khi W6.2 đạt mới được `claim_fields(claim_level=VALIDATED_RESEARCH, predictive_validation=True)`.
+Nhưng `split_manifest` đang ghi `claim_level: EXPLORATORY` và `reporting_mode: event_by_event_only`
+(12 < 15 event, 3 < 5 final-test) — nên **kể cả W6 đạt, claim vẫn bị chặn ở mức event-by-event**.
+Đó là hành vi đúng: 3 event không đỡ được một con số gộp.
+
+<details><summary>Kế hoạch gốc</summary>
 
 Câu hỏi trung tâm chưa từng được hỏi: *kịch bản sinh ra có giống khủng hoảng chưa từng thấy không?*
 
@@ -210,6 +278,8 @@ Câu hỏi trung tâm chưa từng được hỏi: *kịch bản sinh ra có gi�
   `_tail_metrics`, `_benjamini_hochberg`
 - So QRW scenario vs **GARCH scenario** vs realized (đây là lý do giữ `garch_model.py`)
 - Chỉ khi pass mới được `claim_fields(claim_level=VALIDATED_RESEARCH, predictive_validation=True)`
+
+</details>
 
 ### W7 — Perf & code quality · *nền, chen vào lúc chờ data*
 

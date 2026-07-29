@@ -14,6 +14,28 @@
   },
   "horizon_minutes": 30,
   "results": {
+    "august_slide_2023": {
+      "theta": 1.0236544271031829,
+      "phi": -0.9510841695414358,
+      "tail_index": 4.998113669120902,
+      "error": 0.9655204593453781,
+      "amplitude_shape_error": 0.07643877218199113,
+      "return_scale": {
+        "slope": 0.9138005623075496,
+        "intercept": -0.02241177441721752,
+        "fit_error": 0.9655204593453781,
+        "horizon_minutes": 30,
+        "n_observations": 212,
+        "method": "subordinated_qrw_joint_v1"
+      },
+      "simulated_var_95": -0.04068778566336852,
+      "realized_var_95": -0.05602951717385549,
+      "var_95_relative_gap": 0.27381516536868783,
+      "simulated_es_95": -0.04068778566336851,
+      "realized_es_95": -0.06626304578135764,
+      "es_95_relative_gap": 0.38596565878329187,
+      "risk_metrics_within_tolerance": false
+    },
     "china_ban_2021": {
       "theta": 1.0352245705668361,
       "phi": 1.2060839898671265,
@@ -58,6 +80,50 @@
       "es_95_relative_gap": 0.2130788676701999,
       "risk_metrics_within_tolerance": false
     },
+    "el_salvador_2021": {
+      "theta": 0.9856660434847074,
+      "phi": 1.5708192437823667,
+      "tail_index": 0.19423077205657596,
+      "error": 0.312650465053774,
+      "amplitude_shape_error": 0.08394334627401479,
+      "return_scale": {
+        "slope": 0.3352224859821198,
+        "intercept": -3.106182638235104e-05,
+        "fit_error": 0.312650465053774,
+        "horizon_minutes": 30,
+        "n_observations": 212,
+        "method": "subordinated_qrw_joint_v1"
+      },
+      "simulated_var_95": -0.06037110930316391,
+      "realized_var_95": -0.06145975954461447,
+      "var_95_relative_gap": 0.017713219991697032,
+      "simulated_es_95": -0.07278675693213131,
+      "realized_es_95": -0.09436371463399741,
+      "es_95_relative_gap": 0.2286573582393962,
+      "risk_metrics_within_tolerance": false
+    },
+    "feb_correction_2021": {
+      "theta": 1.0096390761909622,
+      "phi": 1.5708165750910938,
+      "tail_index": 0.01,
+      "error": 0.19630142495485467,
+      "amplitude_shape_error": 0.08521068145939074,
+      "return_scale": {
+        "slope": 0.21296240970303656,
+        "intercept": -0.0007400097417135538,
+        "fit_error": 0.19630142495485467,
+        "horizon_minutes": 30,
+        "n_observations": 212,
+        "method": "subordinated_qrw_joint_v1"
+      },
+      "simulated_var_95": -0.04333249168232087,
+      "realized_var_95": -0.036621916579931656,
+      "var_95_relative_gap": 0.1832393203054403,
+      "simulated_es_95": -0.04964248900685528,
+      "realized_es_95": -0.06223681524512175,
+      "es_95_relative_gap": 0.20236135458833013,
+      "risk_metrics_within_tolerance": false
+    },
     "ftx_collapse_2022": {
       "theta": 0.0597427139622719,
       "phi": -1.5664892529042218,
@@ -78,6 +144,50 @@
       "simulated_es_95": -0.06241407595970916,
       "realized_es_95": -0.058171913407006025,
       "es_95_relative_gap": 0.0729245834329428,
+      "risk_metrics_within_tolerance": true
+    },
+    "hashrate_crash_2021": {
+      "theta": 1.0052320172064904,
+      "phi": 1.570757941371828,
+      "tail_index": 0.17383701037137367,
+      "error": 0.6656950353300647,
+      "amplitude_shape_error": 0.08432401602594648,
+      "return_scale": {
+        "slope": 0.3938179118790111,
+        "intercept": -0.0005319734447395334,
+        "fit_error": 0.6656950353300647,
+        "horizon_minutes": 30,
+        "n_observations": 212,
+        "method": "subordinated_qrw_joint_v1"
+      },
+      "simulated_var_95": -0.07141919758296153,
+      "realized_var_95": -0.08633002333577018,
+      "var_95_relative_gap": 0.17271888940438251,
+      "simulated_es_95": -0.08505135607108114,
+      "realized_es_95": -0.10189129365746942,
+      "es_95_relative_gap": 0.1652735673668011,
+      "risk_metrics_within_tolerance": true
+    },
+    "iran_weekend_2024": {
+      "theta": 1.08418621717037,
+      "phi": 1.570966615950658,
+      "tail_index": 0.06904447584534414,
+      "error": 0.5248702734423562,
+      "amplitude_shape_error": 0.0847335357201123,
+      "return_scale": {
+        "slope": 0.33509603234206364,
+        "intercept": 0.0013622362514820955,
+        "fit_error": 0.5248702734423562,
+        "horizon_minutes": 30,
+        "n_observations": 212,
+        "method": "subordinated_qrw_joint_v1"
+      },
+      "simulated_var_95": -0.05225312892324809,
+      "realized_var_95": -0.06356502321153154,
+      "var_95_relative_gap": 0.1779578409125999,
+      "simulated_es_95": -0.06275280460329943,
+      "realized_es_95": -0.07340678710782424,
+      "es_95_relative_gap": 0.14513620503340655,
       "risk_metrics_within_tolerance": true
     },
     "luna_collapse_2022": {
@@ -101,6 +211,72 @@
       "realized_es_95": -0.07032432278284517,
       "es_95_relative_gap": 0.13448049744611457,
       "risk_metrics_within_tolerance": true
+    },
+    "omicron_flash_2021": {
+      "theta": 1.0925421439299792,
+      "phi": 1.5713630654958548,
+      "tail_index": 0.01,
+      "error": 0.21625538593975002,
+      "amplitude_shape_error": 0.08745802076261482,
+      "return_scale": {
+        "slope": 0.43525389274928267,
+        "intercept": -0.0011451430479077441,
+        "fit_error": 0.21625538593975002,
+        "horizon_minutes": 30,
+        "n_observations": 212,
+        "method": "subordinated_qrw_joint_v1"
+      },
+      "simulated_var_95": -0.07078576588779298,
+      "realized_var_95": -0.07146770073048082,
+      "var_95_relative_gap": 0.009541860668773432,
+      "simulated_es_95": -0.08482621404099563,
+      "realized_es_95": -0.09793985001877994,
+      "es_95_relative_gap": 0.1338947933376432,
+      "risk_metrics_within_tolerance": true
+    },
+    "pre_halving_dump_2020": {
+      "theta": 1.3670079394561259,
+      "phi": 1.2930634287544878,
+      "tail_index": 0.01,
+      "error": 0.16217544939499823,
+      "amplitude_shape_error": 0.06735879438618907,
+      "return_scale": {
+        "slope": 0.13099079241294434,
+        "intercept": 0.00022644615787864063,
+        "fit_error": 0.16217544939499823,
+        "horizon_minutes": 30,
+        "n_observations": 179,
+        "method": "subordinated_qrw_joint_v1"
+      },
+      "simulated_var_95": -0.010252817235156907,
+      "realized_var_95": -0.010019009037485737,
+      "var_95_relative_gap": 0.02333645940395754,
+      "simulated_es_95": -0.011336878965470932,
+      "realized_es_95": -0.012067709688800813,
+      "es_95_relative_gap": 0.06056084726732469,
+      "risk_metrics_within_tolerance": true
+    },
+    "sept_selloff_2019": {
+      "theta": 1.155989628167895,
+      "phi": -1.241053052965882,
+      "tail_index": 3.861131096719876,
+      "error": 0.9206793440689004,
+      "amplitude_shape_error": 0.06697204259113192,
+      "return_scale": {
+        "slope": 1.2874019607002285,
+        "intercept": -0.03070700592510801,
+        "fit_error": 0.9206793440689004,
+        "horizon_minutes": 30,
+        "n_observations": 212,
+        "method": "subordinated_qrw_joint_v1"
+      },
+      "simulated_var_95": -0.05645504513911258,
+      "realized_var_95": -0.08032370769818575,
+      "var_95_relative_gap": 0.2971558863885997,
+      "simulated_es_95": -0.05645504513911258,
+      "realized_es_95": -0.08961221495358274,
+      "es_95_relative_gap": 0.3700072566183626,
+      "risk_metrics_within_tolerance": false
     }
   }
 }

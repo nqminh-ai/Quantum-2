@@ -169,7 +169,10 @@ def main() -> None:
         "phase3_pass": is_engineering_pass(phase3),
         "phase5_pass": is_engineering_pass(phase5),
         "phase7_pass": is_engineering_pass(phase7),
-        "four_real_fingerprints": len(fingerprint_files) >= 4,
+        # Named for a count, not the count: the library grew from four events
+        # to twelve. The floor is what matters, since analog matching needs
+        # more than a couple of references to mean anything.
+        "minimum_fingerprints": len(fingerprint_files) >= 4,
         "demo_state_created": demo_path.exists() and len(demo) > 0,
         "dashboard_present": (ROOT / "src/dashboard/crisis_monitor.py").exists(),
         "dashboard_http_smoke": dashboard_runtime_pass,

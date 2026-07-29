@@ -1,0 +1,31 @@
+{
+  "status": "ENGINEERING_PASS",
+  "claim_level": "EXPLORATORY_RESEARCH",
+  "predictive_validation": false,
+  "validation_scope": "frozen_chronological_event_split",
+  "event_count": 12,
+  "claim_level_from_split": "EXPLORATORY",
+  "reporting_mode": "event_by_event_only",
+  "control_isolation_violation": null,
+  "splits": {
+    "development_train": [
+      "china_ban_2021",
+      "covid_dump_2020",
+      "el_salvador_2021",
+      "feb_correction_2021",
+      "hashrate_crash_2021",
+      "pre_halving_dump_2020",
+      "sept_selloff_2019"
+    ],
+    "development_validation": [
+      "luna_collapse_2022",
+      "omicron_flash_2021"
+    ],
+    "final_test": [
+      "august_slide_2023",
+      "ftx_collapse_2022",
+      "iran_weekend_2024"
+    ]
+  },
+  "manifest_hash": "2eb4ff79d2363a71b73fb2f04f4c2d3ea4d1d96b51ebac2d740754b6b50621dc"
+}

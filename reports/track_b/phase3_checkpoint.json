@@ -3,8 +3,16 @@
   "claim_level": "EXPLORATORY_RESEARCH",
   "predictive_validation": false,
   "validation_scope": "in_sample_historical_fingerprint_build",
-  "fingerprint_count": 4,
+  "fingerprint_count": 12,
   "fingerprints": {
+    "sept_selloff_2019": {
+      "synthetic": false,
+      "crisis_timestamp": "2019-09-24T18:31:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180,
+      "precursor_series_points": 151,
+      "precursor_rows": 180
+    },
     "covid_dump_2020": {
       "synthetic": false,
       "crisis_timestamp": "2020-03-12T10:17:00+00:00",
@@ -13,9 +21,49 @@
       "precursor_series_points": 151,
       "precursor_rows": 180
     },
+    "pre_halving_dump_2020": {
+      "synthetic": false,
+      "crisis_timestamp": "2020-05-09T23:32:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 179,
+      "precursor_series_points": 151,
+      "precursor_rows": 180
+    },
+    "feb_correction_2021": {
+      "synthetic": false,
+      "crisis_timestamp": "2021-02-22T13:46:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180,
+      "precursor_series_points": 151,
+      "precursor_rows": 180
+    },
+    "hashrate_crash_2021": {
+      "synthetic": false,
+      "crisis_timestamp": "2021-04-18T03:05:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180,
+      "precursor_series_points": 151,
+      "precursor_rows": 180
+    },
     "china_ban_2021": {
       "synthetic": false,
       "crisis_timestamp": "2021-05-19T12:39:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180,
+      "precursor_series_points": 151,
+      "precursor_rows": 180
+    },
+    "el_salvador_2021": {
+      "synthetic": false,
+      "crisis_timestamp": "2021-09-07T14:39:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180,
+      "precursor_series_points": 151,
+      "precursor_rows": 180
+    },
+    "omicron_flash_2021": {
+      "synthetic": false,
+      "crisis_timestamp": "2021-12-04T04:57:00+00:00",
       "amplitude_points": 63,
       "series_points": 180,
       "precursor_series_points": 151,
@@ -32,6 +80,22 @@
     "ftx_collapse_2022": {
       "synthetic": false,
       "crisis_timestamp": "2022-11-08T19:02:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180,
+      "precursor_series_points": 151,
+      "precursor_rows": 180
+    },
+    "august_slide_2023": {
+      "synthetic": false,
+      "crisis_timestamp": "2023-08-17T21:14:00+00:00",
+      "amplitude_points": 63,
+      "series_points": 180,
+      "precursor_series_points": 151,
+      "precursor_rows": 180
+    },
+    "iran_weekend_2024": {
+      "synthetic": false,
+      "crisis_timestamp": "2024-04-13T19:38:00+00:00",
       "amplitude_points": 63,
       "series_points": 180,
       "precursor_series_points": 151,

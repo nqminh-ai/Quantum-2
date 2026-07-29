@@ -5,104 +5,200 @@
   "validation_scope": "in_sample_unsupervised_regime_fit",
   "backend": "native",
   "hmm_converged": true,
-  "hmm_iterations": 30,
-  "source_rows": 37440,
-  "observation_rows": 37208,
-  "fit_rows": 37208,
+  "hmm_iterations": 28,
+  "source_rows": 73440,
+  "observation_rows": 72744,
+  "fit_rows": 72744,
   "fit_stride_minutes": 1,
   "event_lengths": {
+    "sept_selloff_2019": 4291,
     "covid_dump_2020": 15811,
+    "pre_halving_dump_2020": 2851,
+    "feb_correction_2021": 2851,
+    "hashrate_crash_2021": 2851,
     "china_ban_2021": 2851,
+    "el_salvador_2021": 2851,
+    "omicron_flash_2021": 2851,
     "luna_collapse_2022": 7171,
     "ftx_collapse_2022": 5731,
+    "august_slide_2023": 2851,
+    "iran_weekend_2024": 2851,
+    "control_sept_selloff_2019_2019-09-23": 1411,
     "control_covid_dump_2020_2020-03-10": 1411,
+    "control_pre_halving_dump_2020_2020-05-10": 1411,
+    "control_feb_correction_2021_2021-02-21": 1411,
+    "control_hashrate_crash_2021_2021-04-17": 1411,
     "control_china_ban_2021_2021-05-18": 1411,
+    "control_el_salvador_2021_2021-09-06": 1411,
+    "control_omicron_flash_2021_2021-12-03": 1411,
     "control_luna_collapse_2022_2022-05-08": 1411,
-    "control_ftx_collapse_2022_2022-11-07": 1411
+    "control_ftx_collapse_2022_2022-11-07": 1411,
+    "control_august_slide_2023_2023-08-16": 1411,
+    "control_iran_weekend_2024_2024-04-12": 1411
   },
   "regime_counts": {
-    "NORMAL": 16930,
-    "PRE_CRISIS": 11987,
-    "CRISIS": 8291
+    "NORMAL": 32804,
+    "PRE_CRISIS": 23969,
+    "CRISIS": 15971
   },
   "event_regime_counts": {
+    "august_slide_2023": {
+      "CRISIS": 686,
+      "NORMAL": 524,
+      "PRE_CRISIS": 1641
+    },
     "china_ban_2021": {
-      "CRISIS": 370,
-      "NORMAL": 1994,
-      "PRE_CRISIS": 487
+      "CRISIS": 413,
+      "NORMAL": 2138,
+      "PRE_CRISIS": 300
+    },
+    "control_august_slide_2023_2023-08-16": {
+      "CRISIS": 363,
+      "NORMAL": 222,
+      "PRE_CRISIS": 826
     },
     "control_china_ban_2021_2021-05-18": {
-      "CRISIS": 101,
-      "NORMAL": 1123,
-      "PRE_CRISIS": 187
+      "CRISIS": 126,
+      "NORMAL": 1143,
+      "PRE_CRISIS": 142
     },
     "control_covid_dump_2020_2020-03-10": {
-      "CRISIS": 200,
-      "NORMAL": 361,
-      "PRE_CRISIS": 850
+      "CRISIS": 213,
+      "NORMAL": 502,
+      "PRE_CRISIS": 696
+    },
+    "control_el_salvador_2021_2021-09-06": {
+      "CRISIS": 234,
+      "NORMAL": 742,
+      "PRE_CRISIS": 435
+    },
+    "control_feb_correction_2021_2021-02-21": {
+      "CRISIS": 14,
+      "NORMAL": 779,
+      "PRE_CRISIS": 618
     },
     "control_ftx_collapse_2022_2022-11-07": {
-      "CRISIS": 106,
-      "NORMAL": 1189,
-      "PRE_CRISIS": 116
+      "CRISIS": 122,
+      "NORMAL": 1206,
+      "PRE_CRISIS": 83
+    },
+    "control_hashrate_crash_2021_2021-04-17": {
+      "CRISIS": 128,
+      "NORMAL": 886,
+      "PRE_CRISIS": 397
+    },
+    "control_iran_weekend_2024_2024-04-12": {
+      "CRISIS": 383,
+      "NORMAL": 230,
+      "PRE_CRISIS": 798
     },
     "control_luna_collapse_2022_2022-05-08": {
-      "CRISIS": 165,
-      "NORMAL": 421,
-      "PRE_CRISIS": 825
+      "CRISIS": 198,
+      "NORMAL": 543,
+      "PRE_CRISIS": 670
+    },
+    "control_omicron_flash_2021_2021-12-03": {
+      "CRISIS": 404,
+      "NORMAL": 581,
+      "PRE_CRISIS": 426
+    },
+    "control_pre_halving_dump_2020_2020-05-10": {
+      "CRISIS": 129,
+      "NORMAL": 572,
+      "PRE_CRISIS": 710
+    },
+    "control_sept_selloff_2019_2019-09-23": {
+      "CRISIS": 323,
+      "NORMAL": 326,
+      "PRE_CRISIS": 762
     },
     "covid_dump_2020": {
-      "CRISIS": 4015,
-      "NORMAL": 4710,
-      "PRE_CRISIS": 7086
+      "CRISIS": 4175,
+      "NORMAL": 5864,
+      "PRE_CRISIS": 5772
+    },
+    "el_salvador_2021": {
+      "CRISIS": 822,
+      "NORMAL": 1400,
+      "PRE_CRISIS": 629
+    },
+    "feb_correction_2021": {
+      "CRISIS": 869,
+      "NORMAL": 1422,
+      "PRE_CRISIS": 560
     },
     "ftx_collapse_2022": {
-      "CRISIS": 1709,
-      "NORMAL": 3597,
-      "PRE_CRISIS": 425
+      "CRISIS": 1792,
+      "NORMAL": 3696,
+      "PRE_CRISIS": 243
+    },
+    "hashrate_crash_2021": {
+      "CRISIS": 232,
+      "NORMAL": 1534,
+      "PRE_CRISIS": 1085
+    },
+    "iran_weekend_2024": {
+      "CRISIS": 664,
+      "NORMAL": 736,
+      "PRE_CRISIS": 1451
     },
     "luna_collapse_2022": {
-      "CRISIS": 1625,
-      "NORMAL": 3535,
-      "PRE_CRISIS": 2011
+      "CRISIS": 1775,
+      "NORMAL": 3898,
+      "PRE_CRISIS": 1498
+    },
+    "omicron_flash_2021": {
+      "CRISIS": 209,
+      "NORMAL": 1756,
+      "PRE_CRISIS": 886
+    },
+    "pre_halving_dump_2020": {
+      "CRISIS": 798,
+      "NORMAL": 972,
+      "PRE_CRISIS": 1081
+    },
+    "sept_selloff_2019": {
+      "CRISIS": 899,
+      "NORMAL": 1132,
+      "PRE_CRISIS": 2260
     }
   },
-  "mean_confidence": 0.9683085640215646,
+  "mean_confidence": 0.9668559711988213,
   "separation": {
     "variance": {
-      "t_stat": -110.70320175145628,
+      "t_stat": -142.75400895501681,
       "p_value": 0.0,
       "significant": true,
       "insufficient_sample": false
     },
     "skewness": {
-      "t_stat": 0.1355265557564986,
-      "p_value": 0.8921973874315744,
+      "t_stat": -0.6058035767480463,
+      "p_value": 0.5446500203219758,
       "significant": false,
       "insufficient_sample": false
     },
     "kurtosis": {
-      "t_stat": -25.381784587872993,
-      "p_value": 3.530776007934146e-138,
+      "t_stat": -35.7175521098748,
+      "p_value": 2.562291700046478e-271,
       "significant": true,
       "insufficient_sample": false
     },
     "entropy": {
-      "t_stat": 22.576356693981293,
-      "p_value": 1.4567172562153804e-110,
+      "t_stat": 27.97758866713959,
+      "p_value": 2.0795065691521242e-169,
       "significant": true,
       "insufficient_sample": false
     },
     "obi": {
-      "t_stat": 0.2544743782008137,
-      "p_value": 0.7991320336961474,
-      "significant": false,
+      "t_stat": -2.3759956931412116,
+      "p_value": 0.01750704547844409,
+      "significant": true,
       "insufficient_sample": false
     }
   },
   "separation_scope": "descriptive_cluster_diagnostic_not_validation_gate",
   "inference_mode": "causal_forward_filter",
-  "feature_cache_key": "184e3e656c9dda01a3efe5bae2aef7637a486c31fc5ffcae8dea9bae57b58f9f",
+  "feature_cache_key": "804a33431c0a0a174ea45818a8383c73ff9f96f017692213f4a9f4bfe5998fe9",
   "checks": {
     "fresh_data_loaded": true,
     "hmm_converged": true,

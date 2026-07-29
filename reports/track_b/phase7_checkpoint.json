@@ -7,30 +7,69 @@
   "exploratory_target_met": false,
   "events": [
     {
+      "name": "august_slide_2023",
+      "crisis_date": "2023-08-17T21:14:00+00:00",
+      "alert_time": null,
+      "lead_minutes": null,
+      "recalled": false,
+      "peak_cps": 81.04801238855242,
+      "window_rows": 180,
+      "excluded_analogs": [
+        "august_slide_2023"
+      ],
+      "analog_library_size": 11
+    },
+    {
       "name": "china_ban_2021",
       "crisis_date": "2021-05-19T12:39:00+00:00",
       "alert_time": null,
       "lead_minutes": null,
       "recalled": false,
-      "peak_cps": 98.34861870523302,
+      "peak_cps": 98.59853735009432,
       "window_rows": 180,
       "excluded_analogs": [
         "china_ban_2021"
       ],
-      "analog_library_size": 3
+      "analog_library_size": 11
     },
     {
       "name": "covid_dump_2020",
       "crisis_date": "2020-03-12T10:17:00+00:00",
-      "alert_time": null,
-      "lead_minutes": null,
-      "recalled": false,
-      "peak_cps": 88.43010025972202,
+      "alert_time": "2020-03-12T08:26:00+00:00",
+      "lead_minutes": 111.0,
+      "recalled": true,
+      "peak_cps": 99.69851266673871,
       "window_rows": 180,
       "excluded_analogs": [
         "covid_dump_2020"
       ],
-      "analog_library_size": 3
+      "analog_library_size": 11
+    },
+    {
+      "name": "el_salvador_2021",
+      "crisis_date": "2021-09-07T14:39:00+00:00",
+      "alert_time": "2021-09-07T14:19:00+00:00",
+      "lead_minutes": 20.0,
+      "recalled": true,
+      "peak_cps": 99.73094111744881,
+      "window_rows": 180,
+      "excluded_analogs": [
+        "el_salvador_2021"
+      ],
+      "analog_library_size": 11
+    },
+    {
+      "name": "feb_correction_2021",
+      "crisis_date": "2021-02-22T13:46:00+00:00",
+      "alert_time": "2021-02-22T10:59:00+00:00",
+      "lead_minutes": 167.0,
+      "recalled": true,
+      "peak_cps": 98.74275842007546,
+      "window_rows": 180,
+      "excluded_analogs": [
+        "feb_correction_2021"
+      ],
+      "analog_library_size": 11
     },
     {
       "name": "ftx_collapse_2022",
@@ -38,46 +77,111 @@
       "alert_time": null,
       "lead_minutes": null,
       "recalled": false,
-      "peak_cps": 33.16733258243765,
+      "peak_cps": 52.30639283212383,
       "window_rows": 180,
       "excluded_analogs": [
         "ftx_collapse_2022"
       ],
-      "analog_library_size": 3
+      "analog_library_size": 11
+    },
+    {
+      "name": "hashrate_crash_2021",
+      "crisis_date": "2021-04-18T03:05:00+00:00",
+      "alert_time": null,
+      "lead_minutes": null,
+      "recalled": false,
+      "peak_cps": 99.29752655746167,
+      "window_rows": 156,
+      "excluded_analogs": [
+        "hashrate_crash_2021"
+      ],
+      "analog_library_size": 11
+    },
+    {
+      "name": "iran_weekend_2024",
+      "crisis_date": "2024-04-13T19:38:00+00:00",
+      "alert_time": null,
+      "lead_minutes": null,
+      "recalled": false,
+      "peak_cps": 97.00138783564583,
+      "window_rows": 180,
+      "excluded_analogs": [
+        "iran_weekend_2024"
+      ],
+      "analog_library_size": 11
     },
     {
       "name": "luna_collapse_2022",
       "crisis_date": "2022-05-11T12:27:00+00:00",
-      "alert_time": "2022-05-11T11:20:00+00:00",
-      "lead_minutes": 67.0,
+      "alert_time": "2022-05-11T10:57:00+00:00",
+      "lead_minutes": 90.0,
       "recalled": true,
-      "peak_cps": 98.31533654716411,
+      "peak_cps": 98.24299513641947,
       "window_rows": 180,
       "excluded_analogs": [
         "luna_collapse_2022"
       ],
-      "analog_library_size": 3
+      "analog_library_size": 11
+    },
+    {
+      "name": "omicron_flash_2021",
+      "crisis_date": "2021-12-04T04:57:00+00:00",
+      "alert_time": "2021-12-04T04:19:00+00:00",
+      "lead_minutes": 38.0,
+      "recalled": true,
+      "peak_cps": 98.40938439018841,
+      "window_rows": 180,
+      "excluded_analogs": [
+        "omicron_flash_2021"
+      ],
+      "analog_library_size": 11
+    },
+    {
+      "name": "pre_halving_dump_2020",
+      "crisis_date": "2020-05-09T23:32:00+00:00",
+      "alert_time": "2020-05-09T21:55:00+00:00",
+      "lead_minutes": 97.0,
+      "recalled": true,
+      "peak_cps": 94.57389838571281,
+      "window_rows": 180,
+      "excluded_analogs": [
+        "pre_halving_dump_2020"
+      ],
+      "analog_library_size": 11
+    },
+    {
+      "name": "sept_selloff_2019",
+      "crisis_date": "2019-09-24T18:31:00+00:00",
+      "alert_time": "2019-09-24T17:52:00+00:00",
+      "lead_minutes": 39.0,
+      "recalled": true,
+      "peak_cps": 94.30883474666287,
+      "window_rows": 180,
+      "excluded_analogs": [
+        "sept_selloff_2019"
+      ],
+      "analog_library_size": 11
     }
   ],
-  "avg_lead_minutes": 67.0,
-  "median_lead_minutes": 67.0,
-  "recall_rate": 0.25,
-  "n_events": 4,
-  "n_recalled": 1,
+  "avg_lead_minutes": 80.28571428571429,
+  "median_lead_minutes": 90.0,
+  "recall_rate": 0.5833333333333334,
+  "n_events": 12,
+  "n_recalled": 7,
   "alert_threshold": 70.0,
   "lookback_minutes": 180,
   "inference_mode": "causal_forward_filter",
   "analog_selection": "leave_one_event_out",
   "match_signature": "precursor",
   "control_windows": {
-    "rows": 2764,
-    "alerts": 23,
-    "false_positive_rate": 0.008321273516642547,
-    "median_cps": 10.02377955172573,
-    "p95_cps": 85.50132822955011,
+    "rows": 8292,
+    "alerts": 63,
+    "false_positive_rate": 0.007597684515195369,
+    "median_cps": 10.17623065644065,
+    "p95_cps": 83.3386515586933,
     "inference_mode": "causal_forward_filter",
-    "calibration_rows": 2880,
-    "evaluation_rows": 2764
+    "calibration_rows": 8640,
+    "evaluation_rows": 8292
   },
   "alert_persistence_minutes": 3,
   "methodology": "Exploratory in-sample historical replay with causal forward-filter regimes; onset is the start of each event's worst forward 30-minute drawdown."
