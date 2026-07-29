@@ -28,22 +28,24 @@ with a proper ablation rather than a hand-crafted feature list.
 
 | Claim level | `EXPLORATORY_RESEARCH` |
 |---|---|
-| Predictive validation | **No — tested on a held-out set and failed** |
+| Predictive validation | **No** — no point forecast meets tolerance |
 | Scenario holdout | 23 BTCUSDT events; spent, **0 of 6** within ±20% |
 | Cross-asset check | 17 never-seen ETHUSDT events, **7 of 17**, median VaR gap 18.8% |
 | Learned conditioning | 233 events, 7 assets; best rung **16.7%** within ±20% |
 | Early warning | classical volatility beats the deep model, 0.066 vs 0.043 AP |
 | **Calibrated interval** | **±79% at 82% coverage, against GARCH's ±705%** |
-| **Walk vs GARCH** | **fixed QRW closer on 43 of 51 events, Holm p<0.0001** |
+| **Walk vs GARCH, held out** | **closer on 50 of 57 unseen events, Holm p<0.0001** |
+| **Walk vs history, held out** | **closer on 33 of 57, Holm p=0.0006** |
 
 **Nothing here forecasts a crisis, and the last two rows are what survives.**
-No point forecast meets tolerance. What does hold up: the subordinated quantum
-walk is a better crisis model than GARCH and than a historical lookup table,
-paired on 51 events with multiplicity control, and it delivers a calibrated
-interval nine times narrower than GARCH's at validated coverage. Conditioning
-that walk on pre-onset data adds nothing (p = 0.68). The failures above are the
-rest of the contribution -- each has a named, measured cause, and finding them
-is what the evaluation machinery was built to do.
+No point forecast meets the ±20% tolerance. What does hold up, on a holdout
+spent once and never revisited: the subordinated quantum walk gives a closer
+VaR95 than GARCH(1,1) on 50 of 57 unseen crises and than a historical lookup
+table on 33 of 57, both surviving Holm correction, and its calibrated interval
+is about ten times narrower than GARCH's. Conditioning that walk on pre-onset
+data adds nothing, on both splits. The failures above are the rest of the
+contribution -- each has a named, measured cause, and finding them is what the
+evaluation machinery was built to do.
 
 This repository is an **engineering prototype with a working scientific core,
 not a validated forecasting system**. The distinction is enforced in code:
@@ -326,12 +328,49 @@ The `dsqw` versus `climatology` margin sits at Holm p = 0.049 — it survives th
 5% level by a hair and should be read as suggestive, not established. The two
 strong results do not depend on it.
 
-**Limitation.** These comparisons run on the validation split, which the ladder
-also used to select a rung and an objective. No arm was *fitted* on it —
-`unconditional`, `climatology` and the classical arms all read training data or
-the target's own pre-onset window only — but validation is not untouched data.
-The confirmation would be the 57-event test split, which is still unspent apart
-from one disclosed four-epoch peek.
+### The holdout, spent once: two claims replicate, the marginal one does not
+
+The four comparisons were rerun on the 57-event test split — untouched data,
+2023-11 to 2026-02, everything fixed beforehand and nothing adjusted afterwards
+(`make holdout`). The script refuses a second scoring.
+
+| question | validation | **holdout** | replicated |
+|---|---|---|---|
+| Walk beats GARCH? | 43/51, p<0.0001 | **50/57, Holm p<0.0001** | **yes** |
+| Walk alone beats lookup table? | 39/51, p<0.0001 | **33/57, Holm p=0.0006** | **yes** |
+| Walk + encoder beats lookup table? | 30/51, p=0.049 | 29/57, Holm p=0.52 | **no** |
+| Conditioning helps? | 24/51, p=0.68 | 27/57, p=0.52 | no, both times |
+
+**The two strong findings hold on data that had never been looked at.** The
+fixed subordinated quantum walk gives a closer VaR95 than GARCH(1,1) on **50 of
+57** held-out crises — a wider margin than on validation — and beats the
+historical lookup table on 33 of 57. Both survive Holm correction across four
+pre-specified tests.
+
+**The marginal finding did not replicate, exactly as flagged.** `dsqw` beating
+`climatology` sat at Holm p = 0.049 on validation and was reported as suggestive
+rather than established; on the holdout it is p = 0.52. Had it been written up
+as a result, the holdout would have overturned it. That is what the flag was for.
+
+Interval widths on the holdout, target coverage 80%:
+
+| arm | median gap | coverage | interval |
+|---|---:|---:|---:|
+| `garch` | 69.7% | 82% | ±706% |
+| `historical` | 76.6% | 82% | ±676% |
+| `ewma_normal` | 66.4% | 82% | ±623% |
+| `gbm` | 69.4% | 82% | ±597% |
+| `climatology` | 32.2% | 76% | ±60% |
+| `unconditional` | 21.4% | 78% | ±73% |
+| `dsqw` | **19.7%** | 78% | ±70% |
+
+The walk-based arms are **roughly ten times narrower than GARCH** on held-out
+data. Two honest qualifications: they land at 76–78% coverage against a nominal
+80%, slightly under target where the classical arms reach 82%, so part of their
+narrowness is bought by covering a little less. And `dsqw`'s median gap of 19.7%
+sits just inside the 20% tolerance, but the paired tests place it
+indistinguishable from `unconditional`, so that number should not be read as the
+learned encoder having earned anything.
 
 ### Against the standard risk models
 
