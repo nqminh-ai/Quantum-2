@@ -18,3 +18,4 @@ sympy>=1.13,<2             # notebooks/01_theory_verification.ipynb
 # the in-repo DiagonalGaussianHMM when it is missing, which means installing it
 # would silently change every regime label (AUDIT_REPORT.md H9). W4 removes the
 # fallback branch entirely; until then, do not add it.
+torch>=2.0
