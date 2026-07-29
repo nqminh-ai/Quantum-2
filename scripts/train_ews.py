@@ -240,7 +240,7 @@ def main() -> None:
             dtype=torch.float32,
         )
         criterion = nn.BCEWithLogitsLoss(pos_weight=weight)
-        best, best_state = -np.inf, None
+        best, best_state, trajectory = -np.inf, None, []
         for _ in range(args.epochs):
             model.train()
             order = torch.randperm(len(inputs))
@@ -256,6 +256,7 @@ def main() -> None:
                     for i in range(0, len(validation_inputs), 4096)
                 ]).numpy()
             score = average_precision_score(validation_labels, prediction)
+            trajectory.append(float(score))
             if score > best:
                 best = score
                 best_state = {k: v.clone() for k, v in model.state_dict().items()}
@@ -266,7 +267,12 @@ def main() -> None:
                 model(validation_inputs[i : i + 4096])
                 for i in range(0, len(validation_inputs), 4096)
             ]).numpy()
-        deep_runs.append(scores(validation_labels, prediction, args.alert_budget))
+        run = scores(validation_labels, prediction, args.alert_budget)
+        # Whether the budget was the binding constraint is answerable, not a
+        # matter of opinion: if the best epoch is the last one, it was.
+        run["trajectory"] = trajectory
+        run["best_epoch"] = int(np.argmax(trajectory))
+        deep_runs.append(run)
     results["temporal_cnn"] = {
         metric: float(np.mean([run[metric] for run in deep_runs]))
         for metric in ("average_precision", "roc_auc", "recall_at_budget", "alert_rate")
@@ -274,6 +280,20 @@ def main() -> None:
     results["temporal_cnn"]["average_precision_std"] = float(
         np.std([run["average_precision"] for run in deep_runs])
     )
+    results["temporal_cnn"]["trajectories"] = [run["trajectory"] for run in deep_runs]
+    results["temporal_cnn"]["best_epoch"] = [run["best_epoch"] for run in deep_runs]
+    still_improving = [
+        run["best_epoch"] >= args.epochs - 2 for run in deep_runs
+    ]
+    results["temporal_cnn"]["budget_was_binding"] = bool(any(still_improving))
+    print(
+        f"\ndeep model best epoch per seed: "
+        f"{[run['best_epoch'] for run in deep_runs]} of {args.epochs}"
+    )
+    if any(still_improving):
+        print("  at least one seed peaked at the last epoch: the budget bound it")
+    else:
+        print("  every seed peaked before the end: more epochs would not help")
     results["temporal_cnn"]["positives"] = deep_runs[0]["positives"]
     results["temporal_cnn"]["samples"] = deep_runs[0]["samples"]
 

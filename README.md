@@ -243,16 +243,41 @@ below.
 representation of the pre-onset window does not solve the problem the
 hand-crafted features could not.
 
-**Whether the quantum bottleneck earns its place is not settled by this run.**
-`dsqw` leads `direct` on every risk metric, but at five seeds no difference is
-significant — within-tolerance p = 0.11, median VaR gap p = 0.15, median ES gap
-p = 1.00 (Mann-Whitney). The claim is not made.
+### Does the quantum bottleneck earn its place? A powered answer
 
-What is visible is stability. Across seeds, `dsqw`'s median VaR gap spans
-22.3–29.5% while `direct`'s spans 20.8–58.9%, a **4.6× smaller standard
-deviation**, which is what a three-parameter bottleneck is supposed to do. At
-five seeds a variance test has almost no power (Levene p = 0.21), so a
-20-seed run of these two cells is under way to settle it either way.
+Five seeds was not enough to say, so `dsqw` and `direct` were rerun at **20
+seeds** under identical settings ([`dsqw_vs_direct_powered.json`](reports/track_b/)).
+The answer is specific, and it is not the flattering one:
+
+| metric | `dsqw` | `direct` | Mann-Whitney p | verdict |
+|---|---:|---:|---:|---|
+| within 20% | 0.1667 | 0.1647 | 0.946 | **tied** |
+| median VaR gap | **0.2788** | 0.4239 | **0.0098** | dsqw |
+| median ES gap | 0.3772 | 0.3379 | 0.218 | tied |
+| CRPS | 0.0198 | **0.0197** | **0.0060** | direct |
+
+**The five-seed reading was wrong, and more seeds caught it.** At five seeds
+`dsqw` appeared to lead on pass rate 22.0% to 14.1%. At twenty they are 16.7%
+and 16.5% — the eight-point gap was seed noise, and a claim built on it would
+have been false. The earlier numbers are left in the table above as the record
+of what five seeds showed.
+
+**What survives is sharper than a pass rate.** The bottleneck reduces variance
+decisively: the standard deviation of the median VaR gap is **0.048 for `dsqw`
+against 0.187 for `direct`, a 3.85× ratio, Levene p = 0.0001**. Paired by seed,
+`dsqw` gives the smaller VaR gap on **14 of 20** runs (Wilcoxon p = 0.0064).
+That is exactly what a three-parameter physical constraint is supposed to buy,
+and it is the strongest architectural result here.
+
+**The two models fail differently, and coherently.** The free decoder wins plain
+CRPS (p = 0.0060) while losing median VaR gap (p = 0.0098): it fits the bulk of
+the distribution better and places the tail worse. Constraining the shape to a
+subordinated quantum walk trades bulk fit for a tail that stays sensible — which
+is the trade a physics-informed prior is meant to make, stated as a measurement
+rather than a hope.
+
+Early stopping selected epochs 9 to 144 out of a 400 budget, so the budget was
+not the binding constraint.
 
 **Three selection criteria, three answers.** The tail-weighted score was
 declared as the criterion before any result was seen, because VaR95 and ES95
@@ -309,13 +334,12 @@ rate; the temporal CNN reaches 2.88×, below even logistic regression on
 hand-crafted features. On the sample size that was supposed to remove the
 constraint, the deep model is the worst of the three signals.
 
-One asymmetry in the comparison is worth naming rather than explaining away: the
-volatility baseline is self-normalizing, since it measures dispersion inside its
-own window, while the network sees features standardized with global statistics,
-where an asset's typical volatility level can dominate its variation. That is a
-difference in input representation, not in tuning effort, and it is a specific
-testable hypothesis rather than a reason to discount the result. The result
-above stands as the comparison that was run.
+**The network is not handicapped by its inputs.** Global standardization is an
+affine map applied per feature, so within-window dispersion — exactly what the
+volatility baseline measures — survives it up to a constant factor. The network
+receives the winning statistic's information and does not recover it. What
+remains untested is the training budget: 20 epochs may simply be too few, and
+that is measured below rather than assumed either way.
 
 **Every honest expansion has moved the numbers down.** Each time the sample grew,
 the earlier figure proved optimistic:
