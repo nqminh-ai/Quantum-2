@@ -1,5 +1,5 @@
 .PHONY: all import split regimes fingerprints calibrate backtest finalize audit validate drift
-.PHONY: scan crossasset mldata ewsdata ladder ews baselines intervals learned test dashboard clean
+.PHONY: scan crossasset mldata ewsdata ladder ews baselines intervals holdout learned test dashboard clean
 
 # Quantum crisis-scenario simulation — single pipeline.
 #
@@ -26,6 +26,7 @@
 #               standard risk model beside them
 #   intervals   the deliverable: which arm gives the narrowest interval that
 #               actually holds its coverage
+#   holdout     score the 57-event test split. Once. Not part of `learned`.
 all: validate drift
 
 import:
@@ -112,5 +113,10 @@ baselines: mldata
 # violates, so this also runs the adaptive variant and reports both.
 intervals: mldata
 	python scripts/calibrated_intervals.py
+
+# Single use. The script refuses a second run without an explicit override,
+# because a holdout re-run after seeing the first answer is a validation set.
+holdout: mldata
+	python scripts/calibrated_intervals.py --split test
 
 learned: ladder baselines intervals ews

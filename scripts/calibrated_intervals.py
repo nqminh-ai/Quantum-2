@@ -186,6 +186,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", default="data/track_b/ml/crisis_windows.npz")
     parser.add_argument("--config", default="config/track_b_data.yaml")
+    parser.add_argument(
+        "--split",
+        default="validation",
+        choices=["validation", "test"],
+        help="test is single-use and scored once, after everything is frozen.",
+    )
+    parser.add_argument(
+        "--rescore-spent-holdout",
+        action="store_true",
+        help="Score the test split again after it has already been scored.",
+    )
     parser.add_argument("--alpha", type=float, default=0.2, help="target miss rate")
     parser.add_argument("--warmup", type=int, default=12)
     parser.add_argument("--step", type=float, default=0.05)
@@ -194,8 +205,23 @@ def main() -> None:
     parser.add_argument("--patience", type=int, default=60)
     parser.add_argument("--learning-rate", type=float, default=0.01)
     parser.add_argument("--horizon", type=int, default=30)
-    parser.add_argument("--output", default="reports/track_b/calibrated_intervals.json")
+    parser.add_argument("--output")
     args = parser.parse_args()
+    output = args.output or (
+        f"reports/track_b/calibrated_intervals_{args.split}.json"
+        if args.split == "test"
+        else "reports/track_b/calibrated_intervals.json"
+    )
+
+    destination = project_path(output)
+    if args.split == "test" and destination.exists() and not args.rescore_spent_holdout:
+        previous = json.loads(destination.read_text(encoding="utf-8"))
+        raise SystemExit(
+            f"the test split was already scored here "
+            f"({previous.get('date_range', 'earlier')}); result in {destination}. "
+            "A holdout answers one question once. Pass --rescore-spent-holdout "
+            "only if the rerun is genuinely intended, and say so in the report."
+        )
 
     config = yaml.safe_load(project_path(args.config).read_text(encoding="utf-8"))
     tolerance = float(
@@ -211,7 +237,7 @@ def main() -> None:
     # calibration must come from before the events it covers. Boolean masking
     # returns events in ascending index order, so `chronological` is the one
     # permutation that takes model output into date order.
-    by_index = np.flatnonzero(split == "validation")
+    by_index = np.flatnonzero(split == args.split)
     chronological = np.argsort(dates[by_index], kind="stable")
     validation = by_index[chronological]
     mask = np.zeros(len(split), dtype=bool)
@@ -223,7 +249,7 @@ def main() -> None:
     ])
     constant = climatology(data["targets"][split == "train"].numpy())
     print(
-        f"validation: {len(validation)} events in date order, "
+        f"{args.split}: {len(validation)} events in date order, "
         f"{dates[validation][0]} to {dates[validation][-1]}"
     )
     print(f"target coverage {1 - args.alpha:.0%}, tolerance for reference {tolerance:.0%}\n")
@@ -328,7 +354,11 @@ def main() -> None:
         })
 
     checkpoint = {
-        **claim_fields(True, validation_scope="calibrated_interval_coverage_validation"),
+        **claim_fields(
+            True,
+            validation_scope=f"calibrated_interval_coverage_{args.split}",
+        ),
+        "split": args.split,
         "target_coverage": 1.0 - args.alpha,
         "adaptive_step": args.step,
         "warmup": args.warmup,
@@ -345,7 +375,6 @@ def main() -> None:
             **{arm: values.tolist() for arm, values in forecasts.items()},
         },
     }
-    destination = project_path(args.output)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(checkpoint, indent=2), encoding="utf-8")
     print(f"\nwritten to {display_path(destination)}")
