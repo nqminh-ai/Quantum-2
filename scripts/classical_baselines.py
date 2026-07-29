@@ -61,6 +61,14 @@ EWMA_DECAY = 0.94  # RiskMetrics
 LEVEL = 0.05
 
 
+def display_path(path: Path) -> Path:
+    """Relative when inside the repo, absolute otherwise."""
+    try:
+        return path.relative_to(ROOT)
+    except ValueError:
+        return path
+
+
 def project_path(value: str | Path) -> Path:
     path = Path(value)
     return path if path.is_absolute() else ROOT / path

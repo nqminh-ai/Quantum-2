@@ -9,6 +9,7 @@ import pytest
 
 from src.models.conformal import (
     ConformalInterval,
+    adaptive_intervals,
     coverage_report,
     exchangeability_diagnostic,
     fit_interval,
@@ -112,3 +113,75 @@ def test_exchangeability_diagnostic_handles_too_few_points() -> None:
     result = exchangeability_diagnostic(np.array([0.1, 0.2]), np.array([0.0, 1.0]))
     assert math.isnan(result["spearman_rho"])
     assert result["events"] == 2
+
+
+def _drifting_stream(n: int = 140, drift: float = 0.9, seed: int = 5):
+    """Later events systematically larger than forecast: the situation measured."""
+    generator = np.random.default_rng(seed)
+    realized = -np.exp(generator.normal(-3.0, 0.4, n) + np.linspace(0.0, drift, n))
+    forecast = -np.exp(generator.normal(-3.0, 0.4, n))
+    return forecast, realized
+
+
+def test_adaptive_conformal_beats_split_on_a_drifting_stream() -> None:
+    """The claim, stated as a comparison rather than an absolute threshold.
+
+    Split conformal assumes exchangeability. Under drift it under-covers, and by
+    how much depends on the draw -- so the test asserts the ordering, which is
+    the property being claimed, across several streams rather than one number
+    from one seed.
+    """
+    shortfalls = []
+    for seed in range(6):
+        forecast, realized = _drifting_stream(seed=seed)
+        half = len(forecast) // 2
+        interval = fit_interval(forecast[:half], realized[:half], alpha=0.2)
+        split = coverage_report(interval, forecast[half:], realized[half:])[
+            "empirical_coverage"
+        ]
+        adaptive = adaptive_intervals(forecast, realized, alpha=0.2, warmup=20)[
+            "empirical_coverage"
+        ]
+        shortfalls.append((split, adaptive))
+    split_coverage = np.array([pair[0] for pair in shortfalls])
+    adaptive_coverage = np.array([pair[1] for pair in shortfalls])
+    assert split_coverage.mean() < 0.8, "split should miss its nominal level"
+    assert adaptive_coverage.mean() > split_coverage.mean() + 0.1
+    assert adaptive_coverage.mean() > 0.7
+
+
+def test_adaptive_conformal_reaches_its_target_when_there_is_no_drift() -> None:
+    generator = np.random.default_rng(9)
+    realized = -np.exp(generator.normal(-3.0, 0.5, 300))
+    forecast = realized * np.exp(generator.normal(0.0, 0.4, 300))
+    result = adaptive_intervals(forecast, realized, alpha=0.2, warmup=20)
+    assert 0.72 <= result["empirical_coverage"] <= 0.90
+
+
+def test_a_miss_widens_the_next_interval() -> None:
+    """The update rule, checked directly rather than through aggregate coverage."""
+    forecast, realized = _drifting_stream(drift=2.5)
+    result = adaptive_intervals(forecast, realized, alpha=0.2, warmup=15, step=0.1)
+    covered = np.array(result["covered"])
+    levels = np.array(result["working_levels"])
+    missed = np.flatnonzero(~covered[:-1])
+    assert len(missed) > 0
+    # After a miss the working alpha falls, which widens the interval.
+    assert np.mean(levels[missed + 1] <= levels[missed]) > 0.9
+
+
+def test_adaptive_conformal_needs_more_events_than_its_warmup() -> None:
+    forecast, realized = _drifting_stream(n=10)
+    with pytest.raises(ValueError, match="more than 20 events"):
+        adaptive_intervals(forecast, realized, alpha=0.2, warmup=20)
+
+
+def test_adaptive_conformal_validates_its_arguments() -> None:
+    forecast, realized = _drifting_stream(n=60)
+    for alpha in (0.0, 1.0):
+        with pytest.raises(ValueError, match="alpha must be"):
+            adaptive_intervals(forecast, realized, alpha=alpha)
+    with pytest.raises(ValueError, match="step must be positive"):
+        adaptive_intervals(forecast, realized, step=0.0)
+    with pytest.raises(ValueError, match="same length"):
+        adaptive_intervals(forecast[:-1], realized)

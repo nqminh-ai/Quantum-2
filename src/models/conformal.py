@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from scipy.stats import spearmanr
@@ -133,6 +134,79 @@ def exchangeability_diagnostic(
         "spearman_rho": float(rho),
         "p_value": float(p_value),
         "events": int(len(scores)),
+    }
+
+
+def adaptive_intervals(
+    forecast: np.ndarray,
+    realized: np.ndarray,
+    *,
+    alpha: float = 0.2,
+    step: float = 0.05,
+    warmup: int = 10,
+) -> dict[str, Any]:
+    """Adaptive conformal inference over a chronological stream.
+
+    Split conformal needs exchangeability, and this market violates it: crisis
+    severity drifts, and a chronological split means calibration residuals come
+    from an earlier era than the events being covered. A fixed interval fitted
+    once then under-covers exactly when it matters.
+
+    Adaptive conformal (Gibbs and Candes, 2021) fixes the target coverage rather
+    than the interval, and moves the working level after every observation:
+
+        alpha_{t+1} = alpha_t + step * (alpha - miss_t)
+
+    A miss widens the next interval, a hit narrows it. Long-run coverage
+    converges to ``1 - alpha`` **without** assuming exchangeability, which is the
+    property that matters here; the price is that any single interval carries no
+    guarantee of its own.
+
+    ``warmup`` events build the first score set and are excluded from the
+    reported coverage, since before then there is nothing to calibrate on.
+    """
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be strictly between 0 and 1")
+    if step <= 0.0:
+        raise ValueError("step must be positive")
+    forecast = np.asarray(forecast, dtype=np.float64)
+    realized = np.asarray(realized, dtype=np.float64)
+    if len(forecast) != len(realized):
+        raise ValueError("forecast and realized must have the same length")
+    if len(forecast) <= warmup:
+        raise ValueError(
+            f"adaptive conformal needs more than {warmup} events, got {len(forecast)}"
+        )
+
+    scores = nonconformity(forecast, realized)
+    working = float(alpha)
+    covered: list[bool] = []
+    factors: list[float] = []
+    levels: list[float] = []
+    for index in range(warmup, len(forecast)):
+        history = np.sort(scores[:index])
+        # The working level is clipped to what the history can express: with n
+        # past scores no level below 1/(n+1) is representable.
+        clipped = float(np.clip(working, 1.0 / (len(history) + 1.0), 0.999))
+        rank = min(len(history), math.ceil((len(history) + 1) * (1.0 - clipped)))
+        factor = float(np.exp(history[rank - 1]))
+        hit = bool(scores[index] <= math.log(factor))
+        covered.append(hit)
+        factors.append(factor)
+        levels.append(clipped)
+        working = working + step * (alpha - (0.0 if hit else 1.0))
+
+    return {
+        "nominal_coverage": 1.0 - alpha,
+        "empirical_coverage": float(np.mean(covered)),
+        "median_factor": float(np.median(factors)),
+        "median_relative_width": float(np.median(factors)) - 1.0,
+        "events_scored": len(covered),
+        "warmup": int(warmup),
+        "step": float(step),
+        "covered": covered,
+        "factors": factors,
+        "working_levels": levels,
     }
 
 
