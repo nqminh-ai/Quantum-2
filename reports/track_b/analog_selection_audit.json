@@ -1,0 +1,521 @@
+{
+  "status": "ENGINEERING_PASS",
+  "claim_level": "EXPLORATORY_RESEARCH",
+  "predictive_validation": false,
+  "validation_scope": "leave_one_out_protocol_selection_on_training_events",
+  "purpose": "select the scenario forecast protocol without touching validation",
+  "train_events": [
+    "crisis_2017_08_22",
+    "crisis_2017_09_04",
+    "crisis_2017_11_29",
+    "crisis_2018_01_11",
+    "crisis_2019_02_24",
+    "crisis_2019_05_17",
+    "crisis_2019_06_27",
+    "crisis_2019_09_24",
+    "crisis_2020_03_12",
+    "crisis_2020_05_10",
+    "crisis_2020_08_02",
+    "crisis_2021_01_04",
+    "crisis_2021_02_22"
+  ],
+  "horizon_minutes": 30,
+  "risk_metric_tolerance": 0.2,
+  "matched_similarity": {
+    "median": 0.9769824254834834,
+    "min": 0.9445286540052882,
+    "max": 0.9901959953420951
+  },
+  "matched_is_oracle_count": 0,
+  "diagnostic_summary": {
+    "own": {
+      "events": 13,
+      "within_tolerance": 7,
+      "median_var_gap": 0.17188495490991193,
+      "median_es_gap": 0.1636861599527055,
+      "mean_var_gap": 0.1675049985116928
+    },
+    "matched": {
+      "events": 13,
+      "within_tolerance": 0,
+      "median_var_gap": 0.9267779432217454,
+      "median_es_gap": 0.9094839282144634,
+      "mean_var_gap": 0.9606444176224022
+    },
+    "median": {
+      "events": 13,
+      "within_tolerance": 5,
+      "median_var_gap": 0.14490892589425586,
+      "median_es_gap": 0.2733321796502745,
+      "mean_var_gap": 0.559533542580196
+    },
+    "oracle": {
+      "events": 13,
+      "within_tolerance": 9,
+      "median_var_gap": 0.07861624068617253,
+      "median_es_gap": 0.15820988617355847,
+      "mean_var_gap": 0.152696085984554
+    },
+    "worst": {
+      "events": 13,
+      "within_tolerance": 0,
+      "median_var_gap": 1.1759617245423777,
+      "median_es_gap": 0.9780304776183468,
+      "mean_var_gap": 2.051069590259023
+    }
+  },
+  "feasible_summary": {
+    "raw": {
+      "events": 13,
+      "within_tolerance": 2,
+      "median_var_gap": 0.7913752322810444,
+      "median_es_gap": 0.8003667472971248,
+      "mean_var_gap": 0.6093066955038473
+    },
+    "amplified_median": {
+      "events": 13,
+      "within_tolerance": 0,
+      "median_var_gap": 0.8549268159051704,
+      "median_es_gap": 0.7780418757330608,
+      "mean_var_gap": 1.1315205892152607
+    },
+    "unconditional": {
+      "events": 13,
+      "within_tolerance": 4,
+      "median_var_gap": 0.1971159403175994,
+      "median_es_gap": 0.20635567289721973,
+      "mean_var_gap": 0.7543871774405156
+    }
+  },
+  "paired_matched_vs_median": {
+    "var": {
+      "matched_better_on": 3,
+      "events": 13,
+      "wilcoxon_p": 0.00927734375
+    },
+    "es": {
+      "matched_better_on": 4,
+      "events": 13,
+      "wilcoxon_p": 0.013427734375
+    }
+  },
+  "selected_variant": "unconditional",
+  "results": [
+    {
+      "event": "crisis_2017_08_22",
+      "matched_analog": "crisis_2019_05_17",
+      "matched_similarity": 0.9766636628606267,
+      "oracle_analog": "crisis_2018_01_11",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.18134892298705063,
+      "diagnostic_var_gap": {
+        "own": 0.17188495490991193,
+        "matched": 0.4336778854091751,
+        "median": 0.4336778854091751,
+        "oracle": 0.06453517867152828,
+        "worst": 0.8740872238230566
+      },
+      "diagnostic_es_gap": {
+        "own": 0.23685361814244363,
+        "matched": 0.4045339358879781,
+        "median": 0.41504117838351223,
+        "oracle": 0.17111012024917432,
+        "worst": 0.8859566829560868
+      },
+      "feasible_var_gap": {
+        "raw": 0.050214083940007405,
+        "amplified_median": 2.4852023636010916,
+        "unconditional": 0.14863097790686072
+      },
+      "feasible_es_gap": {
+        "raw": 0.012273849568421768,
+        "amplified_median": 2.714499397677526,
+        "unconditional": 0.20675623764466158
+      }
+    },
+    {
+      "event": "crisis_2017_09_04",
+      "matched_analog": "crisis_2019_09_24",
+      "matched_similarity": 0.9633724419121255,
+      "oracle_analog": "crisis_2019_05_17",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.46263193939548836,
+      "diagnostic_var_gap": {
+        "own": 0.2013404823342248,
+        "matched": 0.9788282700485358,
+        "median": 0.09027079837503764,
+        "oracle": 0.09027079837503764,
+        "worst": 1.1314957251760223
+      },
+      "diagnostic_es_gap": {
+        "own": 0.13139393212290199,
+        "matched": 0.9806800255878872,
+        "median": 0.0020787656282337005,
+        "oracle": 0.0020787656282337005,
+        "worst": 1.3016873574291254
+      },
+      "feasible_var_gap": {
+        "raw": 0.833902449719355,
+        "amplified_median": 0.49107267614386435,
+        "unconditional": 0.20869016117127542
+      },
+      "feasible_es_gap": {
+        "raw": 0.8484299380025516,
+        "amplified_median": 0.5355852876894672,
+        "unconditional": 0.14945978178510952
+      }
+    },
+    {
+      "event": "crisis_2017_11_29",
+      "matched_analog": "crisis_2017_08_22",
+      "matched_similarity": 0.9475233045557678,
+      "oracle_analog": "crisis_2020_08_02",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.305628542074306,
+      "diagnostic_var_gap": {
+        "own": 0.05902854659456881,
+        "matched": 1.0231576088347554,
+        "median": 0.05902854659456881,
+        "oracle": 0.02861954997272078,
+        "worst": 1.0231576088347554
+      },
+      "diagnostic_es_gap": {
+        "own": 0.1619244596421147,
+        "matched": 0.47810468146208535,
+        "median": 0.23856615743483442,
+        "oracle": 0.2619418752616137,
+        "worst": 0.47810468146208535
+      },
+      "feasible_var_gap": {
+        "raw": 0.3833174372010783,
+        "amplified_median": 1.262892604655788,
+        "unconditional": 0.08511946162510672
+      },
+      "feasible_es_gap": {
+        "raw": 0.5627597780364649,
+        "amplified_median": 0.6044359358056889,
+        "unconditional": 0.1886215567031556
+      }
+    },
+    {
+      "event": "crisis_2018_01_11",
+      "matched_analog": "crisis_2019_02_24",
+      "matched_similarity": 0.9445286540052882,
+      "oracle_analog": "crisis_2017_08_22",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.21387710334184254,
+      "diagnostic_var_gap": {
+        "own": 0.07477268138392493,
+        "matched": 0.7946426313347508,
+        "median": 0.38670582771308476,
+        "oracle": 0.1742072772667061,
+        "worst": 0.7946426313347508
+      },
+      "diagnostic_es_gap": {
+        "own": 0.024354671542164495,
+        "matched": 0.8442494319387653,
+        "median": 0.4789923321813699,
+        "oracle": 0.026638084345534795,
+        "worst": 0.8442494319387653
+      },
+      "feasible_var_gap": {
+        "raw": 0.3611184270369598,
+        "amplified_median": 1.3443510063707107,
+        "unconditional": 0.09787320714711323
+      },
+      "feasible_es_gap": {
+        "raw": 0.5154487586220851,
+        "amplified_median": 0.7780418757330608,
+        "unconditional": 0.20635567289721973
+      }
+    },
+    {
+      "event": "crisis_2019_02_24",
+      "matched_analog": "crisis_2021_02_22",
+      "matched_similarity": 0.982461760097542,
+      "oracle_analog": "crisis_2019_09_24",
+      "matched_is_oracle": false,
+      "true_scale_slope": 1.0934005816329664,
+      "diagnostic_var_gap": {
+        "own": 0.3506410096168403,
+        "matched": 2.3112940083556786,
+        "median": 2.015523450803176,
+        "oracle": 0.3506410096168403,
+        "worst": 5.2689995838806984
+      },
+      "diagnostic_es_gap": {
+        "own": 0.40216295197438323,
+        "matched": 2.4519790613360426,
+        "median": 2.245751912086245,
+        "oracle": 0.40216295197438323,
+        "worst": 5.729703988282645
+      },
+      "feasible_var_gap": {
+        "raw": 0.9367081526890755,
+        "amplified_median": 0.8219826093648024,
+        "unconditional": 0.13420574380366665
+      },
+      "feasible_es_gap": {
+        "raw": 0.9330879909912843,
+        "amplified_median": 0.8118003858004882,
+        "unconditional": 0.05081170458877464
+      }
+    },
+    {
+      "event": "crisis_2019_05_17",
+      "matched_analog": "crisis_2017_08_22",
+      "matched_similarity": 0.9766636628606267,
+      "oracle_analog": "crisis_2021_02_22",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.28566036393366656,
+      "diagnostic_var_gap": {
+        "own": 0.14490892589425586,
+        "matched": 0.9267779432217454,
+        "median": 0.14490892589425586,
+        "oracle": 0.04748284688371016,
+        "worst": 0.9243175579786203
+      },
+      "diagnostic_es_gap": {
+        "own": 0.14490528132225283,
+        "matched": 0.9094839282144634,
+        "median": 0.14773178138753185,
+        "oracle": 0.07717396494315668,
+        "worst": 0.9363252996004078
+      },
+      "feasible_var_gap": {
+        "raw": 0.7913752322810444,
+        "amplified_median": 0.41321294370258854,
+        "unconditional": 0.32300472213333087
+      },
+      "feasible_es_gap": {
+        "raw": 0.8003667472971248,
+        "amplified_median": 0.4385028682193523,
+        "unconditional": 0.3079504432352956
+      }
+    },
+    {
+      "event": "crisis_2019_06_27",
+      "matched_analog": "crisis_2021_01_04",
+      "matched_similarity": 0.97991772406595,
+      "oracle_analog": "crisis_2021_02_22",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.49501343015495636,
+      "diagnostic_var_gap": {
+        "own": 0.1625481439214399,
+        "matched": 0.40371252852905287,
+        "median": 0.041965951617633696,
+        "oracle": 0.07861624068617253,
+        "worst": 1.2844381637242361
+      },
+      "diagnostic_es_gap": {
+        "own": 0.1636861599527055,
+        "matched": 0.3926460816533949,
+        "median": 0.07257163379595355,
+        "oracle": 6.94597221121839e-05,
+        "worst": 1.154609605435048
+      },
+      "feasible_var_gap": {
+        "raw": 0.9116509777377276,
+        "amplified_median": 0.7515057139818068,
+        "unconditional": 0.1971159403175994
+      },
+      "feasible_es_gap": {
+        "raw": 0.888121113507327,
+        "amplified_median": 0.6853245988735834,
+        "unconditional": 0.24302546641756653
+      }
+    },
+    {
+      "event": "crisis_2019_09_24",
+      "matched_analog": "crisis_2020_03_12",
+      "matched_similarity": 0.9769824254834834,
+      "oracle_analog": "crisis_2019_02_24",
+      "matched_is_oracle": false,
+      "true_scale_slope": 1.2874019607002285,
+      "diagnostic_var_gap": {
+        "own": 0.2971558863885997,
+        "matched": 1.9467180539835893,
+        "median": 2.2672714740367588,
+        "oracle": 0.2971558863885997,
+        "worst": 5.793359094621628
+      },
+      "diagnostic_es_gap": {
+        "own": 0.3700072566183626,
+        "matched": 2.2159387893093454,
+        "median": 2.4240034136943334,
+        "oracle": 0.3700072566183626,
+        "worst": 6.100178734838621
+      },
+      "feasible_var_gap": {
+        "raw": 0.901271093000372,
+        "amplified_median": 0.7223108006628647,
+        "unconditional": 0.20306057985204343
+      },
+      "feasible_es_gap": {
+        "raw": 0.8872563100148589,
+        "amplified_median": 0.6828922151198734,
+        "unconditional": 0.14936832325672328
+      }
+    },
+    {
+      "event": "crisis_2020_03_12",
+      "matched_analog": "crisis_2020_05_10",
+      "matched_similarity": 0.9901959953420951,
+      "oracle_analog": "crisis_2021_02_22",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.7380095945270807,
+      "diagnostic_var_gap": {
+        "own": 0.1877717783198819,
+        "matched": 0.6072511743634821,
+        "median": 0.08290192930898199,
+        "oracle": 0.021967919701918307,
+        "worst": 1.070666409810919
+      },
+      "diagnostic_es_gap": {
+        "own": 0.2130788676701999,
+        "matched": 0.6641672108112557,
+        "median": 0.1629579406545271,
+        "oracle": 0.09344867150110407,
+        "worst": 0.8785466723727995
+      },
+      "feasible_var_gap": {
+        "raw": 0.9229469658031073,
+        "amplified_median": 0.783277299193511,
+        "unconditional": 0.5316448751176396
+      },
+      "feasible_es_gap": {
+        "raw": 0.9341345668794249,
+        "amplified_median": 0.8147440304660211,
+        "unconditional": 0.5765532193722941
+      }
+    },
+    {
+      "event": "crisis_2020_05_10",
+      "matched_analog": "crisis_2020_03_12",
+      "matched_similarity": 0.9901959953420951,
+      "oracle_analog": "crisis_2021_01_04",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.13099079241294434,
+      "diagnostic_var_gap": {
+        "own": 0.02333645940395754,
+        "matched": 1.0692745710303457,
+        "median": 1.3307590989369424,
+        "oracle": 0.5463055152171514,
+        "worst": 4.20708890590951
+      },
+      "diagnostic_es_gap": {
+        "own": 0.06056084726732469,
+        "matched": 1.1521658205626817,
+        "median": 1.2943991951847194,
+        "oracle": 0.5849227017389691,
+        "worst": 4.086942176068082
+      },
+      "feasible_var_gap": {
+        "raw": 0.05206451990785653,
+        "amplified_median": 2.478412261010822,
+        "unconditional": 6.743572741561353
+      },
+      "feasible_es_gap": {
+        "raw": 0.005718596059555644,
+        "amplified_median": 2.6484768204111453,
+        "unconditional": 6.578335437218825
+      }
+    },
+    {
+      "event": "crisis_2020_08_02",
+      "matched_analog": "crisis_2019_09_24",
+      "matched_similarity": 0.9715722186449384,
+      "oracle_analog": "crisis_2017_11_29",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.4027753162057901,
+      "diagnostic_var_gap": {
+        "own": 0.19090116234808172,
+        "matched": 0.9882378463675163,
+        "median": 0.0769959217738769,
+        "oracle": 0.0769959217738769,
+        "worst": 1.1759617245423777
+      },
+      "diagnostic_es_gap": {
+        "own": 0.18653014581076915,
+        "matched": 0.9909707989247639,
+        "median": 0.1497453783145522,
+        "oracle": 0.029139583244987555,
+        "worst": 0.9780304776183468
+      },
+      "feasible_var_gap": {
+        "raw": 0.9484210515395334,
+        "amplified_median": 0.8549268159051704,
+        "unconditional": 0.026603164105430614
+      },
+      "feasible_es_gap": {
+        "raw": 0.9604054910817846,
+        "amplified_median": 0.888634769554496,
+        "unconditional": 0.12244421754346409
+      }
+    },
+    {
+      "event": "crisis_2021_01_04",
+      "matched_analog": "crisis_2019_06_27",
+      "matched_similarity": 0.97991772406595,
+      "oracle_analog": "crisis_2017_09_04",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.4352175469540564,
+      "diagnostic_var_gap": {
+        "own": 0.13003562923087808,
+        "matched": 0.14131491043735386,
+        "median": 0.27699018027146954,
+        "oracle": 0.14131491043735386,
+        "worst": 1.7694181484467442
+      },
+      "diagnostic_es_gap": {
+        "own": 0.07744562018261243,
+        "matched": 0.20491993908056064,
+        "median": 0.3091294092280131,
+        "oracle": 0.15820988617355847,
+        "worst": 1.8307124284517027
+      },
+      "feasible_var_gap": {
+        "raw": 0.47029551531664604,
+        "amplified_median": 0.9437299404131337,
+        "unconditional": 0.0022233000689434092
+      },
+      "feasible_es_gap": {
+        "raw": 0.4431222967881325,
+        "amplified_median": 1.0434410056551686,
+        "unconditional": 0.029251783557279202
+      }
+    },
+    {
+      "event": "crisis_2021_02_22",
+      "matched_analog": "crisis_2019_02_24",
+      "matched_similarity": 0.982461760097542,
+      "oracle_analog": "crisis_2017_11_29",
+      "matched_is_oracle": false,
+      "true_scale_slope": 0.21296240970303656,
+      "diagnostic_var_gap": {
+        "own": 0.1832393203054403,
+        "matched": 0.8634899971752484,
+        "median": 0.06693606280758595,
+        "oracle": 0.06693606280758595,
+        "worst": 1.3462718952839834
+      },
+      "diagnostic_es_gap": {
+        "own": 0.20236135458833013,
+        "matched": 0.919673622178697,
+        "median": 0.2733321796502745,
+        "oracle": 0.16687594205735776,
+        "worst": 0.6214071505949536
+      },
+      "feasible_var_gap": {
+        "raw": 0.35770113537725123,
+        "amplified_median": 1.3568906247922352,
+        "unconditional": 1.1052884319163394
+      },
+      "feasible_es_gap": {
+        "raw": 0.6220530348965303,
+        "amplified_median": 0.38686164305185394,
+        "unconditional": 0.43330018311116314
+      }
+    }
+  ]
+}

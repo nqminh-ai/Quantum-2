@@ -48,20 +48,59 @@ and a minority carry many.
 **In-sample reproduction** across the 17 train and validation events, ±20% on
 both VaR95 and ES95: **10 of 17**. The threshold was never relaxed.
 
-**Out-of-sample forecast**, on the 4 validation events, using only data
-observable before each onset — analog shape borrowed from the training library,
-magnitude sized from the target's own precursor window:
+**Out-of-sample forecast.** The protocol is chosen by leave-one-out over the 13
+training events (`make audit`), never on the validation set, then scored once on
+the 4 validation events (`make validate`):
 
-| variant | median VaR gap | median ES gap | within 20% |
-|---|---:|---:|---:|
-| raw | 76.5% | 81.3% | 0/4 |
-| amplified | 60.8% | 68.7% | 0/4 |
-| **amplified_median** | **19.6%** | **36.0%** | **1/4** |
+| variant | median VaR gap | median ES gap | within 20% (train LOO) | within 20% (validation) |
+|---|---:|---:|---:|---:|
+| raw | 76.5% | 81.3% | 2/13 | 0/4 |
+| amplified | 60.8% | 68.7% | — | 0/4 |
+| amplified_median | 19.6% | 36.0% | 0/13 | 1/4 |
+| **unconditional** | **17.2%** | **13.3%** | **4/13** | **3/4** |
 
-`amplified_median` is clearly the best variant and is selected, but **it does
-not meet tolerance**. Predicting crisis magnitude from pre-crisis data remains
-unsolved here: the crisis-to-precursor amplification ranges from 1.0 to 11.1
-across training events, and a single median cannot capture that spread.
+Validation gaps shown; the two rightmost columns are pass counts.
+
+**The selected protocol reads nothing about the event it forecasts.** It is the
+median training coin with the median training return scale, so it predicts the
+same distribution for every crisis. That is a negative result, arrived at
+against this project's own hypothesis, and it is what the evidence supports:
+
+- Precursor magnitude does not predict crisis magnitude. Across the 13 training
+  events the correlation between the precursor return scale and
+  `log|crisis scale|` is **+0.07 (p = 0.81)**. The crisis-to-precursor
+  amplification, which ranges 1.0 to 11.5, is therefore close to the reciprocal
+  of the precursor scale and carries no independent signal — regressing
+  `log|amplification|` on `log|precursor scale|` gives a coefficient of −0.89,
+  where exactly −1 would mean no signal at all. Multiplying by it, as
+  `amplified_median` does, injects noise: that variant scores **0/13** on the
+  training leave-one-out, worse than not scaling at all.
+- Analog matching is worse than no matching. Holding the return scale at its
+  true value so only the coin varies, borrowing the matched analog's coin scores
+  **0/13** while the unmatched median coin scores **5/13**; the matched analog
+  wins on 3 of 13 events, Wilcoxon **p = 0.009**.
+- The cause is a saturated metric. Precursor similarity spans only
+  **0.945–0.990** across every pair, so the argmax is close to a random draw,
+  and a single draw always loses to a median because the median is a shrinkage
+  estimator. Whitening the features de-saturates the distance (0.78–6.42) and
+  halves the error, but still scores 0/13.
+- **The library is not the problem.** An oracle that picks the best available
+  analog scores **9/13**, better than each event's own fitted coin (7/13). The
+  right answer is in the library for almost every event; no pre-onset feature
+  finds it. Neither metric picks the oracle analog even once in 13 tries.
+- Nothing observable before onset predicts the crisis coin. Fifteen pre-onset
+  predictors against four targets, none survives Bonferroni correction
+  (threshold 0.00083). The one recurring candidate, precursor volatility, fails
+  a rank test, so its Pearson correlation is outlier leverage rather than a
+  monotone relationship.
+
+Evidence: [`reports/track_b/analog_selection_audit.json`](reports/track_b/).
+
+**What the unconditional protocol costs.** Predicting the same distribution
+every time cannot size the largest events. Its one validation failure is
+`crisis_2021_05_19`, the most severe event in that split: realized VaR95 −13.9%
+against a forecast of −7.3%, a 47% gap. An unconditional forecast is a floor to
+build on, not a risk system.
 
 **Early-warning replay.** Recall 0.435 (10/23), average lead 94 minutes, control
 false-positive rate 0.0072, with leave-one-event-out matching. The declared
@@ -77,13 +116,24 @@ the earlier figure proved optimistic:
 | out-of-sample median VaR gap | — | 15.4% (n=2) | 19.6% (n=4) |
 | out-of-sample median ES gap | — | 5.9% (n=2) | 36.0% (n=4) |
 
+The out-of-sample rows track `amplified_median`, the protocol selected at the
+time. At two validation events its 5.9% ES gap looked close to tolerance; at
+four it was 36.0%. That reversal is why the current protocol is selected on 13
+training events rather than on the validation set at all.
+
 **What does not work yet.**
 
-1. **Out-of-sample scenario forecasting does not meet tolerance** (1 of 4).
-2. **The early-warning replay is still in-sample** for regime labels: the HMM is
+1. **There is no demonstrated event-specific forecasting skill.** The protocol
+   that survives selection ignores the target event entirely. Everything that
+   used the target — precursor magnitude, analog matching — measurably made the
+   forecast worse.
+2. **The analog library is unreachable.** An oracle picks a 9/13 analog; no
+   available pre-onset feature picks it even once. Fixing the lookup key is the
+   open problem, and it needs features that do not yet exist here.
+3. **The early-warning replay is still in-sample** for regime labels: the HMM is
    fitted on all events, though the analog library is restricted to train.
-3. **final_test has never been scored.** Validation says the protocol is not
-   ready, and a holdout is a single-use resource.
+4. **final_test has never been scored.** A holdout is a single-use resource, and
+   3 of 4 on validation is one event away from 2 of 4.
 
 Full findings: [`AUDIT_REPORT.md`](AUDIT_REPORT.md). Plan:
 [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
@@ -94,7 +144,7 @@ Full findings: [`AUDIT_REPORT.md`](AUDIT_REPORT.md). Plan:
 
 ```bash
 pip install -r requirements.txt
-make all          # import -> regimes -> fingerprints -> calibrate -> backtest -> finalize
+make all          # import -> ... -> backtest -> finalize -> audit -> validate
 make dashboard    # Streamlit crisis monitor (or: start.bat on Windows)
 make test
 ```
@@ -114,6 +164,8 @@ make test
 | `calibrate` | `calibrate_crisis_library.py` | scenario coin `(θ, φ)` per fingerprint |
 | `backtest` | `backtest_early_warning.py` | early-warning replay + control false-positive rate |
 | `finalize` | `track_b_finalize.py` | gate audit, demo state, final checkpoint |
+| `audit` | `analog_selection_audit.py` | leave-one-out protocol selection, training events only |
+| `validate` | `scenario_validation.py` | out-of-sample score of the selected protocol |
 
 Every stage writes a checkpoint under `reports/track_b/` carrying an explicit
 `claim_level` and `validation_scope`. A failed gate exits non-zero.

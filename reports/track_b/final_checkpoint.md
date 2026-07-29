@@ -3,7 +3,7 @@
 **Engineering status:** ENGINEERING_PASS  
 **Claim level:** EXPLORATORY_RESEARCH  
 **Predictive validation:** False  
-**Tests:** 105 passed  
+**Tests:** 117 passed  
 **Regime labels:** 98,026  
 **Fingerprints:** 23
 

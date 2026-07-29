@@ -1,4 +1,4 @@
-.PHONY: all import split regimes fingerprints calibrate backtest finalize test dashboard clean
+.PHONY: all import split regimes fingerprints calibrate backtest finalize audit validate test dashboard clean
 
 # Quantum crisis-scenario simulation — single pipeline.
 #
@@ -9,7 +9,9 @@
 #   calibrate   fit the scenario coin and return scale per fingerprint
 #   backtest    replay the early-warning system over each event
 #   finalize    audit every gate and build the demo state
-all: finalize
+#   audit       choose the forecast protocol by leave-one-out on train events
+#   validate    score that protocol out of sample on the validation events
+all: validate
 
 import:
 	python scripts/track_b_import_data.py
@@ -33,6 +35,15 @@ backtest: calibrate
 
 finalize: backtest
 	python scripts/track_b_finalize.py
+
+# Selection runs before scoring and touches only training events, so the
+# validation numbers below are a confirmation rather than the thing that picked
+# the protocol.
+audit: finalize
+	python scripts/analog_selection_audit.py
+
+validate: audit
+	python scripts/scenario_validation.py
 
 test:
 	python -m pytest -q -p no:cacheprovider --basetemp=.test-tmp-full

@@ -371,6 +371,15 @@ def render_early_warning_panel(backtest: dict[str, Any] | None = None) -> None:
             unsafe_allow_html=True,
         )
         st.progress(percent)
+    # The ranking is shown because the similarity level drives the alert score,
+    # not because the top match identifies the crisis ahead. Leave-one-out over
+    # the training events found this ordering picks the best analog 0 times in
+    # 13, and scenarios built on the top match score worse than ones that ignore
+    # it (scripts/analog_selection_audit.py). Read the percentages, not the rank.
+    st.caption(
+        "Similarity level feeds the alert score. The ranking does not predict "
+        "which crisis follows — see reports/track_b/analog_selection_audit.json."
+    )
     st.markdown('<div class="section-header">Alert log</div>', unsafe_allow_html=True)
     alerts = st.session_state.alert_history[-8:][::-1]
     lines = []

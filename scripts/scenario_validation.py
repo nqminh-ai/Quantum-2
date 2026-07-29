@@ -1,22 +1,34 @@
 """Forecast a crisis scenario for an unseen event and score it against reality.
 
-Protocol, using only what is observable before the target event's onset:
+Four variants, all using only what is observable before the target's onset. The
+first three match the target's precursor window against the frozen training
+library and borrow the closest analog's crisis shape (theta, phi, tail_index),
+then size the scenario from the target's own pre-onset returns:
 
-1. Summarize the target's precursor window, which ends strictly before onset.
-2. Match it against the frozen training library to find the closest known crisis.
-3. Borrow that analog's crisis shape (theta, phi, tail_index). The shape says
-   what kind of crisis this looks like; it comes from history, not the target.
-4. Size the scenario from the target's own pre-onset returns, which are
-   observable at forecast time. Two variants, selected on validation:
-     raw               fit the return scale directly on the precursor window
-     amplified         scale that fit by the matched analog's own
-                       crisis-to-precursor amplification
-     amplified_median  scale it by the median amplification across the whole
-                       training library, which does not depend on which single
-                       analog happened to match
-5. Simulate, then compare VaR95 and ES95 against what the target actually did.
+    raw               fit the return scale directly on the precursor window
+    amplified         scale that fit by the matched analog's own
+                      crisis-to-precursor amplification
+    amplified_median  scale it by the median amplification across the training
+                      library, independent of which analog happened to match
+    unconditional     ignore the target entirely: the median training coin and
+                      the median training return scale
 
-Nothing here reads the target's post-onset data except in step 5, to score.
+``unconditional`` is the selected protocol, and it is selected against this
+project's own hypothesis. Leave-one-out over the 13 training events
+(scripts/analog_selection_audit.py) found that borrowing a matched analog's coin
+scores 0/13 within tolerance while the unmatched median scores 5/13, and that
+the matched analog loses event-by-event with Wilcoxon p = 0.009. The cause is
+visible in the metric: precursor similarity spans only 0.945-0.990, so every
+crisis looks alike to it and the argmax is close to a random draw, which always
+loses to a median because the median is a shrinkage estimator.
+
+That is a negative result about this pipeline, not a tuning choice. Out of
+sample it has no demonstrated event-specific skill: it predicts the same
+distribution for every crisis. The audit also shows the information is there --
+an oracle that picks the best analog scores 9/13 -- but no available pre-onset
+feature finds it.
+
+Nothing here reads the target's post-onset data except to score.
 """
 
 from __future__ import annotations
@@ -42,7 +54,8 @@ from src.models.crisis_simulator import (  # noqa: E402
 )
 from src.models.event_split import load_frozen_split  # noqa: E402
 
-VARIANTS = ("raw", "amplified", "amplified_median")
+VARIANTS = ("raw", "amplified", "amplified_median", "unconditional")
+SELECTED_VARIANT = "unconditional"
 
 
 def project_path(value: str | Path) -> Path:
@@ -98,15 +111,89 @@ def amplification(
     return float(crisis.slope / precursor.slope)
 
 
+def crisis_scale(
+    simulator: QRWCrisisSimulator,
+    fingerprint: dict[str, Any],
+    horizon: int,
+) -> ReturnScale:
+    """Return an event's own crisis-window return scale under its own coin."""
+    coin = fingerprint["calibrated_coin"]
+    return simulator.calibrate_return_scale(
+        fingerprint,
+        theta=coin["theta"],
+        phi=coin["phi"],
+        tail_index=coin.get("tail_index"),
+        horizon=horizon,
+    )
+
+
+def library_constants(
+    simulator: QRWCrisisSimulator,
+    train: dict[str, dict[str, Any]],
+    horizon: int,
+) -> tuple[ReturnScale, dict[str, float]]:
+    """Return the median training return scale and the median training coin.
+
+    Both are medians rather than means because the training spread is wide and
+    one-sided in places (tail_index runs 0.01 to 3.86), where a mean would track
+    the extremes.
+    """
+    if not train:
+        raise ValueError("library constants need at least one training event")
+    scales = [crisis_scale(simulator, value, horizon) for value in train.values()]
+    coins = [value["calibrated_coin"] for value in train.values()]
+    scale = ReturnScale(
+        slope=float(np.median([item.slope for item in scales])),
+        intercept=float(np.median([item.intercept for item in scales])),
+        fit_error=float(np.median([item.fit_error for item in scales])),
+        horizon_minutes=horizon,
+        n_observations=len(scales),
+        method="library_median_crisis_scale_v1",
+    )
+    coin = {
+        "theta": float(np.median([item["theta"] for item in coins])),
+        "phi": float(np.median([item["phi"] for item in coins])),
+        "tail_index": float(np.median([item["tail_index"] for item in coins])),
+    }
+    return scale, coin
+
+
 def forecast(
     simulator: QRWCrisisSimulator,
     target: dict[str, Any],
-    analog: dict[str, Any],
+    analog: dict[str, Any] | None,
     *,
     variant: str,
     horizon: int,
     library_amplification: float | None = None,
+    library_scale: ReturnScale | None = None,
+    library_coin: dict[str, float] | None = None,
 ) -> dict[str, Any]:
+    if variant not in VARIANTS:
+        raise ValueError(f"variant must be one of {VARIANTS}, got {variant!r}")
+    if variant == "unconditional":
+        # Reads nothing from the target at all, not even its precursor window.
+        # That is the finding, not an oversight: see the module docstring.
+        if library_scale is None or library_coin is None:
+            raise ValueError("unconditional needs the library scale and coin")
+        paths = simulator.simulate_crisis_paths(
+            library_coin["theta"],
+            library_coin["phi"],
+            library_scale,
+            tail_index=library_coin.get("tail_index"),
+        )
+        final = paths[:, -1]
+        var_95 = float(np.percentile(final, 5.0))
+        tail = final[final <= var_95]
+        return {
+            "var_95": var_95,
+            "es_95": float(tail.mean()) if len(tail) else var_95,
+            "amplification_factor": 1.0,
+            "return_scale": library_scale.to_dict(),
+        }
+
+    if analog is None:
+        raise ValueError(f"{variant} needs a matched analog")
     coin = analog["calibrated_coin"]
     observable = {
         **target,
@@ -194,9 +281,16 @@ def main() -> None:
         name: amplification(simulator, value, horizon) for name, value in train.items()
     }
     library_amplification = float(np.median(list(library_factors.values())))
+    library_scale, library_coin = library_constants(simulator, train, horizon)
     print(
         f"training amplification: median {library_amplification:.2f}, "
         f"range {min(library_factors.values()):.2f}-{max(library_factors.values()):.2f}"
+    )
+    print(
+        f"training constants: slope {library_scale.slope:.5f} "
+        f"intercept {library_scale.intercept:+.5f}  coin "
+        f"theta {library_coin['theta']:.4f} phi {library_coin['phi']:+.4f} "
+        f"tail {library_coin['tail_index']:.4f}"
     )
     rows: list[dict[str, Any]] = []
 
@@ -220,15 +314,20 @@ def main() -> None:
                 variant=variant,
                 horizon=horizon,
                 library_amplification=library_amplification,
+                library_scale=library_scale,
+                library_coin=library_coin,
             )
             var_gap = abs(result["var_95"] - realized_var) / max(abs(realized_var), 1e-12)
             es_gap = abs(result["es_95"] - realized_es) / max(abs(realized_es), 1e-12)
+            uses_analog = variant != "unconditional"
             rows.append({
                 "event": name,
                 "split": args.target_split,
                 "variant": variant,
-                "analog": analog_key,
-                "analog_similarity": ranked[0]["similarity"],
+                # Recorded as null rather than as the unused match, so the
+                # checkpoint cannot be read as if matching had contributed.
+                "analog": analog_key if uses_analog else None,
+                "analog_similarity": ranked[0]["similarity"] if uses_analog else None,
                 "amplification_factor": result["amplification_factor"],
                 "forecast_var_95": result["var_95"],
                 "realized_var_95": realized_var,
@@ -239,7 +338,8 @@ def main() -> None:
                 "within_tolerance": bool(var_gap <= tolerance and es_gap <= tolerance),
             })
             print(
-                f"{name:<22}{variant:<11}analog={analog_key:<22}"
+                f"{name:<22}{variant:<17}"
+                f"analog={analog_key if uses_analog else '(none)':<22}"
                 f"amp={result['amplification_factor']:5.2f}  "
                 f"VaR {result['var_95']:+.4f} vs {realized_var:+.4f} gap {var_gap:6.1%}  "
                 f"ES gap {es_gap:6.1%}  {'PASS' if var_gap <= tolerance and es_gap <= tolerance else 'FAIL'}"
@@ -265,11 +365,18 @@ def main() -> None:
             True,
             validation_scope=f"out_of_sample_scenario_forecast_{args.target_split}",
         ),
-        "protocol": "analog_shape_from_train_plus_observable_precursor_scale",
+        "protocol": "unconditional_library_median_scenario",
+        "selected_variant": SELECTED_VARIANT,
+        "selection_basis": (
+            "leave-one-out over the 13 training events, not this split; see "
+            "reports/track_b/analog_selection_audit.json"
+        ),
         "target_split": args.target_split,
         "analog_library": sorted(train),
         "training_amplification": library_factors,
         "library_median_amplification": library_amplification,
+        "library_scale": library_scale.to_dict(),
+        "library_coin": library_coin,
         "risk_metric_tolerance": tolerance,
         "horizon_minutes": horizon,
         "summary": summary,
@@ -285,9 +392,10 @@ def main() -> None:
     print()
     for variant, stats in summary.items():
         print(
-            f"{variant:<11}{stats['within_tolerance']}/{stats['events']} within "
+            f"{variant:<17}{stats['within_tolerance']}/{stats['events']} within "
             f"{tolerance:.0%}   median VaR gap {stats['median_var_gap']:.1%}   "
             f"median ES gap {stats['median_es_gap']:.1%}"
+            f"{'   <- selected on train' if variant == SELECTED_VARIANT else ''}"
         )
     print(f"\nwritten to {destination.relative_to(ROOT)}")
 

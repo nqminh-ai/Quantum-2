@@ -3,7 +3,9 @@
   "claim_level": "EXPLORATORY_RESEARCH",
   "predictive_validation": false,
   "validation_scope": "out_of_sample_scenario_forecast_development_validation",
-  "protocol": "analog_shape_from_train_plus_observable_precursor_scale",
+  "protocol": "unconditional_library_median_scenario",
+  "selected_variant": "unconditional",
+  "selection_basis": "leave-one-out over the 13 training events, not this split; see reports/track_b/analog_selection_audit.json",
   "target_split": "development_validation",
   "analog_library": [
     "crisis_2017_08_22",
@@ -36,6 +38,19 @@
     "crisis_2021_02_22": 1.6680535231736942
   },
   "library_median_amplification": 3.4180776212505277,
+  "library_scale": {
+    "slope": 0.4027753162057901,
+    "intercept": -0.0007400097417135538,
+    "fit_error": 0.3055170755570789,
+    "horizon_minutes": 30,
+    "n_observations": 13,
+    "method": "library_median_crisis_scale_v1"
+  },
+  "library_coin": {
+    "theta": 1.0221387782299831,
+    "phi": 1.5706773723170528,
+    "tail_index": 0.09853377666742519
+  },
   "risk_metric_tolerance": 0.2,
   "horizon_minutes": 30,
   "summary": {
@@ -56,6 +71,12 @@
       "within_tolerance": 1,
       "median_var_gap": 0.19634309913817866,
       "median_es_gap": 0.35953775970218305
+    },
+    "unconditional": {
+      "events": 4,
+      "within_tolerance": 3,
+      "median_var_gap": 0.17164985740629918,
+      "median_es_gap": 0.1332013540414595
     }
   },
   "results": [
@@ -105,6 +126,21 @@
       "within_tolerance": false
     },
     {
+      "event": "crisis_2021_04_18",
+      "split": "development_validation",
+      "variant": "unconditional",
+      "analog": null,
+      "analog_similarity": null,
+      "amplification_factor": 1.0,
+      "forecast_var_95": -0.07323956665875576,
+      "realized_var_95": -0.08633002333577018,
+      "var_95_relative_gap": 0.1516327248760338,
+      "forecast_es_95": -0.08657281850556814,
+      "realized_es_95": -0.10189129365746942,
+      "es_95_relative_gap": 0.1503413550072079,
+      "within_tolerance": true
+    },
+    {
       "event": "crisis_2021_05_19",
       "split": "development_validation",
       "variant": "raw",
@@ -148,6 +184,21 @@
       "realized_es_95": -0.16361648006513993,
       "es_95_relative_gap": 0.04364240813992647,
       "within_tolerance": true
+    },
+    {
+      "event": "crisis_2021_05_19",
+      "split": "development_validation",
+      "variant": "unconditional",
+      "analog": null,
+      "analog_similarity": null,
+      "amplification_factor": 1.0,
+      "forecast_var_95": -0.07323956665875576,
+      "realized_var_95": -0.13923316140528783,
+      "var_95_relative_gap": 0.4739790009826333,
+      "forecast_es_95": -0.08657281850556814,
+      "realized_es_95": -0.16361648006513993,
+      "es_95_relative_gap": 0.47087959311249533,
+      "within_tolerance": false
     },
     {
       "event": "crisis_2021_09_07",
@@ -195,6 +246,21 @@
       "within_tolerance": false
     },
     {
+      "event": "crisis_2021_09_07",
+      "split": "development_validation",
+      "variant": "unconditional",
+      "analog": null,
+      "analog_similarity": null,
+      "amplification_factor": 1.0,
+      "forecast_var_95": -0.07323956665875576,
+      "realized_var_95": -0.06145975954461447,
+      "var_95_relative_gap": 0.19166698993656453,
+      "forecast_es_95": -0.08657281850556814,
+      "realized_es_95": -0.09436371463399741,
+      "es_95_relative_gap": 0.08256241457479001,
+      "within_tolerance": true
+    },
+    {
       "event": "crisis_2021_12_04",
       "split": "development_validation",
       "variant": "raw",
@@ -238,6 +304,21 @@
       "realized_es_95": -0.09793985001877994,
       "es_95_relative_gap": 0.2629499644546503,
       "within_tolerance": false
+    },
+    {
+      "event": "crisis_2021_12_04",
+      "split": "development_validation",
+      "variant": "unconditional",
+      "analog": null,
+      "analog_similarity": null,
+      "amplification_factor": 1.0,
+      "forecast_var_95": -0.07323956665875576,
+      "realized_var_95": -0.07146770073048082,
+      "var_95_relative_gap": 0.024792541388130085,
+      "forecast_es_95": -0.08657281850556814,
+      "realized_es_95": -0.09793985001877994,
+      "es_95_relative_gap": 0.11606135307571107,
+      "within_tolerance": true
     }
   ]
 }
