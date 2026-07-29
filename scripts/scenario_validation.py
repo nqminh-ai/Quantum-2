@@ -8,9 +8,12 @@ Protocol, using only what is observable before the target event's onset:
    what kind of crisis this looks like; it comes from history, not the target.
 4. Size the scenario from the target's own pre-onset returns, which are
    observable at forecast time. Two variants, selected on validation:
-     raw         fit the return scale directly on the precursor window
-     amplified   scale the precursor fit by the analog's own
-                 crisis-to-precursor amplification
+     raw               fit the return scale directly on the precursor window
+     amplified         scale that fit by the matched analog's own
+                       crisis-to-precursor amplification
+     amplified_median  scale it by the median amplification across the whole
+                       training library, which does not depend on which single
+                       analog happened to match
 5. Simulate, then compare VaR95 and ES95 against what the target actually did.
 
 Nothing here reads the target's post-onset data except in step 5, to score.
@@ -39,7 +42,7 @@ from src.models.crisis_simulator import (  # noqa: E402
 )
 from src.models.event_split import load_frozen_split  # noqa: E402
 
-VARIANTS = ("raw", "amplified")
+VARIANTS = ("raw", "amplified", "amplified_median")
 
 
 def project_path(value: str | Path) -> Path:
@@ -102,6 +105,7 @@ def forecast(
     *,
     variant: str,
     horizon: int,
+    library_amplification: float | None = None,
 ) -> dict[str, Any]:
     coin = analog["calibrated_coin"]
     observable = {
@@ -118,13 +122,18 @@ def forecast(
     factor = 1.0
     if variant == "amplified":
         factor = amplification(simulator, analog, horizon)
+    elif variant == "amplified_median":
+        if library_amplification is None:
+            raise ValueError("amplified_median needs the library amplification")
+        factor = library_amplification
+    if factor != 1.0:
         scale = ReturnScale(
             slope=scale.slope * factor,
             intercept=scale.intercept * factor,
             fit_error=scale.fit_error,
             horizon_minutes=scale.horizon_minutes,
             n_observations=scale.n_observations,
-            method=f"precursor_fit_amplified_by_analog_v1",
+            method=f"precursor_fit_{variant}_v1",
         )
     paths = simulator.simulate_crisis_paths(
         coin["theta"],
@@ -179,6 +188,16 @@ def main() -> None:
 
     simulator = QRWCrisisSimulator(n_steps=horizon, n_paths=int(settings.get("n_paths", 500)))
     variants = VARIANTS if args.variant == "both" else (args.variant,)
+
+    # One number for the whole library, computed from training events only.
+    library_factors = {
+        name: amplification(simulator, value, horizon) for name, value in train.items()
+    }
+    library_amplification = float(np.median(list(library_factors.values())))
+    print(
+        f"training amplification: median {library_amplification:.2f}, "
+        f"range {min(library_factors.values()):.2f}-{max(library_factors.values()):.2f}"
+    )
     rows: list[dict[str, Any]] = []
 
     for name in frozen[args.target_split]:
@@ -200,6 +219,7 @@ def main() -> None:
                 train[analog_key],
                 variant=variant,
                 horizon=horizon,
+                library_amplification=library_amplification,
             )
             var_gap = abs(result["var_95"] - realized_var) / max(abs(realized_var), 1e-12)
             es_gap = abs(result["es_95"] - realized_es) / max(abs(realized_es), 1e-12)
@@ -248,6 +268,8 @@ def main() -> None:
         "protocol": "analog_shape_from_train_plus_observable_precursor_scale",
         "target_split": args.target_split,
         "analog_library": sorted(train),
+        "training_amplification": library_factors,
+        "library_median_amplification": library_amplification,
         "risk_metric_tolerance": tolerance,
         "horizon_minutes": horizon,
         "summary": summary,

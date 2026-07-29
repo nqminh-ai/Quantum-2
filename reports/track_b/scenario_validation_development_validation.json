@@ -14,6 +14,16 @@
     "pre_halving_dump_2020",
     "sept_selloff_2019"
   ],
+  "training_amplification": {
+    "china_ban_2021": 3.105260541444887,
+    "covid_dump_2020": 11.056373376918362,
+    "el_salvador_2021": 4.794991632216031,
+    "feb_correction_2021": 1.6680535231736942,
+    "hashrate_crash_2021": 6.4066231200100825,
+    "pre_halving_dump_2020": 1.0284237440050983,
+    "sept_selloff_2019": 6.622279906797398
+  },
+  "library_median_amplification": 4.794991632216031,
   "risk_metric_tolerance": 0.2,
   "horizon_minutes": 30,
   "summary": {
@@ -28,6 +38,12 @@
       "within_tolerance": 0,
       "median_var_gap": 0.2501240883719216,
       "median_es_gap": 0.20418438653181292
+    },
+    "amplified_median": {
+      "events": 2,
+      "within_tolerance": 1,
+      "median_var_gap": 0.1535509987371827,
+      "median_es_gap": 0.058855872810705874
     }
   },
   "results": [
@@ -62,6 +78,21 @@
       "within_tolerance": false
     },
     {
+      "event": "luna_collapse_2022",
+      "split": "development_validation",
+      "variant": "amplified_median",
+      "analog": "hashrate_crash_2021",
+      "analog_similarity": 0.9917908465589186,
+      "amplification_factor": 4.794991632216031,
+      "forecast_var_95": -0.055322360423190615,
+      "realized_var_95": -0.05892856979378011,
+      "var_95_relative_gap": 0.06119628192588733,
+      "forecast_es_95": -0.06895612504840869,
+      "realized_es_95": -0.07032432278284517,
+      "es_95_relative_gap": 0.01945554084696059,
+      "within_tolerance": true
+    },
+    {
       "event": "omicron_flash_2021",
       "split": "development_validation",
       "variant": "raw",
@@ -80,6 +111,21 @@
       "event": "omicron_flash_2021",
       "split": "development_validation",
       "variant": "amplified",
+      "analog": "el_salvador_2021",
+      "analog_similarity": 0.9871220516082524,
+      "amplification_factor": 4.794991632216031,
+      "forecast_var_95": -0.0890420168172142,
+      "realized_var_95": -0.07146770073048082,
+      "var_95_relative_gap": 0.2459057155484781,
+      "forecast_es_95": -0.10756304797780422,
+      "realized_es_95": -0.09793985001877994,
+      "es_95_relative_gap": 0.09825620477445116,
+      "within_tolerance": false
+    },
+    {
+      "event": "omicron_flash_2021",
+      "split": "development_validation",
+      "variant": "amplified_median",
       "analog": "el_salvador_2021",
       "analog_similarity": 0.9871220516082524,
       "amplification_factor": 4.794991632216031,
