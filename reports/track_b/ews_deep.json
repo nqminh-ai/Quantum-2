@@ -1,0 +1,65 @@
+{
+  "status": "ENGINEERING_PASS",
+  "claim_level": "EXPLORATORY_RESEARCH",
+  "predictive_validation": false,
+  "validation_scope": "multi_asset_early_warning_validation",
+  "models": [
+    "prevalence",
+    "volatility",
+    "logistic",
+    "temporal_cnn"
+  ],
+  "alert_budget": 0.01,
+  "base_rate": 0.01475580587917599,
+  "negatives_per_positive": 20,
+  "seeds": 1,
+  "split_sizes": {
+    "train": {
+      "samples": 235811,
+      "positives": 3750
+    },
+    "validation": {
+      "samples": 103688,
+      "positives": 1530
+    },
+    "test": {
+      "samples": 120327,
+      "positives": 1710
+    }
+  },
+  "validation_results": {
+    "prevalence": {
+      "average_precision": 0.01475580587917599,
+      "roc_auc": 0.5,
+      "recall_at_budget": 1.0,
+      "alert_rate": 1.0,
+      "positives": 1530,
+      "samples": 103688
+    },
+    "volatility": {
+      "average_precision": 0.06635640321709867,
+      "roc_auc": 0.7616472983602102,
+      "recall_at_budget": 0.11699346405228758,
+      "alert_rate": 0.01000115731810817,
+      "positives": 1530,
+      "samples": 103688
+    },
+    "logistic": {
+      "average_precision": 0.050212100229628416,
+      "roc_auc": 0.7097091497509881,
+      "recall_at_budget": 0.05228758169934641,
+      "alert_rate": 0.01000115731810817,
+      "positives": 1530,
+      "samples": 103688
+    },
+    "temporal_cnn": {
+      "average_precision": 0.043581681834659304,
+      "roc_auc": 0.7331584760348797,
+      "recall_at_budget": 0.058823529411764705,
+      "alert_rate": 0.01000115731810817,
+      "average_precision_std": 0.0,
+      "positives": 1530,
+      "samples": 103688
+    }
+  }
+}
