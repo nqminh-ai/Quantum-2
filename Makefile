@@ -1,5 +1,5 @@
 .PHONY: all import split regimes fingerprints calibrate backtest finalize audit validate drift
-.PHONY: scan crossasset mldata ewsdata ladder ews baselines learned test dashboard clean
+.PHONY: scan crossasset mldata ewsdata ladder ews baselines intervals learned test dashboard clean
 
 # Quantum crisis-scenario simulation — single pipeline.
 #
@@ -24,6 +24,8 @@
 #   baselines   GARCH, RiskMetrics, GBM and a climatology control on the
 #               identical scenario task, so the quantum numbers have a
 #               standard risk model beside them
+#   intervals   the deliverable: which arm gives the narrowest interval that
+#               actually holds its coverage
 all: validate drift
 
 import:
@@ -106,4 +108,9 @@ ews: ewsdata
 baselines: mldata
 	python scripts/classical_baselines.py
 
-learned: ladder baselines ews
+# Split conformal assumes exchangeability, which crisis severity drift
+# violates, so this also runs the adaptive variant and reports both.
+intervals: mldata
+	python scripts/calibrated_intervals.py
+
+learned: ladder baselines intervals ews

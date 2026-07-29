@@ -33,10 +33,13 @@ with a proper ablation rather than a hand-crafted feature list.
 | Cross-asset check | 17 never-seen ETHUSDT events, **7 of 17**, median VaR gap 18.8% |
 | Learned conditioning | 233 events, 7 assets; best rung **16.7%** within ±20% |
 | Early warning | classical volatility beats the deep model, 0.066 vs 0.043 AP |
+| **Calibrated interval** | **±79% at 82% coverage, against GARCH's ±705%** |
 
-**Nothing here forecasts a crisis.** Every headline is a measured failure with a
-named cause, and the failures are the contribution: they are what the evaluation
-machinery was built to be able to detect.
+**Nothing here forecasts a crisis, and the last row is what survives.** No point
+forecast meets tolerance; a calibrated interval nine times narrower than the
+standard risk model's, at validated coverage, does. The failures above are the
+rest of the contribution -- each has a named, measured cause, and finding them
+is what the evaluation machinery was built to do.
 
 This repository is an **engineering prototype with a working scientific core,
 not a validated forecasting system**. The distinction is enforced in code:
@@ -254,6 +257,46 @@ below.
 representation of the pre-onset window does not solve the problem the
 hand-crafted features could not.
 
+### What this actually delivers: an interval that holds
+
+Every arm fails the point-forecast test — the best is 11 of 51 within ±20%. That
+was the right question to ask and the wrong one to stop on. A risk desk does not
+need a point estimate trustworthy to a fifth; it needs a range, and it needs the
+range to hold. Restated that way there **is** a deliverable (`make intervals`).
+
+51 validation events in date order, target coverage 80%:
+
+| arm | median point gap | coverage | interval | residual drift |
+|---|---:|---:|---:|---:|
+| `historical` | 78.3% | 71.8% | ±740% | ρ=+0.48, p<0.001 |
+| `garch` | 77.5% | 76.9% | ±705% | ρ=+0.52, p<0.001 |
+| `ewma_normal` | 67.8% | 76.9% | ±672% | ρ=+0.43, p=0.002 |
+| `gbm` | 68.5% | 74.4% | ±538% | ρ=+0.62, p<0.001 |
+| `climatology` | 40.9% | 82.1% | ±78.9% | ρ=−0.19, p=0.19 |
+| **`unconditional`** | **26.0%** | **82.1%** | **±79.0%** | ρ=−0.19, p=0.17 |
+| `dsqw` | 25.5% | 79.5% | ±104.3% | ρ=+0.02, p=0.87 |
+
+**The standard risk models need a ±700% interval to be honest.** To cover 30-minute
+crisis losses 80% of the time, GARCH must say "somewhere between −1% and −60%".
+The fixed subordinated-QRW distribution says −4.2% to −13.4% and covers 82% of
+the time — a **nine-fold narrower** interval at the same validated coverage.
+That is the project's one operationally useful output.
+
+**And the classical arms' guarantee is void, not merely wide.** Their residuals
+drift significantly (ρ = +0.43 to +0.62, every p ≤ 0.002): the errors grow
+through the validation period, so exchangeability fails and split conformal
+promises 80% while delivering **35–42%**. The prior-carrying arms show no
+significant drift (p ≥ 0.17) and their split intervals hold. A GARCH-plus-
+conformal risk system on this data would be quietly broken, and only the drift
+diagnostic reveals it.
+
+**`unconditional` is the deliverable, and the walk earns it.** Against
+`climatology` — the same prior, no walk — it gives the same interval width
+(±79.0% against ±78.9%) with a far better centre (26.0% against 40.9% median
+gap). Same range, better placed. `dsqw` centres marginally better still (25.5%)
+but needs a ±104% interval to do it: conditioning on the event improves the
+point and costs calibration, which is the honest trade rather than a free win.
+
 ### Against the standard risk models
 
 Until now this project could not answer the first question anyone asks — why a
@@ -434,7 +477,7 @@ Full findings: [`AUDIT_REPORT.md`](AUDIT_REPORT.md). Plan:
 pip install -r requirements.txt
 make all          # import -> ... -> backtest -> finalize -> audit -> validate
 make scan         # discover crisis events on all seven assets
-make learned      # ladder + conformal, then deep early warning
+make learned      # ladder, baselines, calibrated intervals, early warning
 make dashboard    # Streamlit crisis monitor (or: start.bat on Windows)
 make test
 ```
