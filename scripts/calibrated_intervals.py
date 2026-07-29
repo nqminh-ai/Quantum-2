@@ -36,6 +36,7 @@ from typing import Any
 import numpy as np
 import torch
 import yaml
+from scipy.stats import wilcoxon
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -61,8 +62,36 @@ from scripts.classical_baselines import (  # noqa: E402
 )
 from scripts.train_dsqw import load_dataset, predict, train_once  # noqa: E402
 
+# Pre-specified before any pairwise number was computed. Twenty-one pairs are
+# available among seven arms; testing all of them and reporting the winners
+# would be the multiplicity failure this project keeps auditing for. These four
+# are the questions the design was built to answer, and Holm corrects across
+# exactly these four.
+COMPARISONS = (
+    ("dsqw", "climatology", "does the walk plus a learned encoder beat a lookup table"),
+    ("unconditional", "climatology", "does the walk alone beat a lookup table"),
+    ("dsqw", "unconditional", "does conditioning on the event help at all"),
+    ("unconditional", "garch", "does the walk beat the standard risk model"),
+)
+
 CLASSICAL = ("historical", "ewma_normal", "garch", "gbm", "climatology")
 LEARNED = ("unconditional", "dsqw")
+
+
+def holm(pvalues: list[float]) -> list[float]:
+    """Holm step-down adjustment, controlling the family-wise error rate.
+
+    Uniformly more powerful than Bonferroni at the same guarantee, which matters
+    with only four tests and 51 events. Kept at module level so the tests
+    exercise this function rather than a copy that could drift from it.
+    """
+    order = np.argsort(pvalues)
+    adjusted = np.empty(len(pvalues))
+    running = 0.0
+    for rank, index in enumerate(order):
+        running = max(running, (len(pvalues) - rank) * float(pvalues[index]))
+        adjusted[index] = min(1.0, running)
+    return adjusted.tolist()
 
 
 def classical_forecasts(
@@ -252,6 +281,12 @@ def main() -> None:
         "climatology_var_95": constant[0],
         "risk_metric_tolerance": tolerance,
         "results": results,
+        "prespecified_comparisons": comparisons,
+        "per_event": {
+            "date": [str(value) for value in dates[validation]],
+            "realized_var_95": realized.tolist(),
+            **{arm: values.tolist() for arm, values in forecasts.items()},
+        },
     }
     destination = project_path(args.output)
     destination.parent.mkdir(parents=True, exist_ok=True)
