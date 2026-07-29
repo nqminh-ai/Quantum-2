@@ -206,6 +206,15 @@ def main() -> None:
             "settings. Selection is only meaningful over the full ladder."
         ),
     )
+    parser.add_argument(
+        "--weightings",
+        nargs="+",
+        choices=list(WEIGHTINGS),
+        help=(
+            "Restrict which training objectives are run. A follow-up powered "
+            "comparison needs many seeds of one cell, not one seed of many."
+        ),
+    )
     parser.add_argument("--output", default="reports/track_b/dsqw_ablation.json")
     parser.add_argument(
         "--score-test",
@@ -235,6 +244,7 @@ def main() -> None:
     )
 
     ladder = tuple(args.rungs) if args.rungs else RUNGS
+    objectives = tuple(args.weightings) if args.weightings else WEIGHTINGS
     if ladder != RUNGS:
         print(f"restricted ladder: {ladder}; selection is not meaningful here\n")
     results: dict[str, Any] = {}
@@ -247,7 +257,7 @@ def main() -> None:
     header += f"{'VaR gap':>10}{'ES gap':>9}{'within':>9}"
     print(header)
 
-    for weighting in WEIGHTINGS:
+    for weighting in objectives:
         for rung in ladder:
             runs = [
                 train_once(
@@ -271,6 +281,7 @@ def main() -> None:
             cell["train_score"] = float(
                 np.mean([record["train"][weighting] for _, record in runs])
             )
+            cell["best_epoch"] = [int(record["best_epoch"]) for _, record in runs]
             cell["parameters"] = int(
                 sum(parameter.numel() for parameter in runs[0][0].parameters())
             )
@@ -293,6 +304,32 @@ def main() -> None:
 
     # Selection: the rung, among those trained on the declared objective, with
     # the best validation score on that same objective.
+    if SELECTION_SCORE not in objectives:
+        print(
+            f"{SELECTION_SCORE!r} was not trained in this run, so no rung is "
+            "selected and no conformal interval is fitted"
+        )
+        destination = project_path(args.output)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(
+            json.dumps(
+                {
+                    **claim_fields(
+                        True,
+                        validation_scope="restricted_ablation_no_selection",
+                    ),
+                    "rungs": list(ladder),
+                    "weightings": list(objectives),
+                    "seeds": args.seeds,
+                    "split_counts": counts,
+                    "validation_results": results,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print(f"written to {destination}")
+        return
     candidates = {
         rung: results[f"{SELECTION_SCORE}/{rung}"][SELECTION_SCORE]["mean"]
         for rung in ladder
@@ -314,7 +351,7 @@ def main() -> None:
             True, validation_scope="multi_asset_conditional_scenario_ablation"
         ),
         "rungs": list(ladder),
-        "weightings": list(WEIGHTINGS),
+        "weightings": list(objectives),
         "selection_score": SELECTION_SCORE,
         "selected_rung": selected,
         "crps_would_select": disagreement,

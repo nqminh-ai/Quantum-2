@@ -226,6 +226,61 @@ Conformal assumes exchangeability, which this project has already measured to
 fail (severity drift ρ = +0.44), so the residual drift is reported next to the
 coverage rather than the guarantee being asserted.
 
+### Results on 233 events, five seeds per cell
+
+Validation, 51 events. Every rung trained on CRPS; the tail-weighted arm is
+below.
+
+| rung | val CRPS | median VaR gap | median ES gap | within 20% |
+|---|---:|---:|---:|---:|
+| `unconditional` | 0.01990 | 26.0% | 74.0% | 3.9% |
+| `linear` | 0.02002 | 45.1% | 44.2% | 14.1% |
+| **`dsqw`** | 0.01978 | **25.4%** | **32.3%** | **22.0%** |
+| `direct` | **0.01970** | 40.9% | 33.3% | 14.1% |
+
+**No rung meets tolerance.** The best, `dsqw`, places 22.0% of events inside
+±20% on both VaR95 and ES95, which means 78% fail. Conditioning on a learned
+representation of the pre-onset window does not solve the problem the
+hand-crafted features could not.
+
+**Whether the quantum bottleneck earns its place is not settled by this run.**
+`dsqw` leads `direct` on every risk metric, but at five seeds no difference is
+significant — within-tolerance p = 0.11, median VaR gap p = 0.15, median ES gap
+p = 1.00 (Mann-Whitney). The claim is not made.
+
+What is visible is stability. Across seeds, `dsqw`'s median VaR gap spans
+22.3–29.5% while `direct`'s spans 20.8–58.9%, a **4.6× smaller standard
+deviation**, which is what a three-parameter bottleneck is supposed to do. At
+five seeds a variance test has almost no power (Levene p = 0.21), so a
+20-seed run of these two cells is under way to settle it either way.
+
+**Three selection criteria, three answers.** The tail-weighted score was
+declared as the criterion before any result was seen, because VaR95 and ES95
+live in the lowest five percent. It turns out unable to separate the rungs at
+all — every cell falls in 0.00131–0.00133, inside the seed spread — at both 87
+and 233 events, so the degeneracy is robust rather than a fluke. Plain CRPS
+selects `direct` by 0.00008, less than one seed standard deviation. The risk
+metrics favour `dsqw`. None of the three is decisive, and the disagreement is
+reported rather than resolved by adopting whichever criterion is convenient.
+
+**Training directly on the tail score is worse for everything, including the
+tail.** Every rung degrades: `dsqw` goes from 22.0% to 1.2% within tolerance.
+The bottom five percent of 150 target returns is about seven observations, which
+is too little gradient signal to train on. That reproduces at both sample sizes.
+
+**How wrong the forecast can be, without assuming a distribution.** Split
+conformal on the validation residuals:
+
+| coverage | interval | against a 20% tolerance |
+|---|---|---|
+| 80% | forecast ×/÷ 2.29 | ±129% |
+| 90% | forecast ×/÷ 3.89 | ±289% |
+
+An 80% interval six times wider than the tolerance is the sharpest single
+statement of where this stands. And it is optimistic: conformal assumes
+exchangeability, and the validation residuals drift (Spearman **ρ = +0.288,
+p = 0.041**), the same non-stationarity that broke the scenario holdout.
+
 **Disclosure on the learned-conditioning test split.** A four-epoch smoke run of
 the training script was invoked with `--score-test`, so one number from an
 essentially untrained model has been seen: 83.4% median VaR gap, 0 of 57. It
