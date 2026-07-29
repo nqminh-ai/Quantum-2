@@ -503,9 +503,17 @@ constraint, the deep model is the worst of the three signals.
 **The network is not handicapped by its inputs.** Global standardization is an
 affine map applied per feature, so within-window dispersion — exactly what the
 volatility baseline measures — survives it up to a constant factor. The network
-receives the winning statistic's information and does not recover it. What
-remains untested is the training budget: 20 epochs may simply be too few, and
-that is measured below rather than assumed either way.
+receives the winning statistic's information and does not recover it.
+
+**Nor by its training budget.** Tripling it to 60 epochs moves average precision
+from 0.0425 to 0.0436, inside the noise, and early stopping selected epochs
+**0, 0 and 28** across three seeds. Two of three runs were at their best after a
+single pass and never recovered: with 3,750 training positives against 20,000
+parameters, whatever the encoder can extract it extracts immediately, and then
+it fits the sampled negatives instead. Both candidate explanations for the loss
+are now eliminated by measurement, so the finding stands as it is — on the one
+task where sample size stopped being the constraint, a one-line classical
+statistic beats the network.
 
 **Every honest expansion has moved the numbers down.** Each time the sample grew,
 the earlier figure proved optimistic:
