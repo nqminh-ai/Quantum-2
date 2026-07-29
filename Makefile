@@ -1,5 +1,5 @@
 .PHONY: all import split regimes fingerprints calibrate backtest finalize audit validate drift
-.PHONY: scan crossasset mldata ewsdata ladder ews learned test dashboard clean
+.PHONY: scan crossasset mldata ewsdata ladder ews baselines learned test dashboard clean
 
 # Quantum crisis-scenario simulation — single pipeline.
 #
@@ -21,6 +21,9 @@
 #   ewsdata     per-minute windows for the early-warning task
 #   ladder      the four-rung ablation, plus conformal intervals
 #   ews         deep early warning against classical baselines
+#   baselines   GARCH, RiskMetrics, GBM and a climatology control on the
+#               identical scenario task, so the quantum numbers have a
+#               standard risk model beside them
 all: validate drift
 
 import:
@@ -98,4 +101,9 @@ ladder: mldata
 ews: ewsdata
 	python scripts/train_ews.py
 
-learned: ladder ews
+# climatology is the control that keeps this table honest: a lookup table
+# with the same crisis prior and no walk at all.
+baselines: mldata
+	python scripts/classical_baselines.py
+
+learned: ladder baselines ews

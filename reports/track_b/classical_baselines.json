@@ -1,0 +1,2169 @@
+{
+  "status": "ENGINEERING_PASS",
+  "claim_level": "EXPLORATORY_RESEARCH",
+  "predictive_validation": false,
+  "validation_scope": "classical_vs_quantum_validation",
+  "arms": [
+    "historical",
+    "ewma_normal",
+    "garch",
+    "gbm",
+    "climatology"
+  ],
+  "split": "validation",
+  "horizon_minutes": 30,
+  "risk_metric_tolerance": 0.2,
+  "ewma_decay": 0.94,
+  "climatology": {
+    "var_95": -0.08155222547189211,
+    "es_95": -0.09962617974841904,
+    "training_events": 125
+  },
+  "summary": {
+    "historical": {
+      "events": 51,
+      "within_tolerance": 1,
+      "median_var_gap": 0.7832376441147271,
+      "median_es_gap": 0.7830639884551032
+    },
+    "ewma_normal": {
+      "events": 51,
+      "within_tolerance": 3,
+      "median_var_gap": 0.6775665765449099,
+      "median_es_gap": 0.6386538616474429
+    },
+    "garch": {
+      "events": 51,
+      "within_tolerance": 3,
+      "median_var_gap": 0.7754449198777746,
+      "median_es_gap": 0.7446145263948181
+    },
+    "gbm": {
+      "events": 51,
+      "within_tolerance": 1,
+      "median_var_gap": 0.6852596497786608,
+      "median_es_gap": 0.7045111443558889
+    },
+    "climatology": {
+      "events": 51,
+      "within_tolerance": 5,
+      "median_var_gap": 0.4085847420231204,
+      "median_es_gap": 0.36240688262656984
+    }
+  },
+  "quantum_arms_same_task": {
+    "unconditional": {
+      "median_var_gap": 0.26034231718368683,
+      "median_es_gap": 0.7396031644622306,
+      "within_tolerance_rate": 0.0392156862745098
+    },
+    "linear": {
+      "median_var_gap": 0.4509798661364794,
+      "median_es_gap": 0.44232513847633115,
+      "within_tolerance_rate": 0.1411764705882353
+    },
+    "dsqw": {
+      "median_var_gap": 0.2540112326665406,
+      "median_es_gap": 0.32333957690900733,
+      "within_tolerance_rate": 0.21960784313725493
+    },
+    "direct": {
+      "median_var_gap": 0.4085454446800215,
+      "median_es_gap": 0.3334250312785067,
+      "within_tolerance_rate": 0.1411764705882353
+    }
+  },
+  "results": [
+    {
+      "symbol": "ADAUSDT",
+      "date": "2021-12-04",
+      "realized_var_95": -0.04557672693299779,
+      "realized_es_95": -0.11677632745666737,
+      "historical": {
+        "var_95": -0.018292724985214642,
+        "es_95": -0.035680609424050685,
+        "var_95_relative_gap": 0.5986389059463019,
+        "es_95_relative_gap": 0.6944534033467458,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.06730544598756781,
+        "es_95": -0.08156753234311322,
+        "var_95_relative_gap": 0.4767503179092555,
+        "es_95_relative_gap": 0.3015062716938004,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.0696275405488611,
+        "es_95": -0.10833485530314407,
+        "var_95_relative_gap": 0.5276994473784907,
+        "es_95_relative_gap": 0.07228752896562624,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.0351428160677325,
+        "es_95": -0.04138922354329651,
+        "var_95_relative_gap": 0.22893067509222742,
+        "es_95_relative_gap": 0.6455683746463515,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.7893392299052497,
+        "es_95_relative_gap": 0.14686322203969204,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "ADAUSDT",
+      "date": "2022-01-22",
+      "realized_var_95": -0.08123663813925085,
+      "realized_es_95": -0.08521869089797333,
+      "historical": {
+        "var_95": -0.030234093096297845,
+        "es_95": -0.031826489234029386,
+        "var_95_relative_gap": 0.6278268797328562,
+        "es_95_relative_gap": 0.6265315871592874,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.028387845150661402,
+        "es_95": -0.03437000240630591,
+        "var_95_relative_gap": 0.6505536688753576,
+        "es_95_relative_gap": 0.5966846938841759,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.042093298868358046,
+        "es_95": -0.05761919188216612,
+        "var_95_relative_gap": 0.48184341656034185,
+        "es_95_relative_gap": 0.32386673304862496,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.035520709056332984,
+        "es_95": -0.04351313382220322,
+        "var_95_relative_gap": 0.5627501350382623,
+        "es_95_relative_gap": 0.48939448184790124,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.003884790654437317,
+        "es_95_relative_gap": 0.16906489290823346,
+        "within_tolerance": true
+      }
+    },
+    {
+      "symbol": "ADAUSDT",
+      "date": "2022-05-11",
+      "realized_var_95": -0.07004429613406815,
+      "realized_es_95": -0.1160486108075292,
+      "historical": {
+        "var_95": -0.022958666421342616,
+        "es_95": -0.025175122773911405,
+        "var_95_relative_gap": 0.6722264668432298,
+        "es_95_relative_gap": 0.7830639884551032,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.03666041505874855,
+        "es_95": -0.04513300234489483,
+        "var_95_relative_gap": 0.47661098644522387,
+        "es_95_relative_gap": 0.6110853716314661,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.02998343510964886,
+        "es_95": -0.03659378285168819,
+        "var_95_relative_gap": 0.5719360923798974,
+        "es_95_relative_gap": 0.6846684971319451,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.03026633165395977,
+        "es_95": -0.03728873718164566,
+        "var_95_relative_gap": 0.5678972689506573,
+        "es_95_relative_gap": 0.6786800210517783,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.16429502433427604,
+        "es_95_relative_gap": 0.14151337913339915,
+        "within_tolerance": true
+      }
+    },
+    {
+      "symbol": "ADAUSDT",
+      "date": "2022-12-16",
+      "realized_var_95": -0.062194362605252074,
+      "realized_es_95": -0.07073182838184963,
+      "historical": {
+        "var_95": -0.008288573844726477,
+        "es_95": -0.010061464663398075,
+        "var_95_relative_gap": 0.8667311071690839,
+        "es_95_relative_gap": 0.8577519499555318,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.010855261704515213,
+        "es_95": -0.013254241348368504,
+        "var_95_relative_gap": 0.8254622887059135,
+        "es_95_relative_gap": 0.8126127706353814,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.00773047657248045,
+        "es_95": -0.009822008060209943,
+        "var_95_relative_gap": 0.8757045454176318,
+        "es_95_relative_gap": 0.8611373651026621,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.00872931434738966,
+        "es_95": -0.010635495704394126,
+        "var_95_relative_gap": 0.8596446047241506,
+        "es_95_relative_gap": 0.8496363525769781,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.3112478696743705,
+        "es_95_relative_gap": 0.4085056477061738,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "ADAUSDT",
+      "date": "2023-06-10",
+      "realized_var_95": -0.15388586315807287,
+      "realized_es_95": -0.1784090225537106,
+      "historical": {
+        "var_95": -0.02403562400142134,
+        "es_95": -0.02699151165047498,
+        "var_95_relative_gap": 0.8438087585944672,
+        "es_95_relative_gap": 0.8487099404272052,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.02882931675717656,
+        "es_95": -0.034261001272970756,
+        "var_95_relative_gap": 0.8126577960734259,
+        "es_95_relative_gap": 0.807963740944456,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.028157316650281053,
+        "es_95": -0.03335748502343557,
+        "var_95_relative_gap": 0.817024669632209,
+        "es_95_relative_gap": 0.813028037786636,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.027642021276212778,
+        "es_95": -0.03290255946861544,
+        "var_95_relative_gap": 0.8203732252661919,
+        "es_95_relative_gap": 0.8155779399625934,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.4700473207982661,
+        "es_95_relative_gap": 0.44158553013524715,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "ADAUSDT",
+      "date": "2023-08-17",
+      "realized_var_95": -0.07639520510864964,
+      "realized_es_95": -0.08194468267393372,
+      "historical": {
+        "var_95": -0.00978111739981935,
+        "es_95": -0.01127980199861371,
+        "var_95_relative_gap": 0.8719668677385106,
+        "es_95_relative_gap": 0.8623485791811875,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.018650095255568336,
+        "es_95": -0.02269949478398109,
+        "var_95_relative_gap": 0.755873484087855,
+        "es_95_relative_gap": 0.7229900215209241,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.01362571176974199,
+        "es_95": -0.017317145184002958,
+        "var_95_relative_gap": 0.8216417934821506,
+        "es_95_relative_gap": 0.7886727409402554,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.012164864349511148,
+        "es_95": -0.01462784164551109,
+        "var_95_relative_gap": 0.840764033132574,
+        "es_95_relative_gap": 0.8214912649827839,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.06750450314137041,
+        "es_95_relative_gap": 0.21577357428842348,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "ADAUSDT",
+      "date": "2023-11-09",
+      "realized_var_95": -0.05870467516606954,
+      "realized_es_95": -0.07052314393905237,
+      "historical": {
+        "var_95": -0.012945027582845603,
+        "es_95": -0.01724976623506115,
+        "var_95_relative_gap": 0.7794889836929437,
+        "es_95_relative_gap": 0.7554027618228596,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.01810290305682961,
+        "es_95": -0.02351890445122394,
+        "var_95_relative_gap": 0.6916275747098789,
+        "es_95_relative_gap": 0.6665079981183272,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.012185454628213813,
+        "es_95": -0.01745170740026191,
+        "var_95_relative_gap": 0.7924278672227995,
+        "es_95_relative_gap": 0.7525392881612871,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.013811638938992546,
+        "es_95": -0.018247506845831343,
+        "var_95_relative_gap": 0.7647267632446508,
+        "es_95_relative_gap": 0.7412550571823452,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.3891947317856574,
+        "es_95_relative_gap": 0.4126735449360871,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "BNBUSDT",
+      "date": "2021-12-04",
+      "realized_var_95": -0.028115205373212195,
+      "realized_es_95": -0.049857066232873976,
+      "historical": {
+        "var_95": -0.01605529945354789,
+        "es_95": -0.032398655849897366,
+        "var_95_relative_gap": 0.4289460368358123,
+        "es_95_relative_gap": 0.3501692277967442,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.06000554884330456,
+        "es_95": -0.07212162929772338,
+        "var_95_relative_gap": 1.1342738936731036,
+        "es_95_relative_gap": 0.4465678538094354,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.027329490297770234,
+        "es_95": -0.03573343540331438,
+        "var_95_relative_gap": 0.02794626839861466,
+        "es_95_relative_gap": 0.28328242908618984,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.0317480934619436,
+        "es_95": -0.0368112185266961,
+        "var_95_relative_gap": 0.12921435360357617,
+        "es_95_relative_gap": 0.26166496931935207,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 1.9006448428647804,
+        "es_95_relative_gap": 0.9982359026718882,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "BNBUSDT",
+      "date": "2022-05-11",
+      "realized_var_95": -0.056572009754919786,
+      "realized_es_95": -0.07628965278875166,
+      "historical": {
+        "var_95": -0.013533356837646338,
+        "es_95": -0.01453655175057807,
+        "var_95_relative_gap": 0.7607764529442158,
+        "es_95_relative_gap": 0.8094557883120767,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.020645838075547367,
+        "es_95": -0.025260596732077877,
+        "var_95_relative_gap": 0.6350520661191129,
+        "es_95_relative_gap": 0.668885677038992,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.01764455520007518,
+        "es_95": -0.02140251700640417,
+        "var_95_relative_gap": 0.6881045012097926,
+        "es_95_relative_gap": 0.7194571449201849,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.017805494162988468,
+        "es_95": -0.021797707854808925,
+        "var_95_relative_gap": 0.6852596497786608,
+        "es_95_relative_gap": 0.714277007982099,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.44156493335116,
+        "es_95_relative_gap": 0.30589373665504715,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "BNBUSDT",
+      "date": "2022-11-08",
+      "realized_var_95": -0.06636691162401123,
+      "realized_es_95": -0.08151620797848763,
+      "historical": {
+        "var_95": -0.039193951412818784,
+        "es_95": -0.043037627037189594,
+        "var_95_relative_gap": 0.4094353578653101,
+        "es_95_relative_gap": 0.47203595328493014,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.031137376289891334,
+        "es_95": -0.04412300428288774,
+        "var_95_relative_gap": 0.5308298137135858,
+        "es_95_relative_gap": 0.45872108900683983,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.03227244649839341,
+        "es_95": -0.053949859067099606,
+        "var_95_relative_gap": 0.5137268601373731,
+        "es_95_relative_gap": 0.338170157751485,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.043200334772888184,
+        "es_95": -0.05965864861967696,
+        "var_95_relative_gap": 0.34906817696096454,
+        "es_95_relative_gap": 0.2681375876142196,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.22880850526705704,
+        "es_95_relative_gap": 0.22216406060878946,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "BNBUSDT",
+      "date": "2023-06-10",
+      "realized_var_95": -0.049990999482640276,
+      "realized_es_95": -0.05816594962550034,
+      "historical": {
+        "var_95": -0.01665241772609205,
+        "es_95": -0.019949798711339138,
+        "var_95_relative_gap": 0.6668916825342787,
+        "es_95_relative_gap": 0.6570192898115599,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.018896027080866754,
+        "es_95": -0.022150520129590782,
+        "var_95_relative_gap": 0.6220114165265184,
+        "es_95_relative_gap": 0.6191840712271317,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.017397862381713137,
+        "es_95": -0.020335151450912102,
+        "var_95_relative_gap": 0.6519801051836407,
+        "es_95_relative_gap": 0.6503942326766889,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.017824396548729124,
+        "es_95": -0.020882500918068984,
+        "var_95_relative_gap": 0.6434478859555754,
+        "es_95_relative_gap": 0.6409840971819369,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.6313381671877093,
+        "es_95_relative_gap": 0.7127921127370757,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "BTCUSDT",
+      "date": "2021-12-04",
+      "realized_var_95": -0.05404468193137681,
+      "realized_es_95": -0.0866568404867668,
+      "historical": {
+        "var_95": -0.01294663088457515,
+        "es_95": -0.02696671870790984,
+        "var_95_relative_gap": 0.7604457937042886,
+        "es_95_relative_gap": 0.6888102709903452,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.0660972786497333,
+        "es_95": -0.08029631997184487,
+        "var_95_relative_gap": 0.22301170601133827,
+        "es_95_relative_gap": 0.07339894322472137,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.06037402084933117,
+        "es_95": -0.10331250214204625,
+        "var_95_relative_gap": 0.11711307554721162,
+        "es_95_relative_gap": 0.1922025031344513,
+        "within_tolerance": true
+      },
+      "gbm": {
+        "var_95": -0.03018041571260418,
+        "es_95": -0.03538419161368444,
+        "var_95_relative_gap": 0.44156548555645614,
+        "es_95_relative_gap": 0.5916745704675456,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.5089778042443285,
+        "es_95_relative_gap": 0.14966319091258307,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "BTCUSDT",
+      "date": "2022-05-11",
+      "realized_var_95": -0.0396013297932166,
+      "realized_es_95": -0.05946857558651944,
+      "historical": {
+        "var_95": -0.008584077542167279,
+        "es_95": -0.009440287723917607,
+        "var_95_relative_gap": 0.7832376441147271,
+        "es_95_relative_gap": 0.8412558627676704,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.012768792338600883,
+        "es_95": -0.016435806904268414,
+        "var_95_relative_gap": 0.6775665765449099,
+        "es_95_relative_gap": 0.7236219845159004,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.01377785676711596,
+        "es_95": -0.017686414078558102,
+        "var_95_relative_gap": 0.652086007236151,
+        "es_95_relative_gap": 0.7025922698816528,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.013596423311262953,
+        "es_95": -0.017572301346845953,
+        "var_95_relative_gap": 0.6566675063120756,
+        "es_95_relative_gap": 0.7045111443558889,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 1.059330479499741,
+        "es_95_relative_gap": 0.6752743573532419,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "BTCUSDT",
+      "date": "2022-11-08",
+      "realized_var_95": -0.020185687740855496,
+      "realized_es_95": -0.04171478771238484,
+      "historical": {
+        "var_95": -0.04351338228283019,
+        "es_95": -0.05010589365223116,
+        "var_95_relative_gap": 1.1556551771461239,
+        "es_95_relative_gap": 0.2011542285124719,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.038820927717880725,
+        "es_95": -0.047038029007541976,
+        "var_95_relative_gap": 0.923190738718692,
+        "es_95_relative_gap": 0.12761041316714408,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.04052416655796023,
+        "es_95": -0.0538569088872928,
+        "var_95_relative_gap": 1.007569277708581,
+        "es_95_relative_gap": 0.29107474449170073,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.04061439914909698,
+        "es_95": -0.04950769061886964,
+        "var_95_relative_gap": 1.0120394048746784,
+        "es_95_relative_gap": 0.18681391741018355,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 3.0401014084267124,
+        "es_95_relative_gap": 1.3882700886630832,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "BTCUSDT",
+      "date": "2023-08-17",
+      "realized_var_95": -0.060145960128921594,
+      "realized_es_95": -0.06772831942776528,
+      "historical": {
+        "var_95": -0.006326612737735715,
+        "es_95": -0.007397367432303407,
+        "var_95_relative_gap": 0.8948123411086172,
+        "es_95_relative_gap": 0.8907788131345417,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.012815233328628245,
+        "es_95": -0.015522687077731676,
+        "var_95_relative_gap": 0.7869311039152245,
+        "es_95_relative_gap": 0.770809504666845,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.010096383202241196,
+        "es_95": -0.01463944731198895,
+        "var_95_relative_gap": 0.832135305836006,
+        "es_95_relative_gap": 0.7838504271820527,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.008437469661458533,
+        "es_95": -0.010073369264716338,
+        "var_95_relative_gap": 0.8597167682854677,
+        "es_95_relative_gap": 0.851267987308323,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.35590528935088317,
+        "es_95_relative_gap": 0.47096784019089677,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "date": "2021-12-04",
+      "realized_var_95": -0.05300384737297135,
+      "realized_es_95": -0.07982820094307785,
+      "historical": {
+        "var_95": -0.016816464100530837,
+        "es_95": -0.021221227790218837,
+        "var_95_relative_gap": 0.6827312556728442,
+        "es_95_relative_gap": 0.73416377245742,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.029606845135398255,
+        "es_95": -0.03534963619172661,
+        "var_95_relative_gap": 0.4414208288114591,
+        "es_95_relative_gap": 0.5571785938539069,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.022079959581793242,
+        "es_95": -0.026492675925019693,
+        "var_95_relative_gap": 0.5834272288495675,
+        "es_95_relative_gap": 0.6681288615797504,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.021458207253114134,
+        "es_95": -0.025224324764654714,
+        "var_95_relative_gap": 0.5951575533353362,
+        "es_95_relative_gap": 0.6840173714720049,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.5386095446625759,
+        "es_95_relative_gap": 0.24800732787975893,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "date": "2022-05-11",
+      "realized_var_95": -0.06161665564676091,
+      "realized_es_95": -0.08640381854952714,
+      "historical": {
+        "var_95": -0.009899368870768921,
+        "es_95": -0.010667541821837725,
+        "var_95_relative_gap": 0.8393393999258817,
+        "es_95_relative_gap": 0.8765385372901889,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.017643444301200566,
+        "es_95": -0.02266120487289295,
+        "var_95_relative_gap": 0.713657871950276,
+        "es_95_relative_gap": 0.737729127562766,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.013836333045621962,
+        "es_95": -0.017761552676418324,
+        "var_95_relative_gap": 0.7754449198777746,
+        "es_95_relative_gap": 0.794435558814599,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.014485790448542564,
+        "es_95": -0.018808596043155934,
+        "var_95_relative_gap": 0.7649046301443649,
+        "es_95_relative_gap": 0.7823175368994283,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.3235418997652007,
+        "es_95_relative_gap": 0.15302982461721615,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "date": "2022-11-08",
+      "realized_var_95": -0.06554201660562202,
+      "realized_es_95": -0.07346746221351426,
+      "historical": {
+        "var_95": -0.025807752312493548,
+        "es_95": -0.02803844792971466,
+        "var_95_relative_gap": 0.606241100761617,
+        "es_95_relative_gap": 0.6183555674180207,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.021521032355504052,
+        "es_95": -0.02882049606787945,
+        "var_95_relative_gap": 0.6716452518542428,
+        "es_95_relative_gap": 0.6077107443276031,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.02757273971720549,
+        "es_95": -0.03838706545698582,
+        "var_95_relative_gap": 0.5793120025110675,
+        "es_95_relative_gap": 0.4774956926452189,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.021767880364259355,
+        "es_95": -0.029317298048303318,
+        "var_95_relative_gap": 0.6678789959234765,
+        "es_95_relative_gap": 0.6009485401428439,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.24427397409216706,
+        "es_95_relative_gap": 0.3560585427448305,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "date": "2023-08-17",
+      "realized_var_95": -0.06767589009480864,
+      "realized_es_95": -0.0753180013577694,
+      "historical": {
+        "var_95": -0.008488818206399351,
+        "es_95": -0.00978468581879548,
+        "var_95_relative_gap": 0.8745665820647918,
+        "es_95_relative_gap": 0.8700883501632357,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.01486233308316744,
+        "es_95": -0.01801819854895613,
+        "var_95_relative_gap": 0.7803895440112207,
+        "es_95_relative_gap": 0.7607716850667936,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.010693759938397015,
+        "es_95": -0.013609494543724749,
+        "var_95_relative_gap": 0.8419856772712425,
+        "es_95_relative_gap": 0.8193062176586705,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.009733000688551825,
+        "es_95": -0.011632931880749358,
+        "var_95_relative_gap": 0.8561821547538325,
+        "es_95_relative_gap": 0.8455491161337173,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.2050410472273629,
+        "es_95_relative_gap": 0.3227406191407406,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "LTCUSDT",
+      "date": "2021-12-04",
+      "realized_var_95": -0.08343884950637848,
+      "realized_es_95": -0.15625353698739702,
+      "historical": {
+        "var_95": -0.022102297143827165,
+        "es_95": -0.04965915386650348,
+        "var_95_relative_gap": 0.7351078391590532,
+        "es_95_relative_gap": 0.6821886094616287,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.13710674065613201,
+        "es_95": -0.16735364452390922,
+        "var_95_relative_gap": 0.6432002774157487,
+        "es_95_relative_gap": 0.07103908014195863,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.16338937748012852,
+        "es_95": -0.27625557001829293,
+        "var_95_relative_gap": 0.9581930772863573,
+        "es_95_relative_gap": 0.7679956264962817,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.06079449221976519,
+        "es_95": -0.0719312253734942,
+        "var_95_relative_gap": 0.2713886567297676,
+        "es_95_relative_gap": 0.5396505784102924,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.022610858678512084,
+        "es_95_relative_gap": 0.36240688262656984,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "LTCUSDT",
+      "date": "2022-01-21",
+      "realized_var_95": -0.05545335825879163,
+      "realized_es_95": -0.0647401043699077,
+      "historical": {
+        "var_95": -0.018318898075107892,
+        "es_95": -0.021715301401138965,
+        "var_95_relative_gap": 0.6696521428041088,
+        "es_95_relative_gap": 0.6645772877185443,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.024311120584563202,
+        "es_95": -0.03045217764564894,
+        "var_95_relative_gap": 0.5615933579512492,
+        "es_95_relative_gap": 0.5296242114215122,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.024333100083709088,
+        "es_95": -0.03172356262715464,
+        "var_95_relative_gap": 0.5611969978418522,
+        "es_95_relative_gap": 0.5099859208459928,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.022504215106373716,
+        "es_95": -0.02833075825950545,
+        "var_95_relative_gap": 0.5941775969392101,
+        "es_95_relative_gap": 0.5623924530978348,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.47064538618745866,
+        "es_95_relative_gap": 0.5388634404909454,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "LTCUSDT",
+      "date": "2022-05-11",
+      "realized_var_95": -0.056188705891781335,
+      "realized_es_95": -0.10393637913128327,
+      "historical": {
+        "var_95": -0.016189650045189463,
+        "es_95": -0.017570870503817736,
+        "var_95_relative_gap": 0.7118700317396435,
+        "es_95_relative_gap": 0.830945905075029,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.02747994167807788,
+        "es_95": -0.033933610556439335,
+        "var_95_relative_gap": 0.5109347823207769,
+        "es_95_relative_gap": 0.6735155598062793,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.021432378928182304,
+        "es_95": -0.026229290045359455,
+        "var_95_relative_gap": 0.6185642899578295,
+        "es_95_relative_gap": 0.7476409100972343,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.021637833468872807,
+        "es_95": -0.026733763090848427,
+        "var_95_relative_gap": 0.6149077803901201,
+        "es_95_relative_gap": 0.742787238555995,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.45139889195811994,
+        "es_95_relative_gap": 0.04146959340790546,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "LTCUSDT",
+      "date": "2022-11-08",
+      "realized_var_95": -0.04620715465005119,
+      "realized_es_95": -0.07792320555775643,
+      "historical": {
+        "var_95": -0.05658492775618784,
+        "es_95": -0.0647840769227768,
+        "var_95_relative_gap": 0.22459234256539878,
+        "es_95_relative_gap": 0.16861637737991872,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.05450994551598559,
+        "es_95": -0.0652682282574709,
+        "var_95_relative_gap": 0.17968626133367005,
+        "es_95_relative_gap": 0.16240319183103552,
+        "within_tolerance": true
+      },
+      "garch": {
+        "var_95": -0.054654433006249704,
+        "es_95": -0.07644332089911837,
+        "var_95_relative_gap": 0.18281321194031064,
+        "es_95_relative_gap": 0.01899157828589554,
+        "within_tolerance": true
+      },
+      "gbm": {
+        "var_95": -0.05763667483663201,
+        "es_95": -0.06948309407503594,
+        "var_95_relative_gap": 0.24735390597283108,
+        "es_95_relative_gap": 0.10831319659282632,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.7649263645322029,
+        "es_95_relative_gap": 0.2785174715967817,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "LTCUSDT",
+      "date": "2023-03-03",
+      "realized_var_95": -0.07390516122576947,
+      "realized_es_95": -0.07868420426054357,
+      "historical": {
+        "var_95": -0.004047908203991479,
+        "es_95": -0.004589195379767895,
+        "var_95_relative_gap": 0.9452283421502091,
+        "es_95_relative_gap": 0.9416757731377456,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.006869467583238228,
+        "es_95": -0.008498588790206558,
+        "var_95_relative_gap": 0.9070502320906518,
+        "es_95_relative_gap": 0.891991170653953,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.005852262852632602,
+        "es_95": -0.00718993398685717,
+        "var_95_relative_gap": 0.9208138815264229,
+        "es_95_relative_gap": 0.9086229052650839,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.005911700499283525,
+        "es_95": -0.007332755991119488,
+        "var_95_relative_gap": 0.9200096393643721,
+        "es_95_relative_gap": 0.9068077759693819,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.10347131538975987,
+        "es_95_relative_gap": 0.2661522180300792,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "LTCUSDT",
+      "date": "2023-06-10",
+      "realized_var_95": -0.09552208852547887,
+      "realized_es_95": -0.1079805479242738,
+      "historical": {
+        "var_95": -0.014272111064260962,
+        "es_95": -0.017016705575630606,
+        "var_95_relative_gap": 0.8505883687786608,
+        "es_95_relative_gap": 0.8424095274311413,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.02275522318778856,
+        "es_95": -0.02715624295477994,
+        "var_95_relative_gap": 0.7617805102563372,
+        "es_95_relative_gap": 0.7485080092960402,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.01874127224465965,
+        "es_95": -0.02202425395171419,
+        "var_95_relative_gap": 0.803801690960089,
+        "es_95_relative_gap": 0.796034986161029,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.017880903470143306,
+        "es_95": -0.021124088559610805,
+        "var_95_relative_gap": 0.8128087048120406,
+        "es_95_relative_gap": 0.8043713523807546,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.14624746243755482,
+        "es_95_relative_gap": 0.07736919599364912,
+        "within_tolerance": true
+      }
+    },
+    {
+      "symbol": "LTCUSDT",
+      "date": "2023-06-30",
+      "realized_var_95": -0.08071769802058082,
+      "realized_es_95": -0.09357998666297868,
+      "historical": {
+        "var_95": -0.012432484477447048,
+        "es_95": -0.015155922580937276,
+        "var_95_relative_gap": 0.8459757304491377,
+        "es_95_relative_gap": 0.8380431209557638,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.01993815359479398,
+        "es_95": -0.0251442796568588,
+        "var_95_relative_gap": 0.752989070752361,
+        "es_95_relative_gap": 0.7313070822780299,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.017765240874228046,
+        "es_95": -0.022305373622017826,
+        "var_95_relative_gap": 0.7799089752324405,
+        "es_95_relative_gap": 0.7616437614770243,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.017959692837831633,
+        "es_95": -0.022782836181399493,
+        "var_95_relative_gap": 0.7774999377057011,
+        "es_95_relative_gap": 0.7565415748193022,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.01033884106925985,
+        "es_95_relative_gap": 0.06460989471194606,
+        "within_tolerance": true
+      }
+    },
+    {
+      "symbol": "LTCUSDT",
+      "date": "2023-08-17",
+      "realized_var_95": -0.16667131231556978,
+      "realized_es_95": -0.18910190743280253,
+      "historical": {
+        "var_95": -0.005664226755241142,
+        "es_95": -0.006752363777220432,
+        "var_95_relative_gap": 0.966015586746466,
+        "es_95_relative_gap": 0.9642924607747815,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.016694843060584306,
+        "es_95": -0.02028247943619272,
+        "var_95_relative_gap": 0.8998337336603263,
+        "es_95_relative_gap": 0.892743126118915,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.016846066617094337,
+        "es_95": -0.021812697591859616,
+        "var_95_relative_gap": 0.8989264176116969,
+        "es_95_relative_gap": 0.8846510969244942,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.009782325670211376,
+        "es_95": -0.011660486893006935,
+        "var_95_relative_gap": 0.9413076819621493,
+        "es_95_relative_gap": 0.9383375501003315,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.5107002858567291,
+        "es_95_relative_gap": 0.47316142337791456,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "LTCUSDT",
+      "date": "2023-11-09",
+      "realized_var_95": -0.06324923172330851,
+      "realized_es_95": -0.06949833177786158,
+      "historical": {
+        "var_95": -0.008665803255442306,
+        "es_95": -0.0142349298880447,
+        "var_95_relative_gap": 0.8629895886585324,
+        "es_95_relative_gap": 0.7951759484883177,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.01665000415083494,
+        "es_95": -0.021331527390156046,
+        "var_95_relative_gap": 0.7367556301130674,
+        "es_95_relative_gap": 0.6930641809023806,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.013145473484579522,
+        "es_95": -0.017748864375859243,
+        "var_95_relative_gap": 0.7921639026053945,
+        "es_95_relative_gap": 0.7446145263948181,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.0121006486531941,
+        "es_95": -0.015716125000215027,
+        "var_95_relative_gap": 0.8086830729244291,
+        "es_95_relative_gap": 0.7738632770287396,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.28937891022379975,
+        "es_95_relative_gap": 0.4335046209001894,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2021-12-04",
+      "realized_var_95": -0.06520762981071124,
+      "realized_es_95": -0.08129325121942559,
+      "historical": {
+        "var_95": -0.022690214444406998,
+        "es_95": -0.03299198986386817,
+        "var_95_relative_gap": 0.6520312958732963,
+        "es_95_relative_gap": 0.5941607775679107,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.062231846857331685,
+        "es_95": -0.07543484910772565,
+        "var_95_relative_gap": 0.04563550250205137,
+        "es_95_relative_gap": 0.07206504874416972,
+        "within_tolerance": true
+      },
+      "garch": {
+        "var_95": -0.05664789239785556,
+        "es_95": -0.07669257695290327,
+        "var_95_relative_gap": 0.13126895484015316,
+        "es_95_relative_gap": 0.056593557245044154,
+        "within_tolerance": true
+      },
+      "gbm": {
+        "var_95": -0.03763939596977926,
+        "es_95": -0.04477182581434345,
+        "var_95_relative_gap": 0.42277619844424275,
+        "es_95_relative_gap": 0.44925531772009003,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.25065465051600533,
+        "es_95_relative_gap": 0.22551599614966167,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2022-01-22",
+      "realized_var_95": -0.06922206495539132,
+      "realized_es_95": -0.0853234548530066,
+      "historical": {
+        "var_95": -0.022741995619603994,
+        "es_95": -0.027304101755805908,
+        "var_95_relative_gap": 0.671463201303521,
+        "es_95_relative_gap": 0.6799930124390202,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.03491211960444235,
+        "es_95": -0.04317486875100893,
+        "var_95_relative_gap": 0.4956504168585448,
+        "es_95_relative_gap": 0.49398592889388204,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.05296375377638221,
+        "es_95": -0.06341384092781588,
+        "var_95_relative_gap": 0.2348718026468357,
+        "es_95_relative_gap": 0.2567830142712356,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.04361981456194227,
+        "es_95": -0.05436108002969873,
+        "var_95_relative_gap": 0.3698567849709175,
+        "es_95_relative_gap": 0.3628823384689378,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.17812471391089968,
+        "es_95_relative_gap": 0.16762946273158846,
+        "within_tolerance": true
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2022-05-11",
+      "realized_var_95": -0.09583702860666692,
+      "realized_es_95": -0.18316543128753804,
+      "historical": {
+        "var_95": -0.040193857927202536,
+        "es_95": -0.04249013586029168,
+        "var_95_relative_gap": 0.5806020020490655,
+        "es_95_relative_gap": 0.7680231713942272,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.05660070271176998,
+        "es_95": -0.07009290344785177,
+        "var_95_relative_gap": 0.40940674460943643,
+        "es_95_relative_gap": 0.6173246067495234,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.04905104195931543,
+        "es_95": -0.0623023923104498,
+        "var_95_relative_gap": 0.48818277577625996,
+        "es_95_relative_gap": 0.6598572565112146,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.0382079889285855,
+        "es_95": -0.047252012965234694,
+        "var_95_relative_gap": 0.6013233143381539,
+        "es_95_relative_gap": 0.7420254868340457,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.1490530679264098,
+        "es_95_relative_gap": 0.4560863420127394,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2022-08-19",
+      "realized_var_95": -0.05484242092560665,
+      "realized_es_95": -0.05774559897558352,
+      "historical": {
+        "var_95": -0.004175916357432641,
+        "es_95": -0.005065824241203352,
+        "var_95_relative_gap": 0.9238560901040959,
+        "es_95_relative_gap": 0.9122734142329127,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.007108071561508873,
+        "es_95": -0.009024628962728633,
+        "var_95_relative_gap": 0.8703909958469754,
+        "es_95_relative_gap": 0.843717458597243,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.008954558804823438,
+        "es_95": -0.011571946931012798,
+        "var_95_relative_gap": 0.8367220364511218,
+        "es_95_relative_gap": 0.799604694794044,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.009404796185467284,
+        "es_95": -0.011968398099131465,
+        "var_95_relative_gap": 0.8285123809865209,
+        "es_95_relative_gap": 0.7927392162960845,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.4870281817521718,
+        "es_95_relative_gap": 0.7252601326474044,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2022-11-08",
+      "realized_var_95": -0.05462525184635758,
+      "realized_es_95": -0.11233546954300183,
+      "historical": {
+        "var_95": -0.1076501925231983,
+        "es_95": -0.11915158546769054,
+        "var_95_relative_gap": 0.9707038207527536,
+        "es_95_relative_gap": 0.06067643596824522,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.10547784965073174,
+        "es_95": -0.12844534827572204,
+        "var_95_relative_gap": 0.9309357135305367,
+        "es_95_relative_gap": 0.14340865621746812,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.15785918026565315,
+        "es_95": -0.22131071929681845,
+        "var_95_relative_gap": 1.8898572533753768,
+        "es_95_relative_gap": 0.9700876330258367,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.11811711399579847,
+        "es_95": -0.1449612992459893,
+        "var_95_relative_gap": 1.1623170603958421,
+        "es_95_relative_gap": 0.29043213008068086,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.49294003625413085,
+        "es_95_relative_gap": 0.1131369267986875,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2022-12-29",
+      "realized_var_95": -0.05807665019719643,
+      "realized_es_95": -0.0666988623541825,
+      "historical": {
+        "var_95": -0.03222502055833054,
+        "es_95": -0.03595046035826828,
+        "var_95_relative_gap": 0.445129489236861,
+        "es_95_relative_gap": 0.461003395119918,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.040085608278030684,
+        "es_95": -0.04742503551657713,
+        "var_95_relative_gap": 0.30978098526822817,
+        "es_95_relative_gap": 0.2889678497851734,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.02848565334959929,
+        "es_95": -0.0385089090579374,
+        "var_95_relative_gap": 0.5095162470135994,
+        "es_95_relative_gap": 0.42264518915707394,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.03379401289960332,
+        "es_95": -0.03968113661798468,
+        "var_95_relative_gap": 0.4181136001326282,
+        "es_95_relative_gap": 0.4050702633086756,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.40421710265632593,
+        "es_95_relative_gap": 0.49367134958594633,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2023-01-18",
+      "realized_var_95": -0.0713908885637499,
+      "realized_es_95": -0.07884960830105715,
+      "historical": {
+        "var_95": -0.005188082960784435,
+        "es_95": -0.0061329629694013114,
+        "var_95_relative_gap": 0.927328499964647,
+        "es_95_relative_gap": 0.9222194871788718,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.018353875614566872,
+        "es_95": -0.024142673063647337,
+        "var_95_relative_gap": 0.7429101110265994,
+        "es_95_relative_gap": 0.6938136588901272,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.01441518996730322,
+        "es_95": -0.019412685527649298,
+        "var_95_relative_gap": 0.7980808159513116,
+        "es_95_relative_gap": 0.7538011165061295,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.01481745434220449,
+        "es_95": -0.01983223739681663,
+        "var_95_relative_gap": 0.7924461420735371,
+        "es_95_relative_gap": 0.7484802039714035,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.14233380635217135,
+        "es_95_relative_gap": 0.263496190977062,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2023-04-19",
+      "realized_var_95": -0.07024872327100033,
+      "realized_es_95": -0.07880425469127544,
+      "historical": {
+        "var_95": -0.011216575059323386,
+        "es_95": -0.012065827914428454,
+        "var_95_relative_gap": 0.8403305492677366,
+        "es_95_relative_gap": 0.8468886234417458,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.008347510725899026,
+        "es_95": -0.010053175809461065,
+        "var_95_relative_gap": 0.8811720649541684,
+        "es_95_relative_gap": 0.8724285148201005,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.008046467354524613,
+        "es_95": -0.01083408866254856,
+        "var_95_relative_gap": 0.8854574577322417,
+        "es_95_relative_gap": 0.8625189882831539,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.009998808060895314,
+        "es_95": -0.012178019225595353,
+        "var_95_relative_gap": 0.8576656258602359,
+        "es_95_relative_gap": 0.8454649527071333,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.16090687025422465,
+        "es_95_relative_gap": 0.26422336127301554,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2023-06-10",
+      "realized_var_95": -0.13789334037621373,
+      "realized_es_95": -0.15955067465854755,
+      "historical": {
+        "var_95": -0.027621211485892916,
+        "es_95": -0.032853066059936153,
+        "var_95_relative_gap": 0.7996914759586351,
+        "es_95_relative_gap": 0.7940900837289181,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.025576393279359195,
+        "es_95": -0.030318181735433426,
+        "var_95_relative_gap": 0.8145204604545858,
+        "es_95_relative_gap": 0.8099777277638155,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.02840647411492498,
+        "es_95": -0.034514345764560195,
+        "var_95_relative_gap": 0.7939967656347745,
+        "es_95_relative_gap": 0.7836778450581677,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.029241563570642688,
+        "es_95": -0.03505873365156843,
+        "var_95_relative_gap": 0.7879407120687405,
+        "es_95_relative_gap": 0.7802658388841213,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.4085847420231204,
+        "es_95_relative_gap": 0.3755828362266232,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2023-08-17",
+      "realized_var_95": -0.0674372944970748,
+      "realized_es_95": -0.08404843758028935,
+      "historical": {
+        "var_95": -0.010695513967752701,
+        "es_95": -0.011743625492323896,
+        "var_95_relative_gap": 0.8414006070748192,
+        "es_95_relative_gap": 0.8602755050490319,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.020382289869615898,
+        "es_95": -0.02459704843174814,
+        "var_95_relative_gap": 0.6977593774836265,
+        "es_95_relative_gap": 0.7073467498042281,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.013976483948323244,
+        "es_95": -0.017123384570097128,
+        "var_95_relative_gap": 0.7927484479833411,
+        "es_95_relative_gap": 0.7962676634679902,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.013417975507454888,
+        "es_95": -0.015925715540260572,
+        "var_95_relative_gap": 0.8010303407406578,
+        "es_95_relative_gap": 0.8105174111648759,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.20930452622813278,
+        "es_95_relative_gap": 0.1853424360595481,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2023-11-13",
+      "realized_var_95": -0.040970198996869024,
+      "realized_es_95": -0.05358528081055426,
+      "historical": {
+        "var_95": -0.015080685981638364,
+        "es_95": -0.016543968598520704,
+        "var_95_relative_gap": 0.6319108437137236,
+        "es_95_relative_gap": 0.6912590855498106,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.026348872141271705,
+        "es_95": -0.03458655044900427,
+        "var_95_relative_gap": 0.35687712565698526,
+        "es_95_relative_gap": 0.3545512886032681,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.022887393134357437,
+        "es_95": -0.030391702556724565,
+        "var_95_relative_gap": 0.4413648531190559,
+        "es_95_relative_gap": 0.43283487373759255,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.014866181032345967,
+        "es_95": -0.020322113443851042,
+        "var_95_relative_gap": 0.6371464772850615,
+        "es_95_relative_gap": 0.6207519464963155,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.9905254909336516,
+        "es_95_relative_gap": 0.8592079437007724,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2021-11-10",
+      "realized_var_95": -0.03818407817904529,
+      "realized_es_95": -0.04934106553035718,
+      "historical": {
+        "var_95": -0.03536890994472251,
+        "es_95": -0.041056125160210316,
+        "var_95_relative_gap": 0.07372623272774693,
+        "es_95_relative_gap": 0.16791166305578742,
+        "within_tolerance": true
+      },
+      "ewma_normal": {
+        "var_95": -0.07494445355697342,
+        "es_95": -0.09064807470964405,
+        "var_95_relative_gap": 0.9627147526138667,
+        "es_95_relative_gap": 0.8371730268750005,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.07699667992961606,
+        "es_95": -0.11778564759820472,
+        "var_95_relative_gap": 1.0164603573399975,
+        "es_95_relative_gap": 1.3871727602991648,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.04046160429756231,
+        "es_95": -0.04758178913666375,
+        "var_95_relative_gap": 0.05964596311158006,
+        "es_95_relative_gap": 0.03565541957360104,
+        "within_tolerance": true
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 1.1357652026976641,
+        "es_95_relative_gap": 1.0191331232424208,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2021-12-04",
+      "realized_var_95": -0.12333668901377463,
+      "realized_es_95": -0.19414451303047559,
+      "historical": {
+        "var_95": -0.014678566706787806,
+        "es_95": -0.05180020382940982,
+        "var_95_relative_gap": 0.8809878323785029,
+        "es_95_relative_gap": 0.733187392108895,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.14563710506456412,
+        "es_95": -0.177999311423939,
+        "var_95_relative_gap": 0.1808092646973757,
+        "es_95_relative_gap": 0.08316074121549974,
+        "within_tolerance": true
+      },
+      "garch": {
+        "var_95": -0.04995079937327811,
+        "es_95": -0.09142049331789749,
+        "var_95_relative_gap": 0.5950045378005936,
+        "es_95_relative_gap": 0.5291111147522007,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.061525760224161126,
+        "es_95": -0.07279991924780319,
+        "var_95_relative_gap": 0.5011560573245992,
+        "es_95_relative_gap": 0.6250220100921652,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.33878372993469846,
+        "es_95_relative_gap": 0.48684524639241106,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2022-01-05",
+      "realized_var_95": -0.03572576353235307,
+      "realized_es_95": -0.06394527500970276,
+      "historical": {
+        "var_95": -0.028930243109027518,
+        "es_95": -0.032671358176383246,
+        "var_95_relative_gap": 0.19021344126547682,
+        "es_95_relative_gap": 0.48907314619530773,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.023230400788447483,
+        "es_95": -0.02757579359240313,
+        "var_95_relative_gap": 0.3497577520656725,
+        "es_95_relative_gap": 0.5687594808495404,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.023177267350472326,
+        "es_95": -0.030101653199165003,
+        "var_95_relative_gap": 0.3512450103555349,
+        "es_95_relative_gap": 0.5292591486298633,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.028146503607070654,
+        "es_95": -0.03388306609307321,
+        "var_95_relative_gap": 0.21215109702046475,
+        "es_95_relative_gap": 0.470124007005491,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 1.282728692363393,
+        "es_95_relative_gap": 0.557991262580421,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2022-01-21",
+      "realized_var_95": -0.04609686063949464,
+      "realized_es_95": -0.05331174214732806,
+      "historical": {
+        "var_95": -0.014075258761071241,
+        "es_95": -0.016029058916987696,
+        "var_95_relative_gap": 0.6946590599488263,
+        "es_95_relative_gap": 0.6993334250324991,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.01929638387270385,
+        "es_95": -0.023913095986394798,
+        "var_95_relative_gap": 0.5813948367631094,
+        "es_95_relative_gap": 0.551447860767512,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.01853083020566373,
+        "es_95": -0.02351188888084143,
+        "var_95_relative_gap": 0.5980023379338988,
+        "es_95_relative_gap": 0.5589735406532794,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.020002276370692462,
+        "es_95": -0.024920292883225566,
+        "var_95_relative_gap": 0.5660815922558724,
+        "es_95_relative_gap": 0.532555270575142,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.7691492292648711,
+        "es_95_relative_gap": 0.8687474041478538,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2022-03-31",
+      "realized_var_95": -0.04361337206324285,
+      "realized_es_95": -0.05115589104155399,
+      "historical": {
+        "var_95": -0.009153650208929734,
+        "es_95": -0.01080770417758084,
+        "var_95_relative_gap": 0.7901182647455873,
+        "es_95_relative_gap": 0.7887300180383578,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.01525366316570087,
+        "es_95": -0.018484983681849705,
+        "var_95_relative_gap": 0.6502526073062673,
+        "es_95_relative_gap": 0.6386538616474429,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.01126011920854519,
+        "es_95": -0.016161598636784083,
+        "var_95_relative_gap": 0.7418195687272902,
+        "es_95_relative_gap": 0.6840716033338956,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.009473115278879073,
+        "es_95": -0.011280778023592258,
+        "var_95_relative_gap": 0.7827933307898709,
+        "es_95_relative_gap": 0.7794823275694901,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.8698903940203228,
+        "es_95_relative_gap": 0.947501601868152,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2022-05-11",
+      "realized_var_95": -0.16125858441969512,
+      "realized_es_95": -0.17866259085159675,
+      "historical": {
+        "var_95": -0.019737196305241844,
+        "es_95": -0.020673878193561136,
+        "var_95_relative_gap": 0.8776052984945385,
+        "es_95_relative_gap": 0.8842853554567919,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.029808681417998355,
+        "es_95": -0.03596389035430364,
+        "var_95_relative_gap": 0.8151498010151346,
+        "es_95_relative_gap": 0.7987049768903415,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.02505917289332261,
+        "es_95": -0.02988669629576576,
+        "var_95_relative_gap": 0.8446025494797657,
+        "es_95_relative_gap": 0.8327198987022937,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.02526625517166758,
+        "es_95": -0.0303947030385747,
+        "var_95_relative_gap": 0.8433183866608361,
+        "es_95_relative_gap": 0.8298765125161451,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.49427668756137344,
+        "es_95_relative_gap": 0.4423780642967841,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2022-08-19",
+      "realized_var_95": -0.050863479902325016,
+      "realized_es_95": -0.054838490731586316,
+      "historical": {
+        "var_95": -0.007869099814066582,
+        "es_95": -0.008915816883699967,
+        "var_95_relative_gap": 0.84528978691238,
+        "es_95_relative_gap": 0.837416807706479,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.005925861949772951,
+        "es_95": -0.007595486005581875,
+        "var_95_relative_gap": 0.8834947596752601,
+        "es_95_relative_gap": 0.8614935257288734,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.006134036305088682,
+        "es_95": -0.007998151648844945,
+        "var_95_relative_gap": 0.8794019536833089,
+        "es_95_relative_gap": 0.8541507699766415,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.006727700521665827,
+        "es_95": -0.00864866878666024,
+        "var_95_relative_gap": 0.8677302352378313,
+        "es_95_relative_gap": 0.8422883512788087,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.6033552094449653,
+        "es_95_relative_gap": 0.8167199428600531,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2022-11-08",
+      "realized_var_95": -0.06650946160102067,
+      "realized_es_95": -0.11451631874818738,
+      "historical": {
+        "var_95": -0.05539525247724386,
+        "es_95": -0.06456201543708687,
+        "var_95_relative_gap": 0.16710718830426147,
+        "es_95_relative_gap": 0.4362199541267669,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.056836840218027,
+        "es_95": -0.06831377832777953,
+        "var_95_relative_gap": 0.14543226106712662,
+        "es_95_relative_gap": 0.4034581352724383,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.04487498564279899,
+        "es_95": -0.06151769057827802,
+        "var_95_relative_gap": 0.32528418419627797,
+        "es_95_relative_gap": 0.46280415533134,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.058975233304784234,
+        "es_95": -0.07130112270556313,
+        "var_95_relative_gap": 0.1132805485846966,
+        "es_95_relative_gap": 0.37737150927503316,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.22617479541648544,
+        "es_95_relative_gap": 0.13002635050215516,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2023-04-19",
+      "realized_var_95": -0.05782438368219641,
+      "realized_es_95": -0.0645866055039908,
+      "historical": {
+        "var_95": -0.012213074640000432,
+        "es_95": -0.012795262191698078,
+        "var_95_relative_gap": 0.7887902323849458,
+        "es_95_relative_gap": 0.8018898486481464,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.009216301019918894,
+        "es_95": -0.010873696911955964,
+        "var_95_relative_gap": 0.8406156636174142,
+        "es_95_relative_gap": 0.8316416100969406,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.007582854250857697,
+        "es_95": -0.009740234544001898,
+        "var_95_relative_gap": 0.868864071383222,
+        "es_95_relative_gap": 0.849191105988686,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.009670614181009472,
+        "es_95": -0.01148851241035696,
+        "var_95_relative_gap": 0.8327588888078895,
+        "es_95_relative_gap": 0.8221223685513696,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.41034318532652664,
+        "es_95_relative_gap": 0.542520759080041,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2023-07-14",
+      "realized_var_95": -0.05226597126798483,
+      "realized_es_95": -0.08568216039124343,
+      "historical": {
+        "var_95": -0.017575936580164042,
+        "es_95": -0.019697506991424515,
+        "var_95_relative_gap": 0.6637212290565417,
+        "es_95_relative_gap": 0.7701095898903412,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.04034246811157893,
+        "es_95": -0.07648763517165241,
+        "var_95_relative_gap": 0.22813128441199673,
+        "es_95_relative_gap": 0.10730968007350437,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.12543556058964753,
+        "es_95": -0.19743980600815586,
+        "var_95_relative_gap": 1.3999469931688087,
+        "es_95_relative_gap": 1.3043280550654026,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.012643150041869592,
+        "es_95": -0.04249189710904658,
+        "var_95_relative_gap": 0.7580997782085785,
+        "es_95_relative_gap": 0.5040753300918265,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.5603311962528549,
+        "es_95_relative_gap": 0.16274122050032558,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2023-08-17",
+      "realized_var_95": -0.1593184313719464,
+      "realized_es_95": -0.18179418958831794,
+      "historical": {
+        "var_95": -0.009015561541376393,
+        "es_95": -0.011280161676386588,
+        "var_95_relative_gap": 0.9434116852410593,
+        "es_95_relative_gap": 0.9379509229534173,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.024204747575394755,
+        "es_95": -0.02926462228132612,
+        "var_95_relative_gap": 0.8480731490577753,
+        "es_95_relative_gap": 0.8390233354124391,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.019404750738046206,
+        "es_95": -0.03315434160473729,
+        "var_95_relative_gap": 0.8782014700311499,
+        "es_95_relative_gap": 0.8176270557391467,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.014637286082634263,
+        "es_95": -0.017333512813744133,
+        "var_95_relative_gap": 0.908125595032618,
+        "es_95_relative_gap": 0.9046530978080393,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.48811807416368874,
+        "es_95_relative_gap": 0.45198369665154026,
+        "within_tolerance": false
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "date": "2023-11-13",
+      "realized_var_95": -0.06258972961986704,
+      "realized_es_95": -0.0891383353720244,
+      "historical": {
+        "var_95": -0.0013837069854535922,
+        "es_95": -0.001966581405243334,
+        "var_95_relative_gap": 0.9778924274979711,
+        "es_95_relative_gap": 0.9779378715449903,
+        "within_tolerance": false
+      },
+      "ewma_normal": {
+        "var_95": -0.08524079591079767,
+        "es_95": -0.11259082206098348,
+        "var_95_relative_gap": 0.3618974938620088,
+        "es_95_relative_gap": 0.26310213883935196,
+        "within_tolerance": false
+      },
+      "garch": {
+        "var_95": -0.04281174139152815,
+        "es_95": -0.07273649726912218,
+        "var_95_relative_gap": 0.3159941470982329,
+        "es_95_relative_gap": 0.18400431233596773,
+        "within_tolerance": false
+      },
+      "gbm": {
+        "var_95": -0.02688108310408853,
+        "es_95": -0.039723922604846904,
+        "var_95_relative_gap": 0.5705192646245908,
+        "es_95_relative_gap": 0.5543564680778855,
+        "within_tolerance": false
+      },
+      "climatology": {
+        "var_95": -0.08155222547189211,
+        "es_95": -0.09962617974841904,
+        "var_95_relative_gap": 0.3029649747201664,
+        "es_95_relative_gap": 0.11765806858096436,
+        "within_tolerance": false
+      }
+    }
+  ]
+}

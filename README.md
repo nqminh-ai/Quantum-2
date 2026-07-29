@@ -6,8 +6,9 @@ Simulating financial crisis scenarios with a discrete-time quantum random walk
 A crisis window is compressed into a **QRW signature**; a unitary coin
 `C(θ, φ)` and a heavy-tailed activity count are fitted against the event's
 realized return distribution; the fitted walk then generates scenario paths and
-risk metrics. Classical baselines (GARCH, GBM, correlated random walk) are kept
-so every quantum result has something to be measured against.
+risk metrics. GARCH(1,1), RiskMetrics EWMA, GBM and a historical-simulation
+baseline are run on the identical task, so every quantum number has a standard
+risk model beside it.
 
 Why the activity count is random: a constant-duration QRW has skew bounded near
 ±1 and kurtosis near 4, while real crisis returns here reach skew −2.1 and
@@ -252,6 +253,43 @@ below.
 ±20% on both VaR95 and ES95, which means 78% fail. Conditioning on a learned
 representation of the pre-onset window does not solve the problem the
 hand-crafted features could not.
+
+### Against the standard risk models
+
+Until now this project could not answer the first question anyone asks — why a
+quantum walk rather than GARCH. The classical baselines existed with unit tests
+and had never been put on the forecasting task. They are now, on the same 51
+validation events, the same 180-minute observable window, the same estimator and
+the same tolerance (`make baselines`):
+
+| arm | sees | median VaR gap | median ES gap | within 20% |
+|---|---|---:|---:|---:|
+| `historical` | pre-onset window | 78.3% | 78.3% | 1/51 |
+| `garch` GARCH(1,1) | pre-onset window | 77.5% | 74.5% | 3/51 |
+| `gbm` | pre-onset window | 68.5% | 70.5% | 1/51 |
+| `ewma_normal` RiskMetrics | pre-onset window | 67.8% | 63.9% | 3/51 |
+| **`climatology`** | **training crises only** | **40.9%** | **36.2%** | **5/51** |
+| `unconditional` | training crises only | 26.0% | 74.0% | 2/51 |
+| `direct` | both, no walk | 40.9% | 33.3% | 7/51 |
+| **`dsqw`** | **both, through the walk** | **25.4%** | **32.3%** | **11/51** |
+
+**Most of the quantum advantage over GARCH is not quantum.** `climatology` — the
+median realized VaR95 and ES95 across the 125 training crises, a lookup table
+with no model and no walk — roughly halves GARCH's error. The standard risk
+models are conditioned only on a calm run-up and extrapolate it; simply knowing
+how large crises usually are beats all of them. That control is what keeps the
+comparison honest, and without it the table would support a claim it cannot.
+
+**What the walk adds is what is left over, and it is real.** Against
+`climatology`, which carries the identical prior, `dsqw` cuts the median VaR gap
+from 40.9% to 25.4% and more than doubles the pass rate, 11 of 51 against 5.
+`direct` — the same encoder and the same prior with the walk removed — lands on
+climatology's VaR gap exactly (40.9%), so on this metric the encoder without the
+walk recovers nothing beyond the lookup table.
+
+Standard risk models are not built for this and it shows: GARCH fitted on 180
+calm minutes cannot anticipate a crash, which is the honest reading rather than
+a defect in the implementation.
 
 ### Does the quantum bottleneck earn its place? A powered answer
 
