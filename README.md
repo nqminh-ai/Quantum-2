@@ -34,10 +34,14 @@ with a proper ablation rather than a hand-crafted feature list.
 | Learned conditioning | 233 events, 7 assets; best rung **16.7%** within ±20% |
 | Early warning | classical volatility beats the deep model, 0.066 vs 0.043 AP |
 | **Calibrated interval** | **±79% at 82% coverage, against GARCH's ±705%** |
+| **Walk vs GARCH** | **fixed QRW closer on 43 of 51 events, Holm p<0.0001** |
 
-**Nothing here forecasts a crisis, and the last row is what survives.** No point
-forecast meets tolerance; a calibrated interval nine times narrower than the
-standard risk model's, at validated coverage, does. The failures above are the
+**Nothing here forecasts a crisis, and the last two rows are what survives.**
+No point forecast meets tolerance. What does hold up: the subordinated quantum
+walk is a better crisis model than GARCH and than a historical lookup table,
+paired on 51 events with multiplicity control, and it delivers a calibrated
+interval nine times narrower than GARCH's at validated coverage. Conditioning
+that walk on pre-onset data adds nothing (p = 0.68). The failures above are the
 rest of the contribution -- each has a named, measured cause, and finding them
 is what the evaluation machinery was built to do.
 
@@ -296,6 +300,38 @@ diagnostic reveals it.
 gap). Same range, better placed. `dsqw` centres marginally better still (25.5%)
 but needs a ±104% interval to do it: conditioning on the event improves the
 point and costs calibration, which is the honest trade rather than a free win.
+
+### Four questions, fixed in source before the answers existed
+
+Seven arms give 21 pairs. Testing all and reporting the winners is the
+multiplicity failure this project keeps auditing for, so four comparisons were
+written into [`calibrated_intervals.py`](scripts/calibrated_intervals.py) before
+any pairwise number was computed, paired on the event and Holm-corrected across
+exactly those four:
+
+| question | result | events | Holm p |
+|---|---|---:|---:|
+| Does the walk beat the standard risk model? | **`unconditional` beats `garch`** | 43/51 | **<0.0001** |
+| Does the walk alone beat a lookup table? | **`unconditional` beats `climatology`** | 39/51 | **<0.0001** |
+| Does walk + learned encoder beat a lookup table? | `dsqw` beats `climatology` | 30/51 | 0.049 |
+| Does conditioning on the event help at all? | **no difference detected** | 24/51 | 0.68 |
+
+**The subordinated quantum walk is a better crisis model than GARCH and than
+history, and conditioning it on pre-onset data adds nothing.** Those are the two
+findings, and they are consistent with everything above: the walk's shape
+constraint is what carries the result, while every attempt to make the forecast
+event-specific has failed from the hand-crafted features onward.
+
+The `dsqw` versus `climatology` margin sits at Holm p = 0.049 — it survives the
+5% level by a hair and should be read as suggestive, not established. The two
+strong results do not depend on it.
+
+**Limitation.** These comparisons run on the validation split, which the ladder
+also used to select a rung and an objective. No arm was *fitted* on it —
+`unconditional`, `climatology` and the classical arms all read training data or
+the target's own pre-onset window only — but validation is not untouched data.
+The confirmation would be the 57-event test split, which is still unspent apart
+from one disclosed four-epoch peek.
 
 ### Against the standard risk models
 
