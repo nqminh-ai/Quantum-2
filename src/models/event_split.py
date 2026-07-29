@@ -301,6 +301,7 @@ def build_split_manifest(
     lookback_minutes: int,
     embargo_minutes: int,
     severe_tags: tuple[str, ...] = ("FAST_CRASH", "GRADUAL_SELLOFF", "LIMIT_PRESSURE"),
+    control_policy: str = "deterministic_nearest_matched_v1",
 ) -> dict[str, Any]:
     events = _timestamps(event_splits, {"event_id", "onset", "split", "tags"}, "event splits")
     controls = _timestamps(control_splits, {"event_id", "control_id", "split"}, "control splits")
@@ -346,7 +347,7 @@ def build_split_manifest(
         ),
         "final_test_frozen": True,
         "control_selection": {
-            "policy": "deterministic_nearest_matched_v1",
+            "policy": control_policy,
             "random_seed": None,
             "match_fields": ["time_of_day", "market_era", "liquidity_regime", "split"],
         },
@@ -360,6 +361,36 @@ def build_split_manifest(
     canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":"))
     manifest["manifest_hash"] = sha256(canonical.encode("utf-8")).hexdigest()
     return manifest
+
+
+SPLIT_NAMES = ("development_train", "development_validation", "final_test")
+
+
+def load_frozen_split(path: str | Path) -> dict[str, list[str]]:
+    """Read the frozen split manifest and verify it still hashes to itself.
+
+    Every consumer reads the assignment through here so a hand-edited manifest
+    cannot quietly move an event out of the holdout.
+    """
+    source = Path(path)
+    if not source.is_file():
+        raise FrozenManifestError(
+            f"frozen split manifest is missing: {source}. Run "
+            "scripts/build_event_split.py"
+        )
+    manifest = json.loads(source.read_text(encoding="utf-8"))
+    recorded = manifest.get("manifest_hash")
+    payload = {key: value for key, value in manifest.items() if key != "manifest_hash"}
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    if recorded != sha256(canonical.encode("utf-8")).hexdigest():
+        raise FrozenManifestError(
+            "frozen split manifest does not match its own hash; it has been edited"
+        )
+    event_ids = manifest.get("event_ids", {})
+    missing = [name for name in SPLIT_NAMES if name not in event_ids]
+    if missing:
+        raise FrozenManifestError(f"split manifest lacks {missing}")
+    return {name: list(event_ids[name]) for name in SPLIT_NAMES}
 
 
 def write_frozen_manifest(path: str | Path, manifest: Mapping[str, Any]) -> None:

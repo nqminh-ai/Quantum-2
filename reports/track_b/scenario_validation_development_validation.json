@@ -1,0 +1,95 @@
+{
+  "status": "ENGINEERING_PASS",
+  "claim_level": "EXPLORATORY_RESEARCH",
+  "predictive_validation": false,
+  "validation_scope": "out_of_sample_scenario_forecast_development_validation",
+  "protocol": "analog_shape_from_train_plus_observable_precursor_scale",
+  "target_split": "development_validation",
+  "analog_library": [
+    "china_ban_2021",
+    "covid_dump_2020",
+    "el_salvador_2021",
+    "feb_correction_2021",
+    "hashrate_crash_2021",
+    "pre_halving_dump_2020",
+    "sept_selloff_2019"
+  ],
+  "risk_metric_tolerance": 0.2,
+  "horizon_minutes": 30,
+  "summary": {
+    "raw": {
+      "events": 2,
+      "within_tolerance": 0,
+      "median_var_gap": 0.7721883997727733,
+      "median_es_gap": 0.7832320863752205
+    },
+    "amplified": {
+      "events": 2,
+      "within_tolerance": 0,
+      "median_var_gap": 0.2501240883719216,
+      "median_es_gap": 0.20418438653181292
+    }
+  },
+  "results": [
+    {
+      "event": "luna_collapse_2022",
+      "split": "development_validation",
+      "variant": "raw",
+      "analog": "hashrate_crash_2021",
+      "analog_similarity": 0.9917908465589186,
+      "amplification_factor": 1.0,
+      "forecast_var_95": -0.011537530128623621,
+      "realized_var_95": -0.05892856979378011,
+      "var_95_relative_gap": 0.8042116045069635,
+      "forecast_es_95": -0.014380864522289115,
+      "realized_es_95": -0.07032432278284517,
+      "es_95_relative_gap": 0.7955065338247784,
+      "within_tolerance": false
+    },
+    {
+      "event": "luna_collapse_2022",
+      "split": "development_validation",
+      "variant": "amplified",
+      "analog": "hashrate_crash_2021",
+      "analog_similarity": 0.9917908465589186,
+      "amplification_factor": 6.4066231200100825,
+      "forecast_var_95": -0.073916607269853,
+      "realized_var_95": -0.05892856979378011,
+      "var_95_relative_gap": 0.25434246119536513,
+      "forecast_es_95": -0.09213277913423021,
+      "realized_es_95": -0.07032432278284517,
+      "es_95_relative_gap": 0.31011256828917466,
+      "within_tolerance": false
+    },
+    {
+      "event": "omicron_flash_2021",
+      "split": "development_validation",
+      "variant": "raw",
+      "analog": "el_salvador_2021",
+      "analog_similarity": 0.9871220516082524,
+      "amplification_factor": 1.0,
+      "forecast_var_95": -0.018569796080345393,
+      "realized_var_95": -0.07146770073048082,
+      "var_95_relative_gap": 0.7401651950385831,
+      "forecast_es_95": -0.022432374491567857,
+      "realized_es_95": -0.09793985001877994,
+      "es_95_relative_gap": 0.7709576389256625,
+      "within_tolerance": false
+    },
+    {
+      "event": "omicron_flash_2021",
+      "split": "development_validation",
+      "variant": "amplified",
+      "analog": "el_salvador_2021",
+      "analog_similarity": 0.9871220516082524,
+      "amplification_factor": 4.794991632216031,
+      "forecast_var_95": -0.0890420168172142,
+      "realized_var_95": -0.07146770073048082,
+      "var_95_relative_gap": 0.2459057155484781,
+      "forecast_es_95": -0.10756304797780422,
+      "realized_es_95": -0.09793985001877994,
+      "es_95_relative_gap": 0.09825620477445116,
+      "within_tolerance": false
+    }
+  ]
+}

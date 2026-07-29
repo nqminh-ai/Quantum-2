@@ -21,6 +21,7 @@ from src.governance.claim_policy import (  # noqa: E402
     claim_fields,
     is_engineering_pass,
 )
+from src.models.event_split import load_frozen_split  # noqa: E402
 
 
 def project_path(value: str | Path) -> Path:
@@ -36,6 +37,15 @@ def relative_gap(simulated: float, realized: float) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="config/track_b_data.yaml")
+    parser.add_argument(
+        "--splits",
+        nargs="+",
+        default=["development_train", "development_validation"],
+        help=(
+            "Which frozen splits to calibrate. final_test is excluded by default "
+            "so no model parameter is ever fitted to the holdout."
+        ),
+    )
     args = parser.parse_args()
     config_path = project_path(args.config)
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
@@ -52,6 +62,17 @@ def main() -> None:
         raise FileNotFoundError(
             f"no fingerprints in {directory}; run build_crisis_library.py first"
         )
+    frozen = load_frozen_split(project_path("data/track_b/splits/split_manifest.json"))
+    allowed = {name for split in args.splits for name in frozen[split]}
+    excluded = sorted(set(fingerprints).difference(allowed))
+    fingerprints = {
+        name: value for name, value in fingerprints.items() if name in allowed
+    }
+    if not fingerprints:
+        raise ValueError(f"no fingerprints in splits {args.splits}")
+    print(f"calibrating {len(fingerprints)} events from {args.splits}")
+    if excluded:
+        print(f"withheld: {', '.join(excluded)}")
     simulator = QRWCrisisSimulator(n_steps=n_steps, n_paths=n_paths)
     results = {}
     for name, fingerprint in fingerprints.items():
@@ -147,6 +168,8 @@ def main() -> None:
             "error": "return-space Wasserstein / realized IQR (not comparable to the above)",
         },
         "horizon_minutes": n_steps,
+        "calibrated_splits": list(args.splits),
+        "withheld_events": excluded,
         "results": results,
     }
     checkpoint_path = project_path(config["paths"]["phase5_checkpoint"])

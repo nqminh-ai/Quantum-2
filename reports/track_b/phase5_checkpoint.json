@@ -13,29 +13,16 @@
     "error": "return-space Wasserstein / realized IQR (not comparable to the above)"
   },
   "horizon_minutes": 30,
+  "calibrated_splits": [
+    "development_train",
+    "development_validation"
+  ],
+  "withheld_events": [
+    "august_slide_2023",
+    "ftx_collapse_2022",
+    "iran_weekend_2024"
+  ],
   "results": {
-    "august_slide_2023": {
-      "theta": 1.0236544271031829,
-      "phi": -0.9510841695414358,
-      "tail_index": 4.998113669120902,
-      "error": 0.9655204593453781,
-      "amplitude_shape_error": 0.07643877218199113,
-      "return_scale": {
-        "slope": 0.9138005623075496,
-        "intercept": -0.02241177441721752,
-        "fit_error": 0.9655204593453781,
-        "horizon_minutes": 30,
-        "n_observations": 212,
-        "method": "subordinated_qrw_joint_v1"
-      },
-      "simulated_var_95": -0.04068778566336852,
-      "realized_var_95": -0.05602951717385549,
-      "var_95_relative_gap": 0.27381516536868783,
-      "simulated_es_95": -0.04068778566336851,
-      "realized_es_95": -0.06626304578135764,
-      "es_95_relative_gap": 0.38596565878329187,
-      "risk_metrics_within_tolerance": false
-    },
     "china_ban_2021": {
       "theta": 1.0352245705668361,
       "phi": 1.2060839898671265,
@@ -124,28 +111,6 @@
       "es_95_relative_gap": 0.20236135458833013,
       "risk_metrics_within_tolerance": false
     },
-    "ftx_collapse_2022": {
-      "theta": 0.0597427139622719,
-      "phi": -1.5664892529042218,
-      "tail_index": 0.01,
-      "error": 0.1593820894225967,
-      "amplitude_shape_error": 0.09278494065145922,
-      "return_scale": {
-        "slope": 0.10797406497174766,
-        "intercept": -0.014979952244534498,
-        "fit_error": 0.1593820894225967,
-        "horizon_minutes": 30,
-        "n_observations": 212,
-        "method": "subordinated_qrw_joint_v1"
-      },
-      "simulated_var_95": -0.05385061563436365,
-      "realized_var_95": -0.04808273758898487,
-      "var_95_relative_gap": 0.11995735547927969,
-      "simulated_es_95": -0.06241407595970916,
-      "realized_es_95": -0.058171913407006025,
-      "es_95_relative_gap": 0.0729245834329428,
-      "risk_metrics_within_tolerance": true
-    },
     "hashrate_crash_2021": {
       "theta": 1.0052320172064904,
       "phi": 1.570757941371828,
@@ -166,28 +131,6 @@
       "simulated_es_95": -0.08505135607108114,
       "realized_es_95": -0.10189129365746942,
       "es_95_relative_gap": 0.1652735673668011,
-      "risk_metrics_within_tolerance": true
-    },
-    "iran_weekend_2024": {
-      "theta": 1.08418621717037,
-      "phi": 1.570966615950658,
-      "tail_index": 0.06904447584534414,
-      "error": 0.5248702734423562,
-      "amplitude_shape_error": 0.0847335357201123,
-      "return_scale": {
-        "slope": 0.33509603234206364,
-        "intercept": 0.0013622362514820955,
-        "fit_error": 0.5248702734423562,
-        "horizon_minutes": 30,
-        "n_observations": 212,
-        "method": "subordinated_qrw_joint_v1"
-      },
-      "simulated_var_95": -0.05225312892324809,
-      "realized_var_95": -0.06356502321153154,
-      "var_95_relative_gap": 0.1779578409125999,
-      "simulated_es_95": -0.06275280460329943,
-      "realized_es_95": -0.07340678710782424,
-      "es_95_relative_gap": 0.14513620503340655,
       "risk_metrics_within_tolerance": true
     },
     "luna_collapse_2022": {

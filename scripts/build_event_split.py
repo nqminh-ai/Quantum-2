@@ -153,9 +153,11 @@ def main() -> None:
         policy_hash=policy_hash,
         lookback_minutes=args.lookback_minutes,
         embargo_minutes=args.embargo_minutes,
+        control_policy="importer_derived_low_volatility_day_v1",
     )
-    manifest["control_isolation_violation"] = isolation_error
-    manifest["control_selection"]["policy"] = "importer_derived_low_volatility_day_v1"
+    # Nothing may be added to the manifest after build_split_manifest hashes it,
+    # or load_frozen_split can no longer verify it against its own hash. Findings
+    # about the controls belong in the checkpoint.
 
     split_dir = project_path("data/track_b/splits")
     split_dir.mkdir(parents=True, exist_ok=True)
