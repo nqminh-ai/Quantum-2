@@ -226,13 +226,18 @@ def forecast_risk(
 ) -> tuple[Tensor, Tensor]:
     """VaR and ES from a predicted law, matching the numpy estimator's convention."""
     probability, values = output["probability"], output["values"]
-    var = quantile(probability, values, level)
-    midpoints = (torch.arange(n_quadrature, dtype=values.dtype) + 0.5) / n_quadrature
-    levels = midpoints * level
-    tail = torch.stack(
-        [quantile(probability, values, float(item)) for item in levels], dim=-1
-    )
-    return var, torch.minimum(tail.mean(dim=-1), var)
+    midpoints = (
+        torch.arange(n_quadrature, dtype=values.dtype, device=values.device) + 0.5
+    ) / n_quadrature
+    # VaR and the whole ES quadrature in one batched call: doing it level by
+    # level put a 64-iteration Python loop inside every training epoch.
+    levels = torch.cat([
+        torch.tensor([level], dtype=values.dtype, device=values.device),
+        midpoints * level,
+    ])
+    evaluated = quantile(probability, values, levels)
+    var = evaluated[:, 0]
+    return var, torch.minimum(evaluated[:, 1:].mean(dim=-1), var)
 
 
 def scenario_score(

@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -155,9 +156,17 @@ def train_once(
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         optimizer.step()
 
-        score = evaluate(
-            model, validation_inputs, validation_targets, tolerance
-        )[weighting]
+        # Only the early-stopping score, not the full report: evaluate()
+        # also computes the other weighting and the risk metrics, which are
+        # wanted once at the end rather than on every one of 600 epochs.
+        model.eval()
+        with torch.no_grad():
+            score = float(
+                scenario_score(
+                    model(validation_inputs), validation_targets,
+                    weighting=weighting,
+                ).mean()
+            )
         if score < best_score - 1e-9:
             best_score, best_epoch, waited = score, epoch, 0
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
@@ -202,6 +211,11 @@ def main() -> None:
         "--score-test",
         action="store_true",
         help="Score the test split for the rung validation chose. Once.",
+    )
+    parser.add_argument(
+        "--rescore-spent-holdout",
+        action="store_true",
+        help="Score the test split again after it has already been scored.",
     )
     args = parser.parse_args()
 
@@ -355,6 +369,17 @@ def main() -> None:
     checkpoint["conformal"] = conformal
 
     if args.score_test:
+        # Same discipline as the scenario holdout: a test split answers one
+        # question once, and a rerun after seeing the answer turns it into a
+        # second validation set.
+        marker = project_path("reports/track_b/dsqw_test_scored.json")
+        if marker.exists() and not args.rescore_spent_holdout:
+            previous = json.loads(marker.read_text(encoding="utf-8"))
+            raise SystemExit(
+                f"the DSQW test split was already scored "
+                f"({previous.get('generated_at', 'earlier')}), result in "
+                f"{marker}. Pass --rescore-spent-holdout if that is intended."
+            )
         is_test = data["split"] == "test"
         scores = []
         for model, record in trained[(SELECTION_SCORE, selected)]:
@@ -374,6 +399,20 @@ def main() -> None:
             },
         }
         summary = checkpoint["test_result"]
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(
+            json.dumps(
+                {
+                    "generated_at": datetime.now(timezone.utc).isoformat(),
+                    "rung": selected,
+                    "events": summary["events"],
+                    "median_var_gap": summary["median_var_gap"]["mean"],
+                    "within_tolerance": summary["within_tolerance"]["mean"],
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         print(
             f"\ntest ({summary['events']} events, {selected}): "
             f"VaR gap {summary['median_var_gap']['mean']:.1%}  "

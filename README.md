@@ -226,6 +226,13 @@ Conformal assumes exchangeability, which this project has already measured to
 fail (severity drift ρ = +0.44), so the residual drift is reported next to the
 coverage rather than the guarantee being asserted.
 
+**Disclosure on the learned-conditioning test split.** A four-epoch smoke run of
+the training script was invoked with `--score-test`, so one number from an
+essentially untrained model has been seen: 83.4% median VaR gap, 0 of 57. It
+says nothing about a trained model, but it was seen, and the split is no longer
+untouched. `train_dsqw.py` now refuses a second scoring without
+`--rescore-spent-holdout`, the same guard the scenario holdout carries.
+
 **Early warning, where the sample is not the limit.** The scenario task is
 capped by the number of events; the per-minute task is not — 452,603 supervised
 samples across the same 233 events, 1.5% positive. Four arms on identical

@@ -230,12 +230,21 @@ def tail_weighted_crps(
     )
 
 
-def quantile(probability: Tensor, values: Tensor, level: float) -> Tensor:
+def quantile(
+    probability: Tensor,
+    values: Tensor,
+    level: float | Tensor,
+) -> Tensor:
     """Interpolated quantile of a discrete law, matching the numpy estimator.
 
     The support spacing is ``slope / radius``, which is around a tenth of a
     typical ``|VaR|``, so snapping to a support point would quantize the answer
     at the scale the tolerance is measured on.
+
+    ``level`` may be a scalar or a vector. Expected shortfall integrates the
+    quantile function over a grid, and calling this once per grid point put a
+    64-iteration Python loop inside every training epoch; the batched form is
+    the same computation with the levels moved into a tensor dimension.
     """
     order = torch.argsort(values, dim=-1)
     sorted_values = torch.gather(values, -1, order)
@@ -243,7 +252,10 @@ def quantile(probability: Tensor, values: Tensor, level: float) -> Tensor:
     cumulative = torch.cumsum(sorted_probability, dim=-1)
     cumulative = cumulative / cumulative[..., -1:]
     midpoints = cumulative - 0.5 * sorted_probability / cumulative[..., -1:]
-    target = torch.full_like(cumulative[..., :1], level)
+
+    levels = torch.as_tensor(level, dtype=values.dtype, device=values.device)
+    scalar = levels.ndim == 0
+    target = levels.reshape(1, -1).expand(values.shape[0], -1)
     # Linear interpolation between the two straddling support points.
     upper = torch.searchsorted(midpoints.contiguous(), target.contiguous())
     upper = upper.clamp(1, sorted_values.shape[-1] - 1)
@@ -253,4 +265,5 @@ def quantile(probability: Tensor, values: Tensor, level: float) -> Tensor:
     y0 = torch.gather(sorted_values, -1, lower)
     y1 = torch.gather(sorted_values, -1, upper)
     weight = ((target - x0) / (x1 - x0).clamp(min=1e-12)).clamp(0.0, 1.0)
-    return (y0 + weight * (y1 - y0)).squeeze(-1)
+    result = y0 + weight * (y1 - y0)
+    return result.squeeze(-1) if scalar else result
