@@ -28,6 +28,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.governance.claim_policy import claim_fields  # noqa: E402
+from src.models.conformal import (  # noqa: E402
+    coverage_report,
+    exchangeability_diagnostic,
+    fit_interval,
+    nonconformity,
+)
 from src.models.dsqw import (  # noqa: E402
     RUNGS,
     ScenarioForecaster,
@@ -101,6 +107,19 @@ def evaluate(
     }
 
 
+def predict(
+    model: ScenarioForecaster,
+    inputs: torch.Tensor,
+    targets: torch.Tensor,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Per-event forecast and realized VaR, which conformal calibrates on."""
+    model.eval()
+    with torch.no_grad():
+        var, _ = forecast_risk(model(inputs))
+        realized_var, _ = realized_risk(targets)
+    return var.numpy(), realized_var.numpy()
+
+
 def train_once(
     rung: str,
     data: dict[str, Any],
@@ -169,6 +188,15 @@ def main() -> None:
     parser.add_argument("--learning-rate", type=float, default=0.01)
     parser.add_argument("--patience", type=int, default=80)
     parser.add_argument("--seeds", type=int, default=5)
+    parser.add_argument(
+        "--rungs",
+        nargs="+",
+        choices=list(RUNGS),
+        help=(
+            "Restrict the ladder, for a follow-up run that must use identical "
+            "settings. Selection is only meaningful over the full ladder."
+        ),
+    )
     parser.add_argument("--output", default="reports/track_b/dsqw_ablation.json")
     parser.add_argument(
         "--score-test",
@@ -192,6 +220,9 @@ def main() -> None:
         f"selection on validation {SELECTION_SCORE}-score\n"
     )
 
+    ladder = tuple(args.rungs) if args.rungs else RUNGS
+    if ladder != RUNGS:
+        print(f"restricted ladder: {ladder}; selection is not meaningful here\n")
     results: dict[str, Any] = {}
     trained: dict[tuple[str, str], list] = {}
     metrics = (*WEIGHTINGS, "median_var_gap", "median_es_gap", "within_tolerance")
@@ -203,7 +234,7 @@ def main() -> None:
     print(header)
 
     for weighting in WEIGHTINGS:
-        for rung in RUNGS:
+        for rung in ladder:
             runs = [
                 train_once(
                     rung, data,
@@ -250,11 +281,11 @@ def main() -> None:
     # the best validation score on that same objective.
     candidates = {
         rung: results[f"{SELECTION_SCORE}/{rung}"][SELECTION_SCORE]["mean"]
-        for rung in RUNGS
+        for rung in ladder
     }
     selected = min(candidates, key=candidates.get)
     disagreement = min(
-        RUNGS, key=lambda rung: results[f"crps/{rung}"]["crps"]["mean"]
+        ladder, key=lambda rung: results[f"crps/{rung}"]["crps"]["mean"]
     )
     print(f"selected on validation {SELECTION_SCORE}-score: {selected}")
     if disagreement != selected:
@@ -268,7 +299,7 @@ def main() -> None:
         **claim_fields(
             True, validation_scope="multi_asset_conditional_scenario_ablation"
         ),
-        "rungs": list(RUNGS),
+        "rungs": list(ladder),
         "weightings": list(WEIGHTINGS),
         "selection_score": SELECTION_SCORE,
         "selected_rung": selected,
@@ -279,6 +310,49 @@ def main() -> None:
         "assets": sorted(set(data["symbol"].tolist())),
         "validation_results": results,
     }
+
+    # --- distribution-free interval for the selected rung --------------------
+    # Calibrated on validation, which the rung was selected on but never fitted
+    # to, so the interval answers "how wrong can this forecast be" without
+    # assuming anything about the error distribution.
+    is_validation = data["split"] == "validation"
+    forecasts, realized = [], None
+    for model, record in trained[(SELECTION_SCORE, selected)]:
+        validation_inputs = record["standardizer"](data["inputs"][is_validation])
+        forecast, realized = predict(
+            model, validation_inputs, data["targets"][is_validation]
+        )
+        forecasts.append(forecast)
+    averaged = np.mean(forecasts, axis=0)
+    residuals = nonconformity(averaged, realized)
+    order = np.argsort(data["date"][is_validation])
+    conformal: dict[str, Any] = {
+        "calibrated_on": "validation",
+        "exchangeability": exchangeability_diagnostic(
+            residuals[order], np.arange(len(order), dtype=float)
+        ),
+        "levels": {},
+    }
+    print()
+    for alpha in (0.2, 0.1):
+        try:
+            interval = fit_interval(averaged, realized, alpha=alpha)
+        except ValueError as error:
+            conformal["levels"][f"{1 - alpha:.0%}"] = {"unavailable": str(error)}
+            continue
+        report = coverage_report(interval, averaged, realized)
+        conformal["levels"][f"{1 - alpha:.0%}"] = report
+        print(
+            f"conformal {1 - alpha:.0%} interval: forecast x/÷ "
+            f"{interval.factor:.2f}, i.e. +-{interval.relative_width:.0%} "
+            f"against a {tolerance:.0%} tolerance"
+        )
+    drift = conformal["exchangeability"]
+    print(
+        f"residual drift over validation: rho {drift['spearman_rho']:+.3f} "
+        f"(p {drift['p_value']:.3f}); conformal assumes this is absent"
+    )
+    checkpoint["conformal"] = conformal
 
     if args.score_test:
         is_test = data["split"] == "test"

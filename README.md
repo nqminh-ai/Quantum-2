@@ -173,6 +173,67 @@ circular; it needs data none of this analysis has touched.
 false-positive rate 0.0072, with leave-one-event-out matching. The declared
 exploratory target (recall ≥ 0.75) is not met.
 
+---
+
+## Learned conditioning: the quantum walk as a differentiable layer
+
+The negative result above — that nothing observable before onset predicts the
+crisis shape — rests on fifteen hand-crafted features and thirteen events. That
+is a strong claim tested weakly, so it is retested properly.
+
+[`src/models/qrw_torch.py`](src/models/qrw_torch.py) reimplements the
+subordinated walk as a PyTorch layer. A network emits `(θ, φ, tail_index)` from
+a pre-onset sequence, the walk turns them into a terminal return distribution,
+and gradients flow back through the unitary evolution. It reproduces the numpy
+reference to `1e-12` at **every intermediate step**, passes
+`torch.autograd.gradcheck`, and reports boundary leakage rather than silently
+evolving a non-unitary walk.
+
+The point of putting a walk inside a network is the bottleneck. `dsqw` has
+20,869 parameters but only **three** at the point where the distribution is
+decided; at a couple of hundred crisis events, that is the difference between a
+model that can be fitted and one that memorizes.
+
+**The ladder.** Four models, one target, one loss, one optimizer, one stopping
+rule, the same seeds — so a difference between them is not a difference in
+tuning effort:
+
+| rung | parameters | conditioned on | isolates |
+|---|---:|---|---|
+| `unconditional` | 5 | nothing | the floor |
+| `linear` | 55 | 10 hand-crafted statistics | the published negative result |
+| `dsqw` | 20,869 (**3 at the bottleneck**) | temporal CNN → walk | whether learned features help |
+| `direct` | 24,103 | the same CNN → softmax, **no walk** | whether the walk earns its place |
+
+**Data.** 233 crisis events across seven assets (BTC, ETH, BNB, XRP, ADA, LTC,
+SOL), all discovered by the same scan and acceptance rule. Two decisions differ
+from the fingerprint pipeline and both were defects there:
+
+- **The target is strictly after onset.** `build_crisis_library` measures its
+  crisis window from onset−3h to onset+1h, so three quarters of what it calls
+  the crisis is data a forecaster would already have. Here the input is the 180
+  minutes before onset and the target the 180 minutes after, sharing no bar.
+- **Splits are by calendar date, never by (asset, event).** On the 18 dates BTC
+  and ETH share, severities correlate at **r = 0.78**; splitting per event would
+  leak most of the answer across the boundary while looking independent.
+
+**Uncertainty.** [`src/models/conformal.py`](src/models/conformal.py) fits
+distribution-free multiplicative intervals by split conformal, using the
+finite-sample level `⌈(n+1)(1−α)⌉/n` rather than the plain empirical quantile.
+The intervals are directly comparable to the 20% tolerance: an interval needing
+a factor of 1.6 says the model is ±60% wide where the tolerance asks for ±20%.
+Conformal assumes exchangeability, which this project has already measured to
+fail (severity drift ρ = +0.44), so the residual drift is reported next to the
+coverage rather than the guarantee being asserted.
+
+**Early warning, where the sample is not the limit.** The scenario task is
+capped by the number of events; the per-minute task is not — 452,603 supervised
+samples across the same 233 events, 1.5% positive. Four arms on identical
+samples and splits: base rate, 30-minute realized volatility, logistic
+regression on the hand-crafted statistics, and the same dilated causal encoder
+with a binary head. Average precision is the headline; at a 1.5% base rate,
+accuracy is meaningless and ROC-AUC is flattered by the negative class.
+
 **Every honest expansion has moved the numbers down.** Each time the sample grew,
 the earlier figure proved optimistic:
 
