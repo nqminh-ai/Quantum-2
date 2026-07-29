@@ -215,3 +215,97 @@ def test_replication_gives_independent_draws() -> None:
     base = sim.simulate_crisis_paths(np.pi / 6.0, 0.3, SCALE, replication=0)
     other = sim.simulate_crisis_paths(np.pi / 6.0, 0.3, SCALE, replication=1)
     assert not np.allclose(base, other)
+
+
+def test_terminal_risk_is_free_of_sampling_noise() -> None:
+    """The reason terminal_risk exists.
+
+    Reading VaR off 500 sampled paths carried a standard deviation of about 8%
+    of |VaR| against a 20% acceptance tolerance, so the random seed could move a
+    pass to a fail. The closed-form value does not depend on a stream at all.
+    """
+    sim = simulator()
+    risk = sim.terminal_risk(np.pi / 6.0, 0.3, SCALE, tail_index=0.5)
+    for _ in range(5):
+        again = QRWCrisisSimulator(
+            n_steps=20, n_paths=300, random_state=999
+        ).terminal_risk(np.pi / 6.0, 0.3, SCALE, tail_index=0.5)
+        assert again["var"] == pytest.approx(risk["var"])
+        assert again["es"] == pytest.approx(risk["es"])
+
+
+def test_terminal_risk_agrees_with_the_sampled_estimate() -> None:
+    """Closed form and Monte Carlo must measure the same thing."""
+    sim = QRWCrisisSimulator(n_steps=20, n_paths=40000, random_state=7)
+    risk = sim.terminal_risk(np.pi / 6.0, 0.3, SCALE, tail_index=0.5)
+    final = sim.simulate_crisis_paths(
+        np.pi / 6.0, 0.3, SCALE, tail_index=0.5
+    )[:, -1]
+    assert risk["var"] == pytest.approx(float(np.quantile(final, 0.05)), abs=0.01)
+
+
+def test_expected_shortfall_never_exceeds_value_at_risk() -> None:
+    sim = simulator()
+    for tail_index in (None, 0.05, 0.5, 2.0):
+        risk = sim.terminal_risk(np.pi / 5.0, 0.7, SCALE, tail_index=tail_index)
+        assert risk["es"] <= risk["var"]
+
+
+def test_terminal_risk_interpolates_between_lattice_sites() -> None:
+    """Snapping to the lattice would quantize VaR at the tolerance's own scale.
+
+    Support spacing is slope/radius. Snapping made several distinct events
+    report identical VaR values, so the quantile is interpolated instead.
+    """
+    sim = simulator()
+    positions, _ = sim.terminal_position_law(np.pi / 6.0, 0.3, 0.5)
+    support = set(np.round(SCALE.apply(positions), 12))
+    off_lattice = 0
+    for level in (0.03, 0.05, 0.07, 0.11):
+        var = sim.terminal_risk(np.pi / 6.0, 0.3, SCALE, tail_index=0.5, level=level)["var"]
+        if round(var, 12) not in support:
+            off_lattice += 1
+    assert off_lattice > 0
+
+
+def test_deeper_level_gives_a_worse_loss() -> None:
+    sim = simulator()
+    shallow = sim.terminal_risk(np.pi / 6.0, 0.3, SCALE, tail_index=0.5, level=0.10)
+    deep = sim.terminal_risk(np.pi / 6.0, 0.3, SCALE, tail_index=0.5, level=0.01)
+    assert deep["var"] < shallow["var"]
+
+
+def test_terminal_risk_rejects_an_invalid_level() -> None:
+    sim = simulator()
+    for level in (0.0, 1.0, -0.1):
+        with pytest.raises(ValueError, match="level must be"):
+            sim.terminal_risk(np.pi / 6.0, 0.3, SCALE, level=level)
+
+
+def test_run_scenario_metrics_come_from_the_law_not_the_paths() -> None:
+    """run_scenario still returns paths for display, but not for the numbers."""
+    sim = simulator()
+    result = sim.run_scenario("severe_crisis", return_scale=SCALE)
+    expected = sim.terminal_risk(
+        result["theta"], result["phi"], SCALE,
+        severity=result["severity"], tail_index=result["tail_index"],
+    )
+    assert result["var_95"] == pytest.approx(expected["var"])
+    assert result["es_95"] == pytest.approx(expected["es"])
+
+
+def test_empirical_risk_matches_terminal_risk_on_a_large_sample() -> None:
+    """Both sides of every reported gap must use one estimator."""
+    sim = QRWCrisisSimulator(n_steps=20, n_paths=60000, random_state=13)
+    model = sim.terminal_risk(np.pi / 6.0, 0.3, SCALE, tail_index=0.5)
+    sample = sim.simulate_crisis_paths(
+        np.pi / 6.0, 0.3, SCALE, tail_index=0.5
+    )[:, -1]
+    empirical = sim.empirical_risk(sample)
+    assert empirical["var"] == pytest.approx(model["var"], abs=0.01)
+    assert empirical["es"] == pytest.approx(model["es"], abs=0.01)
+
+
+def test_empirical_risk_refuses_an_empty_sample() -> None:
+    with pytest.raises(ValueError, match="at least one finite observation"):
+        QRWCrisisSimulator(n_steps=20).empirical_risk(np.array([np.nan, np.inf]))

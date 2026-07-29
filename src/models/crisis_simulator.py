@@ -433,6 +433,100 @@ class QRWCrisisSimulator:
         midpoints = cumulative - 0.5 * sorted_weights / cumulative[-1]
         return np.interp(levels, midpoints, sorted_values)
 
+    @staticmethod
+    def empirical_risk(
+        sample: np.ndarray,
+        *,
+        level: float = 0.05,
+        n_quadrature: int = 256,
+    ) -> dict[str, float]:
+        """VaR and ES of an observed sample, matching :meth:`terminal_risk`.
+
+        ES is the average of the quantile function below ``level``, not the mean
+        of the observations at or below VaR. Comparing a model computed one way
+        against a realization computed the other puts a bias into every gap that
+        has nothing to do with the model, so both sides use this.
+        """
+        values = np.asarray(sample, dtype=np.float64)
+        values = values[np.isfinite(values)]
+        if not len(values):
+            raise ValueError("empirical risk needs at least one finite observation")
+        if not 0.0 < level < 1.0:
+            raise ValueError("level must be strictly between 0 and 1")
+        var = float(np.quantile(values, level))
+        midpoints = (np.arange(n_quadrature) + 0.5) / n_quadrature * level
+        es = float(np.quantile(values, midpoints).mean())
+        return {"var": var, "es": min(es, var)}
+
+    def _effective_coin(
+        self,
+        theta: float,
+        phi: float,
+        severity: float,
+    ) -> tuple[float, float]:
+        """Apply ``severity`` to a coin. Shared so paths and risk cannot drift."""
+        if not 0.1 <= severity <= 3.0 or not np.isfinite(severity):
+            raise ValueError("severity must be between 0.1 and 3.0")
+        return (
+            float(
+                np.clip(
+                    np.pi / 4.0 + (theta - np.pi / 4.0) * severity,
+                    0.05,
+                    np.pi / 2.0 - 0.05,
+                )
+            ),
+            float(np.clip(phi * severity, -np.pi, np.pi)),
+        )
+
+    def terminal_risk(
+        self,
+        theta: float,
+        phi: float,
+        return_scale: ReturnScale,
+        *,
+        severity: float = 1.0,
+        tail_index: float | None = None,
+        level: float = 0.05,
+        n_quadrature: int = 256,
+    ) -> dict[str, float]:
+        """Return VaR and ES in closed form from the terminal law.
+
+        Sampling paths to read a percentile off them adds error for nothing: the
+        Brownian bridge is pinned, so a path's final value is exactly the mapped
+        terminal position, and that law is already known as a probability vector.
+        Drawing ``n_paths`` samples from it and taking a percentile carried a
+        standard deviation of 8% of ``|VaR|`` at 500 paths, against a 20%
+        acceptance tolerance, which let the random seed move a pass to a fail.
+
+        The quantile is interpolated across the lattice rather than snapped to a
+        support point. The support spacing is ``slope / radius``, around 11% of a
+        typical ``|VaR|`` here and far more when ``|VaR|`` is small, so snapping
+        would quantize the answer at the scale the tolerance is testing.
+
+        ES is the average of the quantile function below ``level`` by the
+        midpoint rule, which is the coherent definition and stays consistent with
+        the interpolated VaR.
+        """
+        if not isinstance(return_scale, ReturnScale):
+            raise TypeError("return_scale must be a ReturnScale")
+        if not 0.0 < level < 1.0:
+            raise ValueError("level must be strictly between 0 and 1")
+        if n_quadrature < 2:
+            raise ValueError("n_quadrature must be at least 2")
+        effective_theta, effective_phi = self._effective_coin(theta, phi, severity)
+        positions, probability = self.terminal_position_law(
+            effective_theta, effective_phi, tail_index
+        )
+        returns = return_scale.apply(positions)
+        var = float(
+            self._weighted_quantile(returns, probability, np.array([level]))[0]
+        )
+        midpoints = (np.arange(n_quadrature) + 0.5) / n_quadrature * level
+        es = float(
+            self._weighted_quantile(returns, probability, midpoints).mean()
+        )
+        return {"var": var, "es": min(es, var)}
+
     def simulate_crisis_paths(
         self,
         theta: float,
@@ -444,22 +538,17 @@ class QRWCrisisSimulator:
     ) -> np.ndarray:
         """Sample cumulative-return paths from a QRW terminal law.
 
+        For VaR and ES use :meth:`terminal_risk` instead: these paths are for
+        display, and reading a percentile off a finite sample of a known law only
+        adds sampling error.
+
         ``severity`` moves the coin only. It changes which QRW distribution is
         drawn from, never the magnitude of a lattice step, which stays fixed by
         the calibrated ``return_scale``.
         """
-        if not 0.1 <= severity <= 3.0 or not np.isfinite(severity):
-            raise ValueError("severity must be between 0.1 and 3.0")
         if not isinstance(return_scale, ReturnScale):
             raise TypeError("return_scale must be a ReturnScale")
-        effective_theta = float(
-            np.clip(
-                np.pi / 4.0 + (theta - np.pi / 4.0) * severity,
-                0.05,
-                np.pi / 2.0 - 0.05,
-            )
-        )
-        effective_phi = float(np.clip(phi * severity, -np.pi, np.pi))
+        effective_theta, effective_phi = self._effective_coin(theta, phi, severity)
         positions, probability = self.terminal_position_law(
             effective_theta, effective_phi, tail_index
         )
@@ -586,10 +675,18 @@ class QRWCrisisSimulator:
             replication=replication,
         )
         final_returns = paths[:, -1]
-        var_95 = float(np.percentile(final_returns, 5.0))
-        var_99 = float(np.percentile(final_returns, 1.0))
-        tail = final_returns[final_returns <= var_95]
-        es_95 = float(tail.mean()) if len(tail) else var_95
+        # Metrics come from the law, not from the sample drawn for display.
+        risk_95 = self.terminal_risk(
+            scenario_theta, scenario_phi, return_scale,
+            severity=severity, tail_index=tail_index, level=0.05,
+        )
+        risk_99 = self.terminal_risk(
+            scenario_theta, scenario_phi, return_scale,
+            severity=severity, tail_index=tail_index, level=0.01,
+        )
+        var_95 = risk_95["var"]
+        var_99 = risk_99["var"]
+        es_95 = risk_95["es"]
         return {
             "scenario": scenario_name,
             "label": label,

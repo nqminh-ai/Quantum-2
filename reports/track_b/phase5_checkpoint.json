@@ -40,12 +40,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.0772081991550949,
+      "simulated_var_95": -0.07915472240780069,
       "realized_var_95": -0.06588377027250959,
-      "var_95_relative_gap": 0.17188495490991193,
-      "simulated_es_95": -0.08996979003196143,
-      "realized_es_95": -0.07274085527362702,
-      "es_95_relative_gap": 0.23685361814244363,
+      "var_95_relative_gap": 0.2014297615391402,
+      "simulated_es_95": -0.09595367293901114,
+      "realized_es_95": -0.0721492342275635,
+      "es_95_relative_gap": 0.32993335225661363,
       "risk_metrics_within_tolerance": false
     },
     "crisis_2017_09_04": {
@@ -62,13 +62,13 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.06653217843136222,
+      "simulated_var_95": -0.06881920140641987,
       "realized_var_95": -0.08330480881992663,
-      "var_95_relative_gap": 0.2013404823342248,
-      "simulated_es_95": -0.07929443882847913,
-      "realized_es_95": -0.09128929875228406,
-      "es_95_relative_gap": 0.13139393212290199,
-      "risk_metrics_within_tolerance": false
+      "var_95_relative_gap": 0.1738868094015935,
+      "simulated_es_95": -0.08900537342978233,
+      "realized_es_95": -0.09078080679314067,
+      "es_95_relative_gap": 0.019557364888857617,
+      "risk_metrics_within_tolerance": true
     },
     "crisis_2017_11_29": {
       "theta": 0.7200285800553982,
@@ -84,12 +84,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.0738565612687961,
+      "simulated_var_95": -0.07480772258745444,
       "realized_var_95": -0.06973991542181802,
-      "var_95_relative_gap": 0.05902854659456881,
-      "simulated_es_95": -0.09219427379325447,
-      "realized_es_95": -0.11000711672587955,
-      "es_95_relative_gap": 0.1619244596421147,
+      "var_95_relative_gap": 0.07266723991539226,
+      "simulated_es_95": -0.10347211738993635,
+      "realized_es_95": -0.10747363652854315,
+      "es_95_relative_gap": 0.03723256482108584,
       "risk_metrics_within_tolerance": true
     },
     "crisis_2018_01_11": {
@@ -106,12 +106,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.0901587758906018,
+      "simulated_var_95": -0.0944792374649137,
       "realized_var_95": -0.08388636727769203,
-      "var_95_relative_gap": 0.07477268138392493,
-      "simulated_es_95": -0.10791057546797475,
-      "realized_es_95": -0.11060430703700984,
-      "es_95_relative_gap": 0.024354671542164495,
+      "var_95_relative_gap": 0.1262764204838638,
+      "simulated_es_95": -0.1137558531884833,
+      "realized_es_95": -0.10865539672069288,
+      "es_95_relative_gap": 0.046941584327390005,
       "risk_metrics_within_tolerance": true
     },
     "crisis_2019_02_24": {
@@ -128,12 +128,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.048010829992603934,
+      "simulated_var_95": -0.05509117027078088,
       "realized_var_95": -0.0739357284701252,
-      "var_95_relative_gap": 0.3506410096168403,
-      "simulated_es_95": -0.04801082999260393,
-      "realized_es_95": -0.08030755228563002,
-      "es_95_relative_gap": 0.40216295197438323,
+      "var_95_relative_gap": 0.254877561759045,
+      "simulated_es_95": -0.06276850378630222,
+      "realized_es_95": -0.0794483272798095,
+      "es_95_relative_gap": 0.20994555914012528,
       "risk_metrics_within_tolerance": false
     },
     "crisis_2019_05_17": {
@@ -150,12 +150,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.050143786942105514,
+      "simulated_var_95": -0.05138052789533691,
       "realized_var_95": -0.058641457571693145,
-      "var_95_relative_gap": 0.14490892589425586,
-      "simulated_es_95": -0.059600130024047585,
-      "realized_es_95": -0.06970003289952328,
-      "es_95_relative_gap": 0.14490528132225283,
+      "var_95_relative_gap": 0.12381905186240054,
+      "simulated_es_95": -0.06593074070897076,
+      "realized_es_95": -0.06877388919631303,
+      "es_95_relative_gap": 0.04134052211627271,
       "risk_metrics_within_tolerance": true
     },
     "crisis_2019_06_27": {
@@ -172,12 +172,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.06875806583821698,
+      "simulated_var_95": -0.07526849904194045,
       "realized_var_95": -0.0821039028561982,
-      "var_95_relative_gap": 0.1625481439214399,
-      "simulated_es_95": -0.08632305852113475,
-      "realized_es_95": -0.10321849811340332,
-      "es_95_relative_gap": 0.1636861599527055,
+      "var_95_relative_gap": 0.08325309244104623,
+      "simulated_es_95": -0.09995393568468805,
+      "realized_es_95": -0.10121526566012978,
+      "es_95_relative_gap": 0.012461855108666575,
       "risk_metrics_within_tolerance": true
     },
     "crisis_2019_09_24": {
@@ -194,13 +194,13 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.05645504513911258,
+      "simulated_var_95": -0.06475313281919434,
       "realized_var_95": -0.08032370769818575,
-      "var_95_relative_gap": 0.2971558863885997,
-      "simulated_es_95": -0.05645504513911258,
-      "realized_es_95": -0.08961221495358274,
-      "es_95_relative_gap": 0.3700072566183626,
-      "risk_metrics_within_tolerance": false
+      "var_95_relative_gap": 0.19384781063017462,
+      "simulated_es_95": -0.07367707542804217,
+      "realized_es_95": -0.08887704786440082,
+      "es_95_relative_gap": 0.17102247207343294,
+      "risk_metrics_within_tolerance": true
     },
     "crisis_2020_03_12": {
       "theta": 0.9980535891468568,
@@ -216,13 +216,13 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.11431926835010345,
+      "simulated_var_95": -0.12276872496752557,
       "realized_var_95": -0.14074771757330798,
-      "var_95_relative_gap": 0.1877717783198819,
-      "simulated_es_95": -0.14383965213118668,
-      "realized_es_95": -0.1827878884194245,
-      "es_95_relative_gap": 0.2130788676701999,
-      "risk_metrics_within_tolerance": false
+      "var_95_relative_gap": 0.12773914146364831,
+      "simulated_es_95": -0.16553123537363135,
+      "realized_es_95": -0.17882231423711717,
+      "es_95_relative_gap": 0.0743256171366955,
+      "risk_metrics_within_tolerance": true
     },
     "crisis_2020_05_10": {
       "theta": 1.3670079394561259,
@@ -238,12 +238,12 @@
         "n_observations": 179,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.010252817235156907,
+      "simulated_var_95": -0.009865025734137995,
       "realized_var_95": -0.010019009037485737,
-      "var_95_relative_gap": 0.02333645940395754,
-      "simulated_es_95": -0.011336878965470932,
-      "realized_es_95": -0.012067709688800813,
-      "es_95_relative_gap": 0.06056084726732469,
+      "var_95_relative_gap": 0.015369115126218575,
+      "simulated_es_95": -0.012640164020099265,
+      "realized_es_95": -0.01181465773725713,
+      "es_95_relative_gap": 0.06987136667014303,
       "risk_metrics_within_tolerance": true
     },
     "crisis_2020_08_02": {
@@ -260,12 +260,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.057220376961442235,
+      "simulated_var_95": -0.06270156725083163,
       "realized_var_95": -0.07072112120133704,
-      "var_95_relative_gap": 0.19090116234808172,
-      "simulated_es_95": -0.07494249087449702,
-      "realized_es_95": -0.09212694298203675,
-      "es_95_relative_gap": 0.18653014581076915,
+      "var_95_relative_gap": 0.11339687231024545,
+      "simulated_es_95": -0.08718149372495326,
+      "realized_es_95": -0.09058355717050698,
+      "es_95_relative_gap": 0.0375571853415952,
       "risk_metrics_within_tolerance": true
     },
     "crisis_2021_01_04": {
@@ -282,12 +282,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.05581323108426362,
+      "simulated_var_95": -0.06201990477331589,
       "realized_var_95": -0.06415576655733615,
-      "var_95_relative_gap": 0.13003562923087808,
-      "simulated_es_95": -0.06788700819331163,
-      "realized_es_95": -0.07358591501863482,
-      "es_95_relative_gap": 0.07744562018261243,
+      "var_95_relative_gap": 0.033291813014367726,
+      "simulated_es_95": -0.07647356520217843,
+      "realized_es_95": -0.07281321005057234,
+      "es_95_relative_gap": 0.050270481813173694,
       "risk_metrics_within_tolerance": true
     },
     "crisis_2021_02_22": {
@@ -304,13 +304,13 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.04333249168232087,
+      "simulated_var_95": -0.04321012653447578,
       "realized_var_95": -0.036621916579931656,
-      "var_95_relative_gap": 0.1832393203054403,
-      "simulated_es_95": -0.04964248900685528,
-      "realized_es_95": -0.06223681524512175,
-      "es_95_relative_gap": 0.20236135458833013,
-      "risk_metrics_within_tolerance": false
+      "var_95_relative_gap": 0.17989801107663428,
+      "simulated_es_95": -0.05365157239436743,
+      "realized_es_95": -0.06005241200011226,
+      "es_95_relative_gap": 0.10658755231568155,
+      "risk_metrics_within_tolerance": true
     },
     "crisis_2021_04_18": {
       "theta": 1.0052320172064904,
@@ -326,12 +326,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.07141919758296153,
+      "simulated_var_95": -0.07082421539772295,
       "realized_var_95": -0.08633002333577018,
-      "var_95_relative_gap": 0.17271888940438251,
-      "simulated_es_95": -0.08505135607108114,
-      "realized_es_95": -0.10189129365746942,
-      "es_95_relative_gap": 0.1652735673668011,
+      "var_95_relative_gap": 0.17961083918324997,
+      "simulated_es_95": -0.09261113124803858,
+      "realized_es_95": -0.10055664314303707,
+      "es_95_relative_gap": 0.07901528577974087,
       "risk_metrics_within_tolerance": true
     },
     "crisis_2021_05_19": {
@@ -348,12 +348,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.12564565471219039,
+      "simulated_var_95": -0.12744662569828874,
       "realized_var_95": -0.13923316140528783,
-      "var_95_relative_gap": 0.09758815037996696,
-      "simulated_es_95": -0.1482694431785782,
-      "realized_es_95": -0.16361648006513993,
-      "es_95_relative_gap": 0.09379884520466197,
+      "var_95_relative_gap": 0.08465322189079773,
+      "simulated_es_95": -0.16266802529531704,
+      "realized_es_95": -0.16054947200817885,
+      "es_95_relative_gap": 0.013195641571653828,
       "risk_metrics_within_tolerance": true
     },
     "crisis_2021_09_07": {
@@ -370,13 +370,13 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.06037110930316391,
+      "simulated_var_95": -0.06062502178962469,
       "realized_var_95": -0.06145975954461447,
-      "var_95_relative_gap": 0.017713219991697032,
-      "simulated_es_95": -0.07278675693213131,
-      "realized_es_95": -0.09436371463399741,
-      "es_95_relative_gap": 0.2286573582393962,
-      "risk_metrics_within_tolerance": false
+      "var_95_relative_gap": 0.013581858457871557,
+      "simulated_es_95": -0.08004648697857009,
+      "realized_es_95": -0.09153900029726528,
+      "es_95_relative_gap": 0.125547725902339,
+      "risk_metrics_within_tolerance": true
     },
     "crisis_2021_12_04": {
       "theta": 1.0925421439299792,
@@ -392,12 +392,12 @@
         "n_observations": 212,
         "method": "subordinated_qrw_joint_v1"
       },
-      "simulated_var_95": -0.07078576588779298,
+      "simulated_var_95": -0.07627508174034342,
       "realized_var_95": -0.07146770073048082,
-      "var_95_relative_gap": 0.009541860668773432,
-      "simulated_es_95": -0.08482621404099563,
-      "realized_es_95": -0.09793985001877994,
-      "es_95_relative_gap": 0.1338947933376432,
+      "var_95_relative_gap": 0.06726648486974841,
+      "simulated_es_95": -0.09471427797695836,
+      "realized_es_95": -0.0945222139802879,
+      "es_95_relative_gap": 0.0020319455986347783,
       "risk_metrics_within_tolerance": true
     }
   }

@@ -107,11 +107,9 @@ def main() -> None:
         realized = simulator.horizon_returns(
             fingerprint["realized"]["log_return"], n_steps
         )
-        realized_var_95 = float(np.percentile(realized, 5.0))
-        realized_tail = realized[realized <= realized_var_95]
-        realized_es_95 = (
-            float(realized_tail.mean()) if len(realized_tail) else realized_var_95
-        )
+        realized_risk = simulator.empirical_risk(realized)
+        realized_var_95 = realized_risk["var"]
+        realized_es_95 = realized_risk["es"]
         var_gap = relative_gap(scenario["var_95"], realized_var_95)
         es_gap = relative_gap(scenario["es_95"], realized_es_95)
 

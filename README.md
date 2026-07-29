@@ -46,7 +46,9 @@ markets: activity is bursty, so most sub-periods carry few price-moving events
 and a minority carry many.
 
 **In-sample reproduction** across the 17 train and validation events, ±20% on
-both VaR95 and ES95: **10 of 17**. The threshold was never relaxed.
+both VaR95 and ES95: **15 of 17**. The threshold was never relaxed; the earlier
+10 of 17 was measured by reading percentiles off 500 sampled paths, and five
+events were failing on sampling noise rather than on fit.
 
 **Out-of-sample forecast.** The protocol is chosen by leave-one-out over the 13
 training events (`make audit`), never on the validation set, then scored once on
@@ -54,12 +56,14 @@ the 4 validation events (`make validate`):
 
 | variant | median VaR gap | median ES gap | within 20% (train LOO) | within 20% (validation) |
 |---|---:|---:|---:|---:|
-| raw | 76.5% | 81.3% | 2/13 | 0/4 |
-| amplified | 60.8% | 68.7% | — | 0/4 |
-| amplified_median | 19.6% | 36.0% | 0/13 | 1/4 |
-| **unconditional** | **17.2%** | **13.3%** | **4/13** | **3/4** |
+| raw | 76.6% | 79.0% | 2/13 | 0/4 |
+| amplified | 60.9% | 65.0% | — | 0/4 |
+| amplified_median | 19.9% | 28.4% | 0/13 | 2/4 |
+| **unconditional** | **17.6%** | **4.7%** | **8/13** | **2/4** |
 
-Validation gaps shown; the two rightmost columns are pass counts.
+Validation gaps shown; the two rightmost columns are pass counts. On validation
+the two variants tie on pass count and separate on the gaps; the selection was
+made on the 13 training events, where they do not tie.
 
 **The selected protocol reads nothing about the event it forecasts.** It is the
 median training coin with the median training return scale, so it predicts the
@@ -77,30 +81,44 @@ against this project's own hypothesis, and it is what the evidence supports:
   training leave-one-out, worse than not scaling at all.
 - Analog matching is worse than no matching. Holding the return scale at its
   true value so only the coin varies, borrowing the matched analog's coin scores
-  **0/13** while the unmatched median coin scores **5/13**; the matched analog
-  wins on 3 of 13 events, Wilcoxon **p = 0.009**.
+  **0/13** while the unmatched median coin scores **7/13**; the matched analog
+  wins on 4 of 13 events, Wilcoxon **p = 0.017**.
 - The cause is a saturated metric. Precursor similarity spans only
   **0.945–0.990** across every pair, so the argmax is close to a random draw,
   and a single draw always loses to a median because the median is a shrinkage
   estimator. Whitening the features de-saturates the distance (0.78–6.42) and
   halves the error, but still scores 0/13.
-- **The library is not the problem.** An oracle that picks the best available
-  analog scores **9/13**, better than each event's own fitted coin (7/13). The
-  right answer is in the library for almost every event; no pre-onset feature
-  finds it. Neither metric picks the oracle analog even once in 13 tries.
+- **A perfect lookup key would be worth almost nothing.** An oracle allowed to
+  cheat, picking whichever training analog actually scores best, reaches
+  **8/13** against the unmatched median's **7/13** — one event. Fixing the
+  metric is therefore not the open problem it appeared to be; there is no prize
+  behind it. Each event's own fitted coin scores 11/13, so the shortfall is not
+  the QRW's either.
 - Nothing observable before onset predicts the crisis coin. Fifteen pre-onset
   predictors against four targets, none survives Bonferroni correction
   (threshold 0.00083). The one recurring candidate, precursor volatility, fails
   a rank test, so its Pearson correlation is outlier leverage rather than a
   monotone relationship.
 
+**Correction.** An earlier revision of this section reported the oracle at 9/13
+against an own-coin 7/13 and concluded the library held a findable answer worth
+chasing. Both figures came from reading VaR off 500 sampled paths, whose
+standard deviation is about 8% of `|VaR|` against a 20% tolerance; an oracle
+that minimises over twelve noisy draws is inflated by exactly that noise. VaR
+and ES are now computed in closed form from the terminal law
+([`terminal_risk`](src/models/crisis_simulator.py)), which is possible because
+the Brownian bridge is pinned and the law is already known. The conclusion
+reversed: own-coin now leads the oracle, and the oracle's margin over no
+matching at all is one event.
+
 Evidence: [`reports/track_b/analog_selection_audit.json`](reports/track_b/).
 
 **What the unconditional protocol costs.** Predicting the same distribution
-every time cannot size the largest events. Its one validation failure is
-`crisis_2021_05_19`, the most severe event in that split: realized VaR95 −13.9%
-against a forecast of −7.3%, a 47% gap. An unconditional forecast is a floor to
-build on, not a risk system.
+every time cannot size the largest events. Its two validation failures are
+`crisis_2021_05_19`, the most severe event in that split — realized VaR95
+−13.9% against a forecast of −7.5%, a 46% gap — and `crisis_2021_09_07` at 22.0%,
+just past tolerance. An unconditional forecast is a floor to build on, not a
+risk system.
 
 **Early-warning replay.** Recall 0.435 (10/23), average lead 94 minutes, control
 false-positive rate 0.0072, with leave-one-event-out matching. The declared
@@ -121,19 +139,24 @@ time. At two validation events its 5.9% ES gap looked close to tolerance; at
 four it was 36.0%. That reversal is why the current protocol is selected on 13
 training events rather than on the validation set at all.
 
+Every figure in this table was measured with the sampled risk estimator and is
+kept as the historical record. The current estimator is closed-form, and it
+moved in-sample reproduction to 15/17 without any change to the model.
+
 **What does not work yet.**
 
 1. **There is no demonstrated event-specific forecasting skill.** The protocol
    that survives selection ignores the target event entirely. Everything that
    used the target — precursor magnitude, analog matching — measurably made the
    forecast worse.
-2. **The analog library is unreachable.** An oracle picks a 9/13 analog; no
-   available pre-onset feature picks it even once. Fixing the lookup key is the
-   open problem, and it needs features that do not yet exist here.
+2. **Analog matching has no headroom left to recover.** A cheating oracle beats
+   no matching at all by one event out of thirteen, so a better similarity
+   metric is not the open problem. What would have to improve is the ability to
+   predict a crisis coin at all, and nothing pre-onset does that here.
 3. **The early-warning replay is still in-sample** for regime labels: the HMM is
    fitted on all events, though the analog library is restricted to train.
 4. **final_test has never been scored.** A holdout is a single-use resource, and
-   3 of 4 on validation is one event away from 2 of 4.
+   the protocol passes 2 of 4 validation events.
 
 Full findings: [`AUDIT_REPORT.md`](AUDIT_REPORT.md). Plan:
 [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).

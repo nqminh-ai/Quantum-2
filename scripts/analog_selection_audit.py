@@ -72,13 +72,15 @@ def risk_of(
     coin: dict[str, float],
     scale: ReturnScale,
 ) -> tuple[float, float]:
-    paths = simulator.simulate_crisis_paths(
+    """Closed-form VaR and ES, so the ranking is not decided by sampling noise.
+
+    At 500 sampled paths the standard deviation of VaR95 was 8% of |VaR| against
+    a 20% tolerance, which is the same order as the differences being ranked.
+    """
+    risk = simulator.terminal_risk(
         coin["theta"], coin["phi"], scale, tail_index=coin.get("tail_index")
     )
-    final = paths[:, -1]
-    var_95 = float(np.percentile(final, 5.0))
-    tail = final[final <= var_95]
-    return var_95, float(tail.mean()) if len(tail) else var_95
+    return risk["var"], risk["es"]
 
 
 def gaps(

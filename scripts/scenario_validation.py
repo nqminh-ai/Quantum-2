@@ -74,11 +74,17 @@ def realized_risk(
     simulator: QRWCrisisSimulator,
     returns: np.ndarray,
     horizon: int,
+    *,
+    level: float = 0.05,
+    n_quadrature: int = 256,
 ) -> tuple[float, float]:
-    sample = simulator.horizon_returns(returns, horizon)
-    var_95 = float(np.percentile(sample, 5.0))
-    tail = sample[sample <= var_95]
-    return var_95, float(tail.mean()) if len(tail) else var_95
+    """Return the realized VaR and ES, using the forecast's own convention."""
+    risk = simulator.empirical_risk(
+        simulator.horizon_returns(returns, horizon),
+        level=level,
+        n_quadrature=n_quadrature,
+    )
+    return risk["var"], risk["es"]
 
 
 def amplification(
@@ -176,18 +182,15 @@ def forecast(
         # That is the finding, not an oversight: see the module docstring.
         if library_scale is None or library_coin is None:
             raise ValueError("unconditional needs the library scale and coin")
-        paths = simulator.simulate_crisis_paths(
+        risk = simulator.terminal_risk(
             library_coin["theta"],
             library_coin["phi"],
             library_scale,
             tail_index=library_coin.get("tail_index"),
         )
-        final = paths[:, -1]
-        var_95 = float(np.percentile(final, 5.0))
-        tail = final[final <= var_95]
         return {
-            "var_95": var_95,
-            "es_95": float(tail.mean()) if len(tail) else var_95,
+            "var_95": risk["var"],
+            "es_95": risk["es"],
             "amplification_factor": 1.0,
             "return_scale": library_scale.to_dict(),
         }
@@ -222,18 +225,15 @@ def forecast(
             n_observations=scale.n_observations,
             method=f"precursor_fit_{variant}_v1",
         )
-    paths = simulator.simulate_crisis_paths(
+    risk = simulator.terminal_risk(
         coin["theta"],
         coin["phi"],
         scale,
         tail_index=coin.get("tail_index"),
     )
-    final = paths[:, -1]
-    var_95 = float(np.percentile(final, 5.0))
-    tail = final[final <= var_95]
     return {
-        "var_95": var_95,
-        "es_95": float(tail.mean()) if len(tail) else var_95,
+        "var_95": risk["var"],
+        "es_95": risk["es"],
         "amplification_factor": factor,
         "return_scale": scale.to_dict(),
     }
