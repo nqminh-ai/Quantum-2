@@ -16,13 +16,12 @@ from .coin_operators import obi_adaptive_coin
 from .gaussian_hmm import DiagonalGaussianHMM
 from .qrw_core import QuantumRandomWalk
 
-try:  # hmmlearn currently has no Windows/Python 3.14 wheel.
-    from hmmlearn.hmm import GaussianHMM as _GaussianHMM
-
-    HMM_BACKEND = "hmmlearn"
-except ImportError:  # pragma: no cover - backend depends on the Python runtime.
-    _GaussianHMM = DiagonalGaussianHMM
-    HMM_BACKEND = "native"
+# One backend, always. This used to fall back to DiagonalGaussianHMM only when
+# hmmlearn was missing, which meant every regime label depended on which optional
+# packages happened to be installed. requirements.txt documents why hmmlearn must
+# not be added back.
+_GaussianHMM = DiagonalGaussianHMM
+HMM_BACKEND = "native"
 
 
 class QRWRegimeClassifier:
@@ -459,17 +458,21 @@ class QRWRegimeClassifier:
         results: dict[str, dict[str, float | bool]] = {}
         for index, feature_name in enumerate(self.FEATURE_NAMES):
             if normal.sum() < 2 or crisis.sum() < 2:
-                statistic, p_value = 0.0, 1.0
+                statistic, p_value = float("nan"), float("nan")
             else:
                 statistic, p_value = stats.ttest_ind(
                     features[normal, index],
                     features[crisis, index],
                     equal_var=False,
                 )
+            insufficient = bool(normal.sum() < 2 or crisis.sum() < 2)
             results[feature_name] = {
                 "t_stat": float(statistic),
                 "p_value": float(p_value),
-                "significant": bool(p_value < 0.05),
+                # An untestable comparison reports NaN rather than a p-value of
+                # 1.0, which would read as a real "not significant" result.
+                "significant": False if insufficient else bool(p_value < 0.05),
+                "insufficient_sample": insufficient,
             }
         return results
 

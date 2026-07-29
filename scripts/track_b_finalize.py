@@ -8,6 +8,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -36,8 +37,16 @@ def read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
+STREAMLIT_BOOT_TIMEOUT_SECONDS = 90.0
+
+
 def smoke_dashboard() -> bool:
-    """Start the real Streamlit server and verify its bootstrap page over HTTP."""
+    """Start the real Streamlit server and verify its bootstrap page over HTTP.
+
+    The budget is generous on purpose: Streamlit plus a full render of the demo
+    state takes well over the 20 seconds this used to allow, so the gate was
+    reporting a failure for a dashboard that serves correctly.
+    """
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = int(probe.getsockname()[1])
@@ -56,13 +65,18 @@ def smoke_dashboard() -> bool:
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+    # Never route a loopback health check through a proxy. urllib picks up the
+    # system proxy from the Windows registry even with no proxy environment
+    # variables set, and the server rejects the proxied request form, so the gate
+    # failed for a dashboard that was serving correctly.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        deadline = time.monotonic() + 20.0
+        deadline = time.monotonic() + STREAMLIT_BOOT_TIMEOUT_SECONDS
         while time.monotonic() < deadline:
             if process.poll() is not None:
                 return False
             try:
-                with urllib.request.urlopen(
+                with opener.open(
                     f"http://127.0.0.1:{port}", timeout=2.0
                 ) as response:
                     content = response.read().decode("utf-8", errors="ignore")
@@ -118,30 +132,36 @@ def main() -> None:
 
     test_count = 0
     test_output = "skipped"
-    tests_pass = args.skip_tests
+    # A skipped check is not a passed check. This used to read
+    # `tests_pass = args.skip_tests`, so --skip-tests reported all_tests_pass.
+    tests_pass: bool | None = None
     if not args.skip_tests:
-        test_result = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pytest",
-                "-q",
-                "-p",
-                "no:cacheprovider",
-                "--basetemp=.test-tmp-track-b-final",
-            ],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        # A basetemp inside the repository accumulates one directory per run and
+        # a single undeletable one breaks every later run. Use the system temp
+        # area, which is cleaned up on exit.
+        with tempfile.TemporaryDirectory(prefix="track-b-pytest-") as basetemp:
+            test_result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pytest",
+                    "-q",
+                    "-p",
+                    "no:cacheprovider",
+                    f"--basetemp={Path(basetemp) / 'pytest'}",
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
         test_output = (test_result.stdout + test_result.stderr).strip()
         tests_pass = test_result.returncode == 0
         match = re.search(r"(\d+) passed", test_output)
         test_count = int(match.group(1)) if match else 0
         print(test_output)
-    dashboard_runtime_pass = (
-        True if args.skip_dashboard_smoke else smoke_dashboard()
+    dashboard_runtime_pass: bool | None = (
+        None if args.skip_dashboard_smoke else smoke_dashboard()
     )
 
     checks = {
@@ -155,12 +175,14 @@ def main() -> None:
         "dashboard_http_smoke": dashboard_runtime_pass,
         "all_tests_pass": tests_pass,
     }
+    skipped = sorted(name for name, value in checks.items() if value is None)
     checkpoint = {
         **claim_fields(
-            all(checks.values()),
+            all(value is True for value in checks.values()),
             validation_scope="exploratory_in_sample_end_to_end_demo",
         ),
         "checks": checks,
+        "skipped_checks": skipped,
         "test_count": test_count,
         "test_output_tail": test_output.splitlines()[-1] if test_output else "",
         "label_rows": len(labels),

@@ -54,7 +54,10 @@ phase1:
   feature_schema_version: track_b_qrw_features_v2_causal
   qrw_window_minutes: 30
   coin_sensitivity: 1.5
-  fit_stride_minutes: 5
+  # Must be 1: the HMM transition matrix is learned at this resolution and
+  # applied at one-minute resolution during filtering.
+  fit_stride_minutes: 1
+  expected_hmm_backend: native
   n_regimes: 3
   n_iter: 100
   random_state: 42

@@ -3,7 +3,7 @@
 **Engineering status:** ENGINEERING_PASS  
 **Claim level:** EXPLORATORY_RESEARCH  
 **Predictive validation:** False  
-**Tests:** 136 passed  
+**Tests:** 96 passed  
 **Regime labels:** 37,208  
 **Fingerprints:** 4
 
@@ -21,9 +21,9 @@
 
 ## Early warning replay
 
-- Average lead: 130.0 minutes
+- Average lead: 67.0 minutes
 - Recall: 0.25
-- Control false-positive rate: 0.031114327062228653
+- Control false-positive rate: 0.008321273516642547
 
 The replay is exploratory and in-sample; it is not evidence of prospective
 forecasting performance.

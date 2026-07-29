@@ -5,11 +5,11 @@
   "validation_scope": "in_sample_unsupervised_regime_fit",
   "backend": "native",
   "hmm_converged": true,
-  "hmm_iterations": 59,
+  "hmm_iterations": 30,
   "source_rows": 37440,
   "observation_rows": 37208,
-  "fit_rows": 7448,
-  "fit_stride_minutes": 5,
+  "fit_rows": 37208,
+  "fit_stride_minutes": 1,
   "event_lengths": {
     "covid_dump_2020": 15811,
     "china_ban_2021": 2851,
@@ -21,83 +21,88 @@
     "control_ftx_collapse_2022_2022-11-07": 1411
   },
   "regime_counts": {
-    "NORMAL": 17569,
-    "PRE_CRISIS": 11719,
-    "CRISIS": 7920
+    "NORMAL": 16930,
+    "PRE_CRISIS": 11987,
+    "CRISIS": 8291
   },
   "event_regime_counts": {
     "china_ban_2021": {
-      "CRISIS": 335,
-      "NORMAL": 2029,
+      "CRISIS": 370,
+      "NORMAL": 1994,
       "PRE_CRISIS": 487
     },
     "control_china_ban_2021_2021-05-18": {
-      "CRISIS": 84,
-      "NORMAL": 1138,
-      "PRE_CRISIS": 189
+      "CRISIS": 101,
+      "NORMAL": 1123,
+      "PRE_CRISIS": 187
     },
     "control_covid_dump_2020_2020-03-10": {
-      "CRISIS": 193,
-      "NORMAL": 420,
-      "PRE_CRISIS": 798
+      "CRISIS": 200,
+      "NORMAL": 361,
+      "PRE_CRISIS": 850
     },
     "control_ftx_collapse_2022_2022-11-07": {
-      "CRISIS": 97,
-      "NORMAL": 1193,
-      "PRE_CRISIS": 121
+      "CRISIS": 106,
+      "NORMAL": 1189,
+      "PRE_CRISIS": 116
     },
     "control_luna_collapse_2022_2022-05-08": {
-      "CRISIS": 174,
-      "NORMAL": 436,
-      "PRE_CRISIS": 801
+      "CRISIS": 165,
+      "NORMAL": 421,
+      "PRE_CRISIS": 825
     },
     "covid_dump_2020": {
-      "CRISIS": 3902,
-      "NORMAL": 5015,
-      "PRE_CRISIS": 6894
+      "CRISIS": 4015,
+      "NORMAL": 4710,
+      "PRE_CRISIS": 7086
     },
     "ftx_collapse_2022": {
-      "CRISIS": 1659,
-      "NORMAL": 3613,
-      "PRE_CRISIS": 459
+      "CRISIS": 1709,
+      "NORMAL": 3597,
+      "PRE_CRISIS": 425
     },
     "luna_collapse_2022": {
-      "CRISIS": 1476,
-      "NORMAL": 3725,
-      "PRE_CRISIS": 1970
+      "CRISIS": 1625,
+      "NORMAL": 3535,
+      "PRE_CRISIS": 2011
     }
   },
-  "mean_confidence": 0.9558605112621642,
+  "mean_confidence": 0.9683085640215646,
   "separation": {
     "variance": {
-      "t_stat": -110.67883106460889,
+      "t_stat": -110.70320175145628,
       "p_value": 0.0,
-      "significant": true
+      "significant": true,
+      "insufficient_sample": false
     },
     "skewness": {
-      "t_stat": -0.24937335205612873,
-      "p_value": 0.8030756993942751,
-      "significant": false
+      "t_stat": 0.1355265557564986,
+      "p_value": 0.8921973874315744,
+      "significant": false,
+      "insufficient_sample": false
     },
     "kurtosis": {
-      "t_stat": -23.062560117755158,
-      "p_value": 8.408544817150648e-115,
-      "significant": true
+      "t_stat": -25.381784587872993,
+      "p_value": 3.530776007934146e-138,
+      "significant": true,
+      "insufficient_sample": false
     },
     "entropy": {
-      "t_stat": 20.188932919806657,
-      "p_value": 4.4281992708519204e-89,
-      "significant": true
+      "t_stat": 22.576356693981293,
+      "p_value": 1.4567172562153804e-110,
+      "significant": true,
+      "insufficient_sample": false
     },
     "obi": {
-      "t_stat": 0.08052085271204663,
-      "p_value": 0.935824018153931,
-      "significant": false
+      "t_stat": 0.2544743782008137,
+      "p_value": 0.7991320336961474,
+      "significant": false,
+      "insufficient_sample": false
     }
   },
   "separation_scope": "descriptive_cluster_diagnostic_not_validation_gate",
   "inference_mode": "causal_forward_filter",
-  "feature_cache_key": "ea61c04130f6feb98688f8837a94d220ce3f39dece8e0e6ce0432923eeef6751",
+  "feature_cache_key": "184e3e656c9dda01a3efe5bae2aef7637a486c31fc5ffcae8dea9bae57b58f9f",
   "checks": {
     "fresh_data_loaded": true,
     "hmm_converged": true,
@@ -105,7 +110,9 @@
     "posterior_sums_to_one": true,
     "finite_features": true,
     "causal_forward_filter": true,
-    "feature_cache_provenance": true
+    "feature_cache_provenance": true,
+    "expected_hmm_backend": true,
+    "fit_resolution_matches_inference": true
   },
   "artifacts": {
     "features": "data\\track_b\\features\\regime_observations.parquet",

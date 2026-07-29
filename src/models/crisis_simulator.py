@@ -440,6 +440,7 @@ class QRWCrisisSimulator:
         return_scale: ReturnScale,
         severity: float = 1.0,
         tail_index: float | None = None,
+        replication: int = 0,
     ) -> np.ndarray:
         """Sample cumulative-return paths from a QRW terminal law.
 
@@ -462,7 +463,13 @@ class QRWCrisisSimulator:
         positions, probability = self.terminal_position_law(
             effective_theta, effective_phi, tail_index
         )
-        rng = np.random.default_rng(self.random_state)
+        # replication=0 reuses one stream across scenarios on purpose. Common
+        # random numbers make scenario comparisons far less noisy, which is what
+        # the comparisons are for. Vary replication to get independent draws for
+        # a Monte Carlo error estimate.
+        rng = np.random.default_rng(
+            np.random.SeedSequence([self.random_state, int(replication)])
+        )
         terminal_position = rng.choice(
             positions, size=self.n_paths, p=probability
         )
@@ -535,6 +542,7 @@ class QRWCrisisSimulator:
         theta: float | None = None,
         phi: float | None = None,
         return_scale: ReturnScale | None = None,
+        replication: int = 0,
     ) -> dict[str, Any]:
         replayed_key: str | None = None
         tail_index: float | None = None
@@ -575,6 +583,7 @@ class QRWCrisisSimulator:
             return_scale,
             severity=severity,
             tail_index=tail_index,
+            replication=replication,
         )
         final_returns = paths[:, -1]
         var_95 = float(np.percentile(final_returns, 5.0))
@@ -593,5 +602,6 @@ class QRWCrisisSimulator:
             "es_95": es_95,
             "worst": float(final_returns.min()),
             "tail_index": tail_index,
+            "replication": int(replication),
             "return_scale": return_scale.to_dict(),
         }

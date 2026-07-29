@@ -12,7 +12,7 @@
       "alert_time": null,
       "lead_minutes": null,
       "recalled": false,
-      "peak_cps": 98.64964777297371,
+      "peak_cps": 98.34861870523302,
       "window_rows": 180,
       "excluded_analogs": [
         "china_ban_2021"
@@ -25,7 +25,7 @@
       "alert_time": null,
       "lead_minutes": null,
       "recalled": false,
-      "peak_cps": 88.13921985816685,
+      "peak_cps": 88.43010025972202,
       "window_rows": 180,
       "excluded_analogs": [
         "covid_dump_2020"
@@ -38,7 +38,7 @@
       "alert_time": null,
       "lead_minutes": null,
       "recalled": false,
-      "peak_cps": 32.81209856654987,
+      "peak_cps": 33.16733258243765,
       "window_rows": 180,
       "excluded_analogs": [
         "ftx_collapse_2022"
@@ -51,7 +51,7 @@
       "alert_time": "2022-05-11T11:20:00+00:00",
       "lead_minutes": 67.0,
       "recalled": true,
-      "peak_cps": 98.15323349494737,
+      "peak_cps": 98.31533654716411,
       "window_rows": 180,
       "excluded_analogs": [
         "luna_collapse_2022"
@@ -71,10 +71,10 @@
   "match_signature": "precursor",
   "control_windows": {
     "rows": 2764,
-    "alerts": 20,
-    "false_positive_rate": 0.00723589001447178,
-    "median_cps": 9.867621732574506,
-    "p95_cps": 84.04749146509353,
+    "alerts": 23,
+    "false_positive_rate": 0.008321273516642547,
+    "median_cps": 10.02377955172573,
+    "p95_cps": 85.50132822955011,
     "inference_mode": "causal_forward_filter",
     "calibration_rows": 2880,
     "evaluation_rows": 2764

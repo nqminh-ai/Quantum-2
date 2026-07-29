@@ -199,3 +199,19 @@ def test_run_scenario_returns_all_keys() -> None:
     result = simulator().run_scenario("severe_crisis", return_scale=SCALE)
     required = {"label", "theta", "phi", "paths", "var_95", "var_99", "es_95", "worst"}
     assert required <= result.keys()
+
+
+def test_common_random_numbers_across_scenarios() -> None:
+    """Scenario comparisons share a stream on purpose; that is variance reduction."""
+    sim = simulator()
+    first = sim.simulate_crisis_paths(np.pi / 6.0, 0.3, SCALE)
+    second = sim.simulate_crisis_paths(np.pi / 6.0, 0.3, SCALE)
+    assert np.allclose(first, second)
+
+
+def test_replication_gives_independent_draws() -> None:
+    """An explicit replication index is how to get a Monte Carlo error estimate."""
+    sim = simulator()
+    base = sim.simulate_crisis_paths(np.pi / 6.0, 0.3, SCALE, replication=0)
+    other = sim.simulate_crisis_paths(np.pi / 6.0, 0.3, SCALE, replication=1)
+    assert not np.allclose(base, other)

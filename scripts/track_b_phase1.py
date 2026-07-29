@@ -119,8 +119,16 @@ def run_phase1(
     feature_matrix = observations[list(classifier.FEATURE_NAMES)].to_numpy()
     lengths = observations.groupby("event", sort=False).size().astype(int).tolist()
     fit_stride = int(settings.get("fit_stride_minutes", 1))
-    if fit_stride < 1:
-        raise ValueError("phase1.fit_stride_minutes must be positive")
+    if fit_stride != 1:
+        # A strided fit learns a transition matrix at that stride's resolution.
+        # Filtering then runs at one-minute resolution, so regime persistence is
+        # wrong by the stride factor. Subsampling for speed is only safe if
+        # inference is subsampled identically, which it is not here.
+        raise ValueError(
+            f"phase1.fit_stride_minutes must be 1, got {fit_stride}. A strided "
+            "fit produces a transition matrix at the wrong time resolution for "
+            "one-minute filtering."
+        )
     fit_parts = [
         group.iloc[::fit_stride]
         for _, group in observations.groupby("event", sort=False)
@@ -191,6 +199,9 @@ def run_phase1(
             provenance_path,
             expected_provenance,
         ),
+        "expected_hmm_backend": classifier.backend
+        == str(settings.get("expected_hmm_backend", "native")),
+        "fit_resolution_matches_inference": fit_stride == 1,
     }
     checkpoint = {
         **claim_fields(

@@ -136,7 +136,7 @@ precursor_signature ← [onset−3h, onset)     → early_warning.get_top_simila
 
 </details>
 
-### W3 — VaR/ES thành output của model (sửa **H8**) · **M–L (~2 ngày)** · *sau W2* · ⭐ quan trọng nhất
+### W3 — VaR/ES thành output của model (sửa **H8**) · ✅ **XONG** (kèm mở rộng model)
 
 Hiện QRW chỉ cấp `terminal_position` trên lattice; biên độ return đến từ 4 hằng số cứng
 (`crisis_simulator.py:180-184`). Cần ánh xạ lattice → return **calibrate từ chính event**:
@@ -154,7 +154,27 @@ calibrate_return_scale(fingerprint, event_frame) -> (a, b, fit_error)
 **Acceptance (gate khoa học chính của dự án):** `var_95` và `es_95` mô phỏng của mỗi event nằm trong ±20%
 của giá trị realized của chính event đó. **Không đạt = kết quả âm hợp lệ, phải ghi vào checkpoint.**
 
-### W4 — Determinism · **S (~1 ngày)** · *song song W2/W3*
+### W4 — Determinism · ✅ **XONG**
+
+Ngoài 7 mục đã lên kế hoạch, bước này phát hiện thêm 3 lỗi phụ thuộc môi trường trong
+chính các gate — đúng loại lỗi mà W4 nhắm tới:
+
+| Phát hiện | Triệu chứng | Nguyên nhân |
+|---|---|---|
+| `smoke_dashboard` fail dù dashboard chạy tốt | `urllib` timeout, server log `Invalid HTTP request` | `urllib` lấy proxy từ registry Windows kể cả khi không có biến môi trường; loopback health check bị đẩy qua proxy. Đã ép `ProxyHandler({})`. |
+| `all_tests_pass` fail dù `pytest` xanh | 6 ERROR `PermissionError` | `--basetemp=.test-tmp-track-b-final` cố định trong repo; 36 thư mục cũ bị khoá quyền không xoá được. Đã chuyển sang `tempfile.TemporaryDirectory`. |
+| timeout Streamlit 20s | boot thực tế ~25-40s | Đã nới lên 90s. |
+
+**Sửa lại M18 của bản audit.** Audit coi "mọi scenario dùng chung một dãy ngẫu nhiên" là lỗi.
+Sai: **common random numbers là kỹ thuật giảm phương sai chuẩn** khi so sánh scenario. Cái thật sự
+thiếu là replication độc lập để ước lượng sai số Monte Carlo. Đã thêm tham số `replication`,
+mặc định 0 giữ CRN.
+
+**Ảnh hưởng của việc sửa stride 5→1:** nhãn regime đổi, nhưng EWS gần như không đổi
+(FPR 0.0072→0.0083, `peak_cps` xê dịch <1 điểm). Kết luận: CPS bị chi phối bởi similarity
+fingerprint chứ không phải regime weight.
+
+<details><summary>Kế hoạch gốc</summary>
 
 | Finding | File:dòng | Sửa |
 |---|---|---|
@@ -165,6 +185,8 @@ của giá trị realized của chính event đó. **Không đạt = kết quả
 | **MỚI** `--skip-tests` làm gate PASS | `track_b_finalize.py:121,143-145` | skip → `SKIPPED`, không tính là pass |
 | **M19** mất precision dưới giây | `common.py:39` | `(numeric * multiplier).round().astype("int64")` |
 | **M8** silent failure | `regime_classifier.py:461-462` | trả `NaN` + `insufficient_sample: true` |
+
+</details>
 
 ### W5 — Mở rộng data + chronological event split · **L (~2-3 ngày)** · *sau W4* · cần chốt phạm vi claim
 

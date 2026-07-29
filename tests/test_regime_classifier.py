@@ -165,3 +165,23 @@ def test_sequence_boundary_resets_filter_state() -> None:
         ]
     )
     assert combined == pytest.approx(separate, abs=1e-12)
+
+
+def test_hmm_backend_is_pinned() -> None:
+    """Regime labels must not depend on which optional packages are installed."""
+    from src.models.regime_classifier import HMM_BACKEND
+
+    assert HMM_BACKEND == "native"
+
+
+def test_regime_separation_reports_untestable_rather_than_not_significant() -> None:
+    """Too few samples must not be reported as a p-value of 1.0."""
+    classifier = QRWRegimeClassifier(n_regimes=2, n_iter=5, random_state=0)
+    features = np.tile(np.array([1.0, 0.0, 3.0, 2.0, 0.0]), (8, 1))
+    features += np.linspace(0.0, 1.0, 8)[:, None]
+    classifier.fit_features(features)
+    result = classifier.validate_regime_separation(features, ["NORMAL"] * 8)
+    variance = result["variance"]
+    assert variance["insufficient_sample"] is True
+    assert np.isnan(variance["p_value"])
+    assert variance["significant"] is False

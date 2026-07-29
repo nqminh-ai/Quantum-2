@@ -14,15 +14,16 @@
     "dashboard_http_smoke": true,
     "all_tests_pass": true
   },
-  "test_count": 136,
-  "test_output_tail": "136 passed, 1 warning in 23.49s",
+  "skipped_checks": [],
+  "test_count": 96,
+  "test_output_tail": "96 passed in 11.52s",
   "label_rows": 37208,
   "demo_rows": 37208,
   "fingerprint_count": 4,
   "phase7": {
-    "avg_lead_minutes": 130.0,
+    "avg_lead_minutes": 67.0,
     "recall_rate": 0.25,
-    "control_false_positive_rate": 0.031114327062228653
+    "control_false_positive_rate": 0.008321273516642547
   },
   "artifacts": {
     "dashboard": "src/dashboard/crisis_monitor.py",
