@@ -12,6 +12,14 @@ CRPS -- so nothing is refitted and nothing is re-tuned; only the quantile read
 off each arm's predictive law changes. Any movement in the answer is therefore
 about the models, not about retraining.
 
+It also sweeps the scoring rule, which was not the original plan. The first run
+of this script reversed at VaR99, and the signed ratios showed why: GARCH won
+there while understating the loss by a factor of 3.4, because the relative gap
+saturates at 1.0 for an arm that understates and grows without bound for one
+that overstates. That asymmetry is provable without looking at any result, so it
+is reported rather than argued around -- both metrics appear side by side, and
+the pinball loss has not been taken to the holdout.
+
 Run on validation, not on the holdout. The holdout was spent once at VaR95 and
 that result stands as it was scored; robustness is a supplementary question and
 does not get to re-open it.
@@ -57,6 +65,30 @@ CLAIMS = (
 
 def risk_at(sample: np.ndarray, level: float) -> float:
     return QRWCrisisSimulator.empirical_risk(sample, level=level)["var"]
+
+
+def pinball_loss(forecast: np.ndarray, realized: np.ndarray, level: float) -> np.ndarray:
+    """Per-event check loss of a VaR forecast against the realized returns.
+
+    This is the scoring rule the quantile is defined by, and it fixes two things
+    the relative gap gets wrong.
+
+    It never estimates a realized quantile. A 180-minute window of overlapping
+    30-minute returns carries about five independent observations, so the
+    "realized VaR" the relative gap compares against is the minimum of roughly
+    five draws -- a block split-half puts its disagreement with itself near 140
+    percent at every level swept. The pinball loss scores against all the
+    returns instead, so that label never has to be formed.
+
+    It is also symmetric. ``|f - r| / |r|`` cannot exceed 1.0 when a model
+    understates the loss and has no upper bound when it overstates, so it
+    structurally rewards understating risk -- which for a risk model is the
+    failure that matters.
+    """
+    difference = realized - forecast[:, None]
+    return np.where(
+        difference < 0, (level - 1.0) * difference, level * difference
+    ).mean(axis=1)
 
 
 def garch_sample(window: np.ndarray, horizon: int) -> np.ndarray:
@@ -112,7 +144,12 @@ def main() -> None:
         )
         models.append((model, record))
 
-    rows: list[dict[str, Any]] = []
+    targets = np.array([
+        data["targets"][index].numpy().astype(np.float64) for index in validation
+    ])
+
+    measured: list[dict[str, Any]] = []
+    coverage_by_level: dict[float, dict[str, float]] = {}
     for level in LEVELS:
         realized = np.array([
             risk_at(data["targets"][index].numpy().astype(np.float64), level)
@@ -137,41 +174,86 @@ def main() -> None:
             stacked.append(var.numpy())
         forecasts["unconditional"] = np.mean(stacked, axis=0)[chronological]
 
-        gaps = {
-            arm: np.abs(values - realized) / np.abs(realized)
+        scores = {
+            "relative_gap": {
+                arm: np.abs(values - realized) / np.abs(realized)
+                for arm, values in forecasts.items()
+            },
+            "pinball": {
+                arm: pinball_loss(values, targets, level)
+                for arm, values in forecasts.items()
+            },
+        }
+        coverage = {
+            arm: float(np.mean(targets < values[:, None]))
             for arm, values in forecasts.items()
         }
-        raw_p, measured = [], []
-        for left, right in CLAIMS:
-            p_value = float(wilcoxon(gaps[left], gaps[right]).pvalue)
-            raw_p.append(p_value)
-            measured.append((left, right, int((gaps[left] < gaps[right]).sum()), p_value))
-        for (left, right, wins, p_value), p_adjusted in zip(measured, holm(raw_p)):
-            winner = left if wins * 2 > len(realized) else right
-            rows.append({
-                "level": level,
-                "var_label": f"VaR{int((1 - level) * 100)}",
-                "left": left, "right": right,
-                "left_closer_on": wins, "events": int(len(realized)),
-                "wilcoxon_p": p_value, "holm_p": float(p_adjusted),
-                "winner": winner if p_adjusted < 0.05 else None,
-                "median_gap_left": float(np.median(gaps[left])),
-                "median_gap_right": float(np.median(gaps[right])),
-            })
+        coverage_by_level[level] = coverage
+        for metric, gaps in scores.items():
+            for left, right in CLAIMS:
+                measured.append({
+                    "metric": metric,
+                    "level": level,
+                    "var_label": f"VaR{int((1 - level) * 100)}",
+                    "left": left, "right": right,
+                    "left_closer_on": int((gaps[left] < gaps[right]).sum()),
+                    "events": int(len(realized)),
+                    "wilcoxon_p": float(wilcoxon(gaps[left], gaps[right]).pvalue),
+                    "median_score_left": float(np.median(gaps[left])),
+                    "median_score_right": float(np.median(gaps[right])),
+                    # Signed, because a relative gap above 1.0 can only come from
+                    # overstating the loss, and which direction an arm misses in is
+                    # the difference between a conservative model and a broken one.
+                    "median_ratio_left": float(np.median(forecasts[left] / realized)),
+                    "median_ratio_right": float(np.median(forecasts[right] / realized)),
+                    "coverage_left": coverage[left],
+                    "coverage_right": coverage[right],
+                })
 
-    print(f"{'level':<8}{'comparison':<32}{'wins':>8}{'Holm p':>10}  verdict")
-    for row in rows:
-        verdict = f"{row['winner']} wins" if row["winner"] else "no difference"
+    # Holm across the whole family this run performs, not within each level.
+    # The earlier version corrected within a level, which understates the number
+    # of chances taken once the sweep also varies the scoring rule.
+    adjusted = holm([row["wilcoxon_p"] for row in measured])
+    rows: list[dict[str, Any]] = []
+    for row, p_adjusted in zip(measured, adjusted):
+        winner = row["left"] if row["left_closer_on"] * 2 > row["events"] else row["right"]
+        rows.append({
+            **row,
+            "holm_p": float(p_adjusted),
+            "family_size": len(measured),
+            "winner": winner if p_adjusted < 0.05 else None,
+        })
+
+    for metric in ("relative_gap", "pinball"):
+        print(f"\n--- scored by {metric} ---")
         print(
-            f"{row['var_label']:<8}{row['left'] + ' vs ' + row['right']:<32}"
-            f"{row['left_closer_on']}/{row['events']:<5}{row['holm_p']:>10.4f}  {verdict}"
+            f"{'level':<8}{'comparison':<32}{'wins':>8}{'Holm p':>10}"
+            f"{'x/real L':>10}{'x/real R':>10}  verdict"
         )
+        for row in rows:
+            if row["metric"] != metric:
+                continue
+            verdict = f"{row['winner']} wins" if row["winner"] else "no difference"
+            print(
+                f"{row['var_label']:<8}{row['left'] + ' vs ' + row['right']:<32}"
+                f"{row['left_closer_on']}/{row['events']:<5}{row['holm_p']:>10.4f}"
+                f"{row['median_ratio_left']:>10.2f}{row['median_ratio_right']:>10.2f}  {verdict}"
+            )
+
+    # Exceedances are drawn from overlapping windows, so this is an unbiased
+    # coverage estimate with a badly inflated standard error. It is reported as
+    # a diagnostic, not run through a Kupiec test that would assume independence.
+    print("\nempirical coverage (target = the level itself):")
+    for level, coverage in coverage_by_level.items():
+        line = "   ".join(f"{arm} {value:.3f}" for arm, value in coverage.items())
+        print(f"  target {level:.2f}: {line}")
 
     holds = {
-        f"{left} vs {right}": all(
+        f"{left} vs {right} [{metric}]": all(
             row["winner"] == left for row in rows
-            if row["left"] == left and row["right"] == right
+            if row["left"] == left and row["right"] == right and row["metric"] == metric
         )
+        for metric in ("relative_gap", "pinball")
         for left, right in CLAIMS
     }
     print()
@@ -186,7 +268,13 @@ def main() -> None:
         "horizon_minutes": args.horizon,
         "seeds": args.seeds,
         "note": "validation only; the holdout was spent once at VaR95 and is not re-opened",
+        "metric_note": (
+            "pinball is the proper scoring rule for a quantile and was added after "
+            "the relative-gap sweep reversed at VaR99; it is reported beside the "
+            "original metric, not in place of it, and has not been taken to holdout"
+        ),
         "claim_holds_at_every_level": holds,
+        "coverage_by_level": {str(k): v for k, v in coverage_by_level.items()},
         "results": rows,
     }
     destination = project_path(args.output)

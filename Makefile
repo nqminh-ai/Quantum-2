@@ -27,7 +27,8 @@
 #   intervals   the deliverable: which arm gives the narrowest interval that
 #               actually holds its coverage
 #   holdout     score the 57-event test split. Once. Not part of `learned`.
-#   robustness  does the headline result survive moving the tail level
+#   robustness  does the headline survive moving the tail level, and moving to
+#               a proper scoring rule for a quantile
 all: validate drift
 
 import:
@@ -120,8 +121,9 @@ intervals: mldata
 holdout: mldata
 	python scripts/calibrated_intervals.py --split test
 
-# The headline was measured at VaR95 alone. A result that holds only at the
-# point it was measured is a result about that point.
+# The headline was measured at VaR95 alone, under one scoring rule. A result
+# that holds only at the point it was measured is a result about that point, so
+# this moves both the tail level and the rule, and reports the pair.
 robustness: mldata
 	python scripts/robustness_sweep.py
 

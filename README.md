@@ -34,10 +34,12 @@ with a proper ablation rather than a hand-crafted feature list.
 | Learned conditioning | 233 events, 7 assets; best rung **16.7%** within ±20% |
 | Early warning | classical volatility beats the deep model, 0.066 vs 0.043 AP |
 | **Calibrated interval** | **±79% at 82% coverage, against GARCH's ±705%** |
-| **Walk vs GARCH, held out** | **closer on 50 of 57 unseen events, Holm p<0.0001** |
+| **Walk vs GARCH, held out** | **closer on 50 of 57 unseen events at VaR95, Holm p<0.0001** |
 | **Walk vs history, held out** | **closer on 33 of 57, Holm p=0.0006** |
+| **Walk vs GARCH, tail levels** | wins at VaR99/95/90 under the proper rule; **validation only** |
+| **VaR exceedance rate** | walk 5.5% at a 5% target; **GARCH 18.5%** |
 
-**Nothing here forecasts a crisis, and the last two rows are what survives.**
+**Nothing here forecasts a crisis, and the last rows are what survives.**
 No point forecast meets the ±20% tolerance. What does hold up, on a holdout
 spent once and never revisited: the subordinated quantum walk gives a closer
 VaR95 than GARCH(1,1) on 50 of 57 unseen crises and than a historical lookup
@@ -46,6 +48,14 @@ is about ten times narrower than GARCH's. Conditioning that walk on pre-onset
 data adds nothing, on both splits. The failures above are the rest of the
 contribution -- each has a named, measured cause, and finding them is what the
 evaluation machinery was built to do.
+
+Two qualifications belong in the same breath as the headline. That holdout was
+scored at **one tail level under a scoring rule that turned out to be improper**;
+sweeping the level exposed the defect and, once corrected, widened the win over
+GARCH rather than narrowing it — but only on validation. And the walk beats
+GARCH far more clearly than it beats a **median of past crises**, which it does
+not decisively beat at all. Both are worked through in
+[Moving the measurement point](#moving-the-measurement-point-the-metric-was-wrong-and-it-was-hiding-a-win).
 
 This repository is an **engineering prototype with a working scientific core,
 not a validated forecasting system**. The distinction is enforced in code:
@@ -381,6 +391,84 @@ narrowness is bought by covering a little less. And `dsqw`'s median gap of 19.7%
 sits just inside the 20% tolerance, but the paired tests place it
 indistinguishable from `unconditional`, so that number should not be read as the
 learned encoder having earned anything.
+
+### Moving the measurement point: the metric was wrong, and it was hiding a win
+
+The holdout claim was measured at exactly one place — the 95th percentile, under
+one scoring rule. `make robustness` moves both, on validation only, with nothing
+refitted: the walk is fitted by CRPS over a whole distribution, so its
+parameters do not depend on the level, and the GARCH sample is drawn once and
+every level read off the same draw.
+
+**Swept by tail level under the original metric, the claim reverses at VaR99:**
+
+| level | vs GARCH | vs lookup table | walk ÷ realized |
+|---|---|---|---:|
+| VaR99 | 16/51 — **GARCH wins** | 10/51 — **lookup wins** | 2.12× |
+| VaR95 | 43/51 — walk wins | 39/51 — walk wins | 1.14× |
+| VaR90 | 46/51 — walk wins | 27/51 — walk wins | 0.82× |
+
+The signed ratios say what happened. At VaR99 the walk **overstates** the loss by
+2.12×; GARCH wins there while **understating** it by 3.4× (ratio 0.29). That is
+not a coincidence, it is the metric: `|f − r| / |r|` is capped at 1.0 for a model
+that understates and unbounded for one that overstates, so it structurally
+rewards predicting too little risk. An arm forecasting *no loss at all* scores
+1.0 and beats an arm overstating threefold, which scores 2.0. For a risk model
+that ranking is backwards, and
+[`tests/test_pinball_loss.py`](tests/test_pinball_loss.py) pins it as an
+executable fact rather than an argument.
+
+Two further problems with what the old metric compares against. The "realized
+VaR" label is formed from 150 **overlapping** 30-minute returns inside a
+180-minute window — about five independent observations, so no quantile below
+20% is estimable from it, and a block split-half puts the label's disagreement
+with itself near **140% at every level**. The fitting rule (CRPS) is proper while
+the evaluation rule was not.
+
+**The pinball loss fixes all three.** It is the rule a quantile is *defined* by,
+it scores against all the returns so the unmeasurable label is never formed, and
+it penalises understatement (1−τ) against overstatement (τ) — at VaR99, 99 times
+harder. Rescored, with Holm applied across the full family of 12 tests:
+
+| level | vs GARCH | vs lookup table |
+|---|---|---|
+| VaR99 | **41/51, p<0.0001 — walk wins** | 13/51, p=0.039 — lookup wins |
+| VaR95 | **44/51, p<0.0001 — walk wins** | 39/51, p=0.041 — walk wins |
+| VaR90 | **45/51, p<0.0001 — walk wins** | 27/51, p=0.79 — no difference |
+
+**Against GARCH the walk now wins at every level swept.** The VaR99 reversal was
+an artifact of the metric, not a property of the model.
+
+**This metric was chosen after seeing the failure, and that has to be stated.**
+Three things keep it from being a rescue. The asymmetry defect is provable
+without looking at any data. The proper rule was always the consistent choice,
+since the model is *fitted* with one. And an independent criterion that nothing
+was selected on — exceedance coverage, the standard VaR backtest — agrees:
+
+| target | GARCH | lookup table | **walk** |
+|---|---:|---:|---:|
+| 1% | 13.9% (z = +20.7) | 2.1% (z = +1.8) | **0.3%** (z = −1.1) |
+| 5% | 18.5% (z = +9.9) | 4.0% (z = −0.8) | **5.5%** (z = +0.3) |
+| 10% | 22.0% (z = +6.4) | 6.8% (z = −1.7) | **13.3%** (z = +1.7) |
+
+GARCH breaches its own 1% VaR on **13.9%** of windows — fourteen times its
+nominal rate, and decisively rejected at every level. The walk and the lookup
+table are both within about two standard errors of target everywhere (z computed
+on ~255 independent observations, not the 7,650 overlapping ones). By the
+criterion a regulator would actually apply, GARCH is not a competitive arm at all.
+
+**What does not survive: the walk still does not clearly beat a lookup table.**
+Under the proper rule that comparison wins at VaR95, loses at VaR99, and is a
+coin flip at VaR90. The climatology control was built to deflate exactly this
+claim and it continues to do its job. The honest summary is that the walk
+decisively beats the standard risk model and does **not** decisively beat a
+median of past crises.
+
+**The holdout is not re-opened.** It was spent once, at VaR95, under the old
+metric, and that result stands as scored. None of the pinball numbers above have
+been taken to held-out data, so they are validation-grade evidence and are
+labelled as such in
+[`reports/track_b/robustness_sweep.json`](reports/track_b/robustness_sweep.json).
 
 ### Against the standard risk models
 
