@@ -1,5 +1,5 @@
 .PHONY: all import split regimes fingerprints calibrate backtest finalize audit validate drift
-.PHONY: scan crossasset mldata ewsdata ladder ews baselines intervals holdout learned test dashboard clean
+.PHONY: scan crossasset mldata ewsdata ladder ews baselines intervals holdout robustness learned test dashboard clean
 
 # Quantum crisis-scenario simulation — single pipeline.
 #
@@ -27,6 +27,7 @@
 #   intervals   the deliverable: which arm gives the narrowest interval that
 #               actually holds its coverage
 #   holdout     score the 57-event test split. Once. Not part of `learned`.
+#   robustness  does the headline result survive moving the tail level
 all: validate drift
 
 import:
@@ -119,4 +120,9 @@ intervals: mldata
 holdout: mldata
 	python scripts/calibrated_intervals.py --split test
 
-learned: ladder baselines intervals ews
+# The headline was measured at VaR95 alone. A result that holds only at the
+# point it was measured is a result about that point.
+robustness: mldata
+	python scripts/robustness_sweep.py
+
+learned: ladder baselines intervals robustness ews
