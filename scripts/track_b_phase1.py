@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.models.event_split import load_frozen_split  # noqa: E402
 from src.models.regime_classifier import QRWRegimeClassifier  # noqa: E402
 from src.data.artifact_provenance import (  # noqa: E402
     build_feature_provenance,
@@ -28,6 +29,51 @@ from src.governance.claim_policy import (  # noqa: E402
     claim_fields,
     is_engineering_pass,
 )
+
+
+def fit_event_names(
+    available: list[str], manifest_path: Path
+) -> tuple[set[str], set[str]]:
+    """Return the training events the HMM is allowed to be fitted on.
+
+    Reads the frozen, hash-verified split rather than a name pattern, so an
+    edited manifest cannot quietly move a holdout event into the fit. Controls
+    inherit their parent crisis's split: a control day matched to a training
+    crisis is training-side data, and one matched to a holdout crisis is not.
+
+    Raises rather than falling back to fitting on everything. A silent fallback
+    would restore exactly the leak this function exists to close, and it would
+    do so on the run where the manifest happened to be missing.
+
+    Returns ``(fit, held_out)`` so the caller can assert they are disjoint
+    rather than trusting that this function built them correctly.
+    """
+    if not manifest_path.exists():
+        raise FileNotFoundError(
+            f"{manifest_path} is missing; run scripts/build_event_split.py first. "
+            "Refusing to fit the regime model on every event, which would draw "
+            "regime boundaries using holdout data."
+        )
+    frozen = load_frozen_split(manifest_path)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    allowed = set(frozen["development_train"])
+    allowed.update(manifest.get("control_ids", {}).get("development_train", []))
+    selected = allowed.intersection(available)
+    unknown = [
+        name for name in available
+        if name not in set().union(*(set(v) for v in frozen.values() if isinstance(v, list)))
+        and name not in {
+            item
+            for ids in manifest.get("control_ids", {}).values()
+            for item in ids
+        }
+    ]
+    if unknown:
+        raise ValueError(
+            f"{len(unknown)} observation events are in no split, so they cannot "
+            f"be classified as train or held out: {sorted(unknown)[:5]}"
+        )
+    return selected, set(available).difference(selected)
 
 
 def load_config(path: str | Path) -> dict[str, Any]:
@@ -129,14 +175,37 @@ def run_phase1(
             "fit produces a transition matrix at the wrong time resolution for "
             "one-minute filtering."
         )
+    # Fit on training events only. Baum-Welch is unsupervised, so fitting on
+    # everything is not label leakage in the supervised sense, but the regime
+    # boundaries would still have been drawn with knowledge of the validation
+    # and holdout events' dynamics -- and every downstream early-warning number
+    # is computed from those boundaries. Labels for the other splits are then
+    # produced by the causal forward filter, which is inference, not fitting.
+    fit_events, held_out_events = fit_event_names(
+        observations["event"].drop_duplicates().tolist(),
+        project_path(
+            paths.get("split_manifest", "data/track_b/splits/split_manifest.json")
+        ),
+    )
     fit_parts = [
         group.iloc[::fit_stride]
-        for _, group in observations.groupby("event", sort=False)
+        for name, group in observations.groupby("event", sort=False)
+        if name in fit_events
     ]
+    if not fit_parts:
+        raise ValueError(
+            "no training events survived the split filter; the HMM would have "
+            "nothing to fit on"
+        )
     fit_observations = pd.concat(fit_parts, ignore_index=True)
     fit_matrix = fit_observations[list(classifier.FEATURE_NAMES)].to_numpy()
     fit_lengths = [len(part) for part in fit_parts]
     classifier.fit_features(fit_matrix, lengths=fit_lengths)
+    print(
+        f"HMM fitted on {len(fit_parts)} training events "
+        f"({len(fit_observations):,} rows); "
+        f"{len(held_out_events)} held-out events are labelled by inference only"
+    )
     labels = classifier.filter_features(feature_matrix, lengths=lengths)
     posterior = classifier.filter_proba_features(feature_matrix, lengths=lengths)
     semantic_names = classifier._regime_names(classifier.n_regimes)
@@ -202,11 +271,17 @@ def run_phase1(
         "expected_hmm_backend": classifier.backend
         == str(settings.get("expected_hmm_backend", "native")),
         "fit_resolution_matches_inference": fit_stride == 1,
+        # Disjointness, checked against the held-out set rather than against
+        # itself: the first version compared fit_events with a subset of
+        # itself and could only ever return True.
+        "regime_fit_excludes_holdout": bool(
+            fit_events and not fit_events.intersection(held_out_events)
+        ),
     }
     checkpoint = {
         **claim_fields(
             all(checks.values()),
-            validation_scope="in_sample_unsupervised_regime_fit",
+            validation_scope="regime_fit_on_training_events_only",
         ),
         "backend": classifier.backend,
         "hmm_converged": hmm_converged,
@@ -215,6 +290,9 @@ def run_phase1(
         "observation_rows": len(observations),
         "fit_rows": len(fit_observations),
         "fit_stride_minutes": fit_stride,
+        "fit_events": sorted(fit_events),
+        "fit_event_count": len(fit_events),
+        "held_out_event_count": len(held_out_events),
         "event_lengths": dict(
             zip(observations["event"].drop_duplicates(), lengths, strict=True)
         ),

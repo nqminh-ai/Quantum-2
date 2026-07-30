@@ -15,15 +15,15 @@
     "all_tests_pass": true
   },
   "skipped_checks": [],
-  "test_count": 130,
-  "test_output_tail": "130 passed in 10.39s",
+  "test_count": 223,
+  "test_output_tail": "223 passed in 14.84s",
   "label_rows": 98026,
   "demo_rows": 98026,
   "fingerprint_count": 23,
   "phase7": {
-    "avg_lead_minutes": 94.2,
-    "recall_rate": 0.43478260869565216,
-    "control_false_positive_rate": 0.00723589001447178
+    "avg_lead_minutes": 95.33333333333333,
+    "recall_rate": 0.391304347826087,
+    "control_false_positive_rate": 0.008053860190020764
   },
   "artifacts": {
     "dashboard": "src/dashboard/crisis_monitor.py",

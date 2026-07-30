@@ -189,9 +189,19 @@ recency-weighted model motivated by it is a hypothesis drawn from the test set.
 Fitting such a model on the training events and reporting the result would be
 circular; it needs data none of this analysis has touched.
 
-**Early-warning replay.** Recall 0.435 (10/23), average lead 94 minutes, control
-false-positive rate 0.0072, with leave-one-event-out matching. The declared
-exploratory target (recall ≥ 0.75) is not met.
+**Early-warning replay.** Recall **0.391** (9/23), average lead 95 minutes,
+control false-positive rate 0.0081, with leave-one-event-out matching. The
+declared exploratory target (recall ≥ 0.75) is not met.
+
+The regime model behind this is now fitted on **training events only** (13
+crises and their 13 matched controls, 55,406 of 98,026 rows); the other 20
+events are labelled by the causal forward filter, which is inference rather
+than fitting. Baum-Welch is unsupervised, so fitting on everything was not
+label leakage in the supervised sense — but the regime boundaries were being
+drawn using the holdout events' dynamics, and every number here is computed
+from those boundaries. Closing it moved recall from 0.435 to 0.391 and the
+control false-positive rate from 0.0072 to 0.0081. Both moved the way
+removing an optimism moves things.
 
 ---
 
@@ -544,8 +554,9 @@ moved in-sample reproduction to 15/17 without any change to the model.
    no matching at all by one event out of thirteen, so a better similarity
    metric is not the open problem. What would have to improve is the ability to
    predict a crisis coin at all, and nothing pre-onset does that here.
-3. **The early-warning replay is still in-sample** for regime labels: the HMM is
-   fitted on all events, though the analog library is restricted to train.
+3. **The early-warning replay does not reach its target.** Recall 0.391 against
+   a declared 0.75. The regime-label leak that inflated it is closed; what is
+   left is a genuine shortfall, not an artefact.
 4. **The held-out test failed, 0 of 6.** Including 0 of 2 on the events that had
    never been touched. The holdout is spent and cannot answer another question.
 
