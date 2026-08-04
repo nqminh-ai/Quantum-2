@@ -1,5 +1,6 @@
 .PHONY: all import split regimes fingerprints calibrate backtest finalize audit validate drift
-.PHONY: scan crossasset mldata ewsdata ladder ews baselines intervals holdout robustness learned test dashboard clean
+.PHONY: scan crossasset mldata ewsdata ladder ews baselines intervals holdout robustness learned
+.PHONY: figures test dashboard clean
 
 # Quantum crisis-scenario simulation — single pipeline.
 #
@@ -29,6 +30,7 @@
 #   holdout     score the 57-event test split. Once. Not part of `learned`.
 #   robustness  does the headline survive moving the tail level, and moving to
 #               a proper scoring rule for a quantile
+#   figures     render docs/figures from the report artifacts, never by hand
 all: validate drift
 
 import:
@@ -128,3 +130,8 @@ robustness: mldata
 	python scripts/robustness_sweep.py
 
 learned: ladder baselines intervals robustness ews
+
+# Every number in every figure is read from reports/track_b/*.json or recomputed
+# from the model, so a figure cannot drift away from the result it illustrates.
+figures:
+	python scripts/build_figures.py

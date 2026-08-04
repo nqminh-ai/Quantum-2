@@ -57,6 +57,28 @@ GARCH far more clearly than it beats a **median of past crises**, which it does
 not decisively beat at all. Both are worked through in
 [Moving the measurement point](#moving-the-measurement-point-the-metric-was-wrong-and-it-was-hiding-a-win).
 
+### Figures
+
+`make figures` renders these from `reports/track_b/*.json` or recomputes them
+from the model. No number in a figure is transcribed by hand, and
+[`tests/test_figure_sources.py`](tests/test_figure_sources.py) fails if a report
+field a figure reads is renamed or dropped.
+
+| | figure | what it shows |
+|---|---|---|
+| 1 | [VaR exceedance](docs/figures/fig1_var_exceedance.png) | GARCH breaches its own 1% VaR on 13.9% of windows; the walk sits on target at every level |
+| 2 | [Achievable moment region](docs/figures/fig2_moment_region.png) | a constant-duration walk reaches at most 69 of 233 real crises; subordination lifts the ceiling to 208 |
+| 3 | [Interval width vs coverage](docs/figures/fig3_interval_width.png) | ±73% against GARCH's ±706% on the holdout — and climatology narrower than both |
+| 4 | [Per-event holdout outcome](docs/figures/fig4_paired_wins.png) | the 50 of 57 drawn as 57 events, so the margin's shape is visible |
+| 5 | [Severity drift](docs/figures/fig5_severity_drift.png) | the measured cause of split conformal promising 80% and delivering 35% |
+| 6 | [The walk as a layer](docs/figures/fig6_dsqw_architecture.png) | where the gradient goes, and the three-number bottleneck it passes through |
+
+Figures 1 and 2 carry choices made deliberately **against** the argument: the
+coverage z-scores use ~255 independent observations rather than the 7,650
+overlapping ones, and the moment regions are convex hulls with the coin phase
+swept over its full period, which can only make the constant-duration walk look
+more capable than it is.
+
 This repository is an **engineering prototype with a working scientific core,
 not a validated forecasting system**. The distinction is enforced in code:
 [`src/governance/claim_policy.py`](src/governance/claim_policy.py) raises if any

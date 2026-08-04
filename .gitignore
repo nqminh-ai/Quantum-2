@@ -40,3 +40,4 @@ results/track_b/
 *.tmp
 *.bak
 *~
+.test-tmp-*/
